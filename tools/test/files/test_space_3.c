@@ -1,0 +1,14 @@
+// test_space_3.c
+#include <stdio.h>
+
+int main(int argc, char *argv[])
+{
+   int i;
+
+   // comment here
+   for(i = 0; i < argc; ++i)
+      printf("%s ", argv[i]);
+   printf("\n");
+
+   return 0;
+}

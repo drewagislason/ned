@@ -1,0 +1,13 @@
+~~ file: test.foo
+~~ 2021-12-30T23:38:48
+
+foo(baz f)
+{
+    ~~ double
+    return f * 2;
+}
+
+bar(baz b)
+{
+    return b;
+}

@@ -1,0 +1,8 @@
+{
+  "recentFiles": ["file1","file2","file3"], 
+  "openFiles": ["onlyfile.py"],
+  "nedVersion" : 200,
+  "posHistory": [{"idx":0,"pos":50}],
+  "bookmarks": [{"idx":0,"pos":100}],
+  "curFile": 0
+}

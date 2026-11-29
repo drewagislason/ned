@@ -1,0 +1,16 @@
+{
+  "nedVersion" : 200,
+  "curFile": 0,
+  "openFiles": ["myfile.c","/Users/drewg/hello.txt"],
+  "posHistory": [{"idx":0,"pos":120},{"idx":1,"pos":144}],
+  "bookmarks": [{"idx":2,"pos":83},{"idx":4,"pos":1091}],
+  "recentFiles": ["myfile.c","myfile.h"], 
+  "recentProjects": ["/Users/drewg/nedproj1.json","/Users/drewg/Git/ned/nedproj2.json"],
+  "projectFolders": ["/Users/drewg/Git/ned"],
+  "theme": "Classic",
+  "userTheme": [127, 121, 79, 73, 71, 75, 127, 74, 72, 73],
+  "keyMap": [
+    {"key":"Ctrl-Space", "cmd":"Center"},
+    {"key":"Alt-G", "cmd":"MenuGoto"}
+  ]
+}

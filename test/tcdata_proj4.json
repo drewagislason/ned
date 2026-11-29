@@ -1,0 +1,31 @@
+{"nedVersion":200,
+"curFile":0,
+"recentFiles":[
+  "/Users/drewg/Work/Git/ned/src/Ned.h",
+  "/Users/drewg/NedManual.md",
+  "/Users/drewg/Work/Git/ned/src/test",
+  "/Users/drewg/Work/Git/ned/src/test.c"],
+"projectFolders":[],
+"theme":"Natural",
+"openFiles":[
+  {"file":"/Users/drewg/Work/Git/ned/src/test.c","pos":19,"topLine":1,"leftCol":1,"prefCol":1,"rdOnly":false}],
+"bookmarks":[
+  {"idx":0,"pos":20},
+  {"idx":0,"pos":62}],
+"keyMap":[{"key":"Alt-Space", "cmd":"Debug"}],
+"language":[
+  {"name":"C/C++","ext":".c .h .cpp .hpp","tabSize":2,"hardTabs":false,"crLf":false,"wrapLen":120},
+  {"name":"Html","ext":".html .htm","tabSize":2,"hardTabs":false,"crLf":true,"wrapLen":120},
+  {"name":"JavaScript","ext":".js .css","tabSize":2,"hardTabs":false,"crLf":false,"wrapLen":120},
+  {"name":"JSON","ext":".json","tabSize":2,"hardTabs":false,"crLf":false,"wrapLen":120},
+  {"name":"Makefile","ext":".","tabSize":2,"hardTabs":true,"crLf":false,"wrapLen":120},
+  {"name":"Python","ext":".py","tabSize":4,"hardTabs":false,"crLf":false,"wrapLen":79},
+  {"name":"Rust","ext":".rs","tabSize":4,"hardTabs":false,"crLf":false,"wrapLen":100},
+  {"name":"Shell","ext":".sh .bash .zsh .bat","tabSize":2,"hardTabs":false,"crLf":false,"wrapLen":120},
+  {"name":"Text","ext":".txt .md .markdown","tabSize":2,"hardTabs":false,"crLf":false,"wrapLen":100},
+  {"name":"Ruby","ext":".rb","tabSize":4,"hardTabs":false,"crLf":false,"wrapLen":100,
+   "lineComments":["#",null],"blockComments":["=begin","=end",null],"keywords":["BEGIN","do","next",
+    "then","END","else","nil","true","alias","elsif","not","undef","and","end","or","unless",
+    "begin","ensure","redo","until","break", "false", "rescue","when","case","for","retry","while",
+    "class","if","return","while","def","in","self","__FILE__","defined","module","super",
+    "__LINE__", null]}]}
