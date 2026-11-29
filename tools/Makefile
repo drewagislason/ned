@@ -15,9 +15,10 @@ else
 endif
 
 # defines
-CC=gcc
+CC ?= gcc
 CFLAGS = -Wall -Werror -o
-INCLUDE=-I. -I ../src
+FLYLIBC ?= ../../flylibc
+INCLUDE=-I. -I ../src -I$(FLYLIBC)/inc
 
 .PHONY: clean 
 
@@ -36,8 +37,8 @@ file2c: file2c.c
 sizes: sizes.c
 	$(CC) $< $(CFLAGS) $@
 
-termcolors: termcolors.c NedAnsi.o
-	$(CC) $(INCLUDE) NedAnsi.o $< $(CFLAGS) $@
+termcolors: termcolors.c FlyAnsi.o
+	$(CC) $(INCLUDE) FlyAnsi.o $< $(CFLAGS) $@
 
-NedAnsi.o: ../src/NedAnsi.c
-	$(CC) -c $(INCLUDE) $< $(CFLAGS) NedAnsi.o
+FlyAnsi.o: $(FLYLIBC)/lib/FlyAnsi.c
+	$(CC) -c $(INCLUDE) $< $(CFLAGS) FlyAnsi.o

@@ -315,7 +315,7 @@ int main(int argc, char *argv[])
 
   NedTestRun(hSuite);
 
-  NedWinClearScreen(NEDATTR_RESET);
+  NedWinClearScreen(FLYATTR_RESET);
   ret = NedTestSummary(hSuite);
   NedTestFree(hSuite);
 

@@ -24,7 +24,6 @@
 #ifndef NED_WIN_H
 #define NED_WIN_H
 #include "Ned.h"
-#include "NedAnsi.h"
 #include "NedLog.h"
 
 typedef int winPos_t;   // window position may be negative
@@ -54,7 +53,7 @@ void            NedWinGetScreenSize (winPos_t *pRows, winPos_t *pCols);
 void            NedWinExit          (void);
 
 // calls that actually write to the screen
-void            NedWinClearScreen   (nedAttr_t attr);
+void            NedWinClearScreen   (fflyAttr_t attr);
 void            NedWinFlush         (void);
 void            NedWinFlushAll      (void);
 void            NedWinFlushCursor   (void);
@@ -62,7 +61,7 @@ void            NedWinFlushCursor   (void);
 // window management
 void           *NedWinNew           (winPos_t top, winPos_t left, winPos_t rows, winPos_t cols);
 void           *NedWinNewEx         (winPos_t top, winPos_t left, winPos_t rows, winPos_t cols,
-                                     nedAttr_t winAttr, bool_t fFramed, nedAttr_t frameAttr);
+                                     fflyAttr_t winAttr, bool_t fFramed, fflyAttr_t frameAttr);
 bool_t          NedWinIsWin         (const void *pWin);
 void            NedWinHide          (void);
 void            NedWinUnhide        (void);
@@ -98,18 +97,18 @@ void            NedWinFillAll       (char c);
 void            NedWinFillStr       (const char *sz);
 void            NedWinFillPart      (winPos_t top, winPos_t left, winPos_t rows, winPos_t cols, char c);
 
-nedAttr_t       NedWinGetAttr       (void);
-void            NedWinSetAttr       (nedAttr_t attr);
-void            NedWinAttrFillAll   (nedAttr_t attr);
-void            NedWinAttrFillPart  (winPos_t top, winPos_t left, winPos_t rows, winPos_t cols, nedAttr_t attr);
+fflyAttr_t       NedWinGetAttr       (void);
+void            NedWinSetAttr       (fflyAttr_t attr);
+void            NedWinAttrFillAll   (fflyAttr_t attr);
+void            NedWinAttrFillPart  (winPos_t top, winPos_t left, winPos_t rows, winPos_t cols, fflyAttr_t attr);
 void            NedWinScrollAll     (nedWinDir_t dir);
 void            NedWinScrollPart    (winPos_t top, winPos_t left, winPos_t rows, winPos_t cols, nedWinDir_t dir);
 
 void            NedWinFrameSet      (bool_t fFramed);
 bool_t          NedWinIsFramed      (void);
 void            NedWinFrameLinePick (winPos_t row);
-nedAttr_t       NedWinFrameGetAttr  (void);
-void            NedWinFrameSetAttr  (nedAttr_t attr);
+fflyAttr_t       NedWinFrameGetAttr  (void);
+void            NedWinFrameSetAttr  (fflyAttr_t attr);
 
 // debugging functions
 void            NedWinLogDumpWin    (const void *pWin);

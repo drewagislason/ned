@@ -25,7 +25,6 @@
 #ifndef NED_THEME_H
 #define NED_THEME_H
 #include "Ned.h"
-#include "NedAnsi.h"
 
 #ifndef NEDCFG_THEME_MAX
  #define NEDCFG_THEME_MAX      12
@@ -36,16 +35,16 @@
 
 typedef struct
 {
-  nedAttr_t text;           // normal text
-  nedAttr_t textHighlight;  // highlighted text
-  nedAttr_t comment;        // language comments both block and line
-  nedAttr_t keyword;        // language keywords
-  nedAttr_t constant;       // constants like 0 or "hello"
-  nedAttr_t menuText;       // color of menu text/frame
-  nedAttr_t menuHotkey;     // color of hot key in menu text
-  nedAttr_t menuDropText;   // color of selected menu item text
-  nedAttr_t menuDropHotkey; // hot key color of selected menu item
-  nedAttr_t message;        // message line text
+  fflyAttr_t text;           // normal text
+  fflyAttr_t textHighlight;  // highlighted text
+  fflyAttr_t comment;        // language comments both block and line
+  fflyAttr_t keyword;        // language keywords
+  fflyAttr_t constant;       // constants like 0 or "hello"
+  fflyAttr_t menuText;       // color of menu text/frame
+  fflyAttr_t menuHotkey;     // color of hot key in menu text
+  fflyAttr_t menuDropText;   // color of selected menu item text
+  fflyAttr_t menuDropHotkey; // hot key color of selected menu item
+  fflyAttr_t message;        // message line text
 } nedTheme_t;
 
 typedef enum

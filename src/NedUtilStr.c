@@ -284,7 +284,7 @@ size_t NedStrToCase(char *szNew, const char *szOld, size_t maxLen, nedStrCase_t 
 const char * NedStrDateTime(time_t time)
 {
   struct tm  *pInfo;
-  static char szDateTime[22];
+  static char szDateTime[80];
 
   pInfo = localtime(&time);
   snprintf(szDateTime, sizeof(szDateTime), "%04i-%02i-%02iT%02i:%02i:%02i",
@@ -303,7 +303,7 @@ const char * NedStrDateTimeCur(void)
 {
   time_t      t;
   struct tm  *pInfo;
-  static char szDateTime[22];
+  static char szDateTime[80];
 
   time(&t);
   pInfo = localtime(&t);

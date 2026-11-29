@@ -119,7 +119,7 @@ void        NedPickDraw       (hPick_t hPick);
 void        NedPickSetItems   (hPick_t hPick, unsigned numItems, const char **ppszItems, unsigned curItem);
 const char *NedPickGetItem    (hPick_t hPick, unsigned nItem);
 void        NedPickAdjust     (hPick_t hPick);
-void        NedPickSetColors  (hPick_t hPick, nedAttr_t text, nedAttr_t highlight);
+void        NedPickSetColors  (hPick_t hPick, fflyAttr_t text, fflyAttr_t highlight);
 bool_t      NedPickFeedKey    (hPick_t hPick, nedKey_t key, unsigned *pPickedItem);
 
 #endif // NED_MENU_H

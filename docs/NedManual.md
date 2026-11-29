@@ -183,8 +183,8 @@ Keys like `PgUp` and `PgDn` may or may not be available on any given terminal. S
 uses a variety of alternate Alt-Keys as described in the "Ned Key Map Reference" later on.
 
 In macOS, by default, Ctrl-Up, Alt-Up do nothing. I my Terminal configuration, I add some keys in
-the Terminal/Preferences/Profiles/Keyboard menu. Set `Ctrl-Up` as `Esc[1;5A`, `Ctrl-Down` as `Esc
-[1;5B`, `Alt-Up` (PgUp) as `Esc[5~` and `Alt-Down` as `Esc[6~`. 
+the Terminal/Settings/Profiles/Keyboard menu. Set `Ctrl-Up` as `\033[1;5A`, `Ctrl-Down` as
+`\033[1;5B`, `Alt-Up` (PgUp) as `\033[5~` and `Alt-Down` as `\033[6~`. 
 
 I'm working on portable ways to get more keys in a C program. If you have knowledge of such with C
 code examples, let me know. If you downloaded the source, you can play around with the raw

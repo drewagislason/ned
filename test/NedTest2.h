@@ -42,13 +42,12 @@
 #ifndef NED_TEST2_H
 #define NED_TEST2_H
 #include "../src/Ned.h"
-#include "../src/NedAnsi.h"
 #include "../src/NedLog.h"
 
-#define TESTATTR_PASSED  NEDATTR_GREEN
-#define TESTATTR_FAILED  NEDATTR_RED
-#define TESTATTR_SKIPPED NEDATTR_YELLOW
-#define TESTATTR_NORMAL  NEDATTR_RESET
+#define TESTATTR_PASSED  FLYATTR_GREEN
+#define TESTATTR_FAILED  FLYATTR_RED
+#define TESTATTR_SKIPPED FLYATTR_YELLOW
+#define TESTATTR_NORMAL  FLYATTR_RESET
 
 #define TC_USER_INPUT    0x0001   // requires user input/examination
 #define TC_LONG          0x0002   // takes a long time to run

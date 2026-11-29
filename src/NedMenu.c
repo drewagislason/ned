@@ -73,8 +73,8 @@ typedef struct
   winPos_t              left;
   winPos_t              rows;
   winPos_t              cols;
-  nedAttr_t             text;
-  nedAttr_t             highlight;
+  fflyAttr_t             text;
+  fflyAttr_t             highlight;
   unsigned              topItem;        // if scrolled
   unsigned              curItem;
   unsigned              numItems;
@@ -89,7 +89,7 @@ static void         NmCalcMenuPos     (sNmData_t *pNmData, unsigned nMenu, winPo
 static void         NmCalcMenuSize    (sNmData_t *pNmData, unsigned nMenu, winPos_t *pRows, winPos_t *pCols);
 static bool_t       NmPickMenuBarMenu (sNmData_t *pNmData, nedKey_t key);
 static bool_t       NmPickMenuItem    (sNmData_t *pNmData, nedKey_t key);
-static unsigned     NmPuts            (nedAttr_t attrText, nedAttr_t attrHotkey, const char *sz, bool_t fNoHotKey);
+static unsigned     NmPuts            (fflyAttr_t attrText, fflyAttr_t attrHotkey, const char *sz, bool_t fNoHotKey);
 static unsigned     NmStrLen          (const char *sz);
 static unsigned     NmMaxLenStrings   (unsigned numItems, const char **ppItems);
 static bool_t       NmSetPicked       (sNmData_t *pNmData, sMenuPicked_t *pPicked, bool_t fPicked);
@@ -634,8 +634,8 @@ static void NmDrawMenuBar(sNmData_t *pNmData)
   const sNedMenuBar_t     *pMenuBar;
   nedTheme_t              *pTheme;
   unsigned                i;
-  nedAttr_t               attrText;
-  nedAttr_t               attrHotkey;
+  fflyAttr_t               attrText;
+  fflyAttr_t               attrHotkey;
   winPos_t                cols;
 
   // validate parameters
@@ -691,8 +691,8 @@ static void NmDrawSubMenu(sNmData_t *pNmData)
   winPos_t           rows;
   winPos_t           cols;
   unsigned           len;
-  nedAttr_t          text;
-  nedAttr_t          hotkey;
+  fflyAttr_t          text;
+  fflyAttr_t          hotkey;
 
   NedLogPrintfEx(NEDLOG_MENU, "NmDrawSubMenu(fInMenu=%u,pickedMenu=%u,pickedItem=%u)\n",
     pNmData->fInMenu, pNmData->pickedMenu, pNmData->pickedItem);
@@ -935,7 +935,7 @@ static void NmCalcMenuSize(sNmData_t *pNmData, unsigned nMenu, winPos_t *pRows, 
 
   Returns Length of string without the underscore (e.g. "_File" returns length of 4)
 -------------------------------------------------------------------------------------------------*/
-static unsigned NmPuts(nedAttr_t attrText, nedAttr_t attrHotkey, const char *sz, bool_t fNoHotKey)
+static unsigned NmPuts(fflyAttr_t attrText, fflyAttr_t attrHotkey, const char *sz, bool_t fNoHotKey)
 {
   unsigned        len = 0;
 
@@ -1267,7 +1267,7 @@ void NedPickAdjust(hPick_t hPick)
 
   @return   none
 *///-----------------------------------------------------------------------------------------------
-void NedPickSetColors(hPick_t hPick, nedAttr_t text, nedAttr_t highlight)
+void NedPickSetColors(hPick_t hPick, fflyAttr_t text, fflyAttr_t highlight)
 {
   sNmPick_t    *pPick = hPick;
   

@@ -48,7 +48,7 @@ static nedTheme_t m_sTheme;
 // set color to current theme, index
 static void NttSetColor(unsigned colorIndex)
 {
-  nedAttr_t     color;
+  fflyAttr_t     color;
 
   if(m_themeIndex != NEDTHEME_ZERO)
   {
@@ -85,7 +85,7 @@ static void NttSetColor(unsigned colorIndex)
         color = m_sTheme.message;
       break;
       default:
-        color = NEDATTR_RESET;
+        color = FLYATTR_RESET;
       break;
     }
 
@@ -247,19 +247,19 @@ void TcThemeView(void)
         break;
       m_sTheme = *pTheme;
       if(m_themeIndex == NEDTHEME_ZERO)
-        AnsiSetAttr(NEDATTR_RESET);
+        AnsiSetAttr(FLYATTR_RESET);
       UtShowNedScreen();
       c = getchar();
       if(c == 'f')
       {
-        AnsiSetAttr(NEDATTR_RESET);
+        AnsiSetAttr(FLYATTR_RESET);
         AnsiClearScreen();
         NedTestFailed();
       }
       ++m_themeIndex;
     }
 
-    AnsiSetAttr(NEDATTR_RESET);
+    AnsiSetAttr(FLYATTR_RESET);
     AnsiClearScreen();
   }
 

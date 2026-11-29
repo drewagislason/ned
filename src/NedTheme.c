@@ -26,7 +26,6 @@
 
 *///***********************************************************************************************
 #include <string.h>
-#include "NedAnsi.h"
 #include "NedTheme.h"
 
 // array must match aszThemeNameDefaults[] and nedThemeIndex_t in NedTheme.h

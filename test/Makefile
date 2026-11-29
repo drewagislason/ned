@@ -28,8 +28,9 @@ OUT=out
 
 # defines
 
-CC=gcc
-INCLUDE=-I. -I ../src
+CC ?= gcc
+FLYLIBC ?= ../../flylibc
+INCLUDE=-I. -I ../src -I$(FLYLIBC)/inc
 DEFINES=-DNEDDBG_LEVEL=1
 CCFLAGS=-Wall -Werror $(HOSTFLAGS) $(INCLUDE) -o
 CFLAGS=-c $(DEFINES) $(CCFLAGS)
@@ -39,7 +40,7 @@ $(OUT)/%.o: ../src/%.c $(DEPS)
 	$(CC) $< $(CFLAGS) $@
 
 OBJS_TEST2_BASE = \
-	$(OUT)/NedAnsi.o \
+	$(OUT)/FlyAnsi.o \
 	$(OUT)/NedTestAssert.o \
 	$(OUT)/NedLog.o \
 	$(OUT)/NedUtilFile.o \
@@ -235,7 +236,7 @@ OBJ_TEST_NEDWIN = \
 	$(OUT)/NedTestWin.o
 
 
-HELLO_WIN = hello_win.c ../src/NedAssert.c ../src/NedAnsi.c ../src/NedWin.c
+HELLO_WIN = hello_win.c ../src/NedAssert.c $(FLYLIBC)/lib/FlyAnsi.c ../src/NedWin.c
 
 HELLO_JSON = hello_json.c ../src/NedJson.c
 
@@ -374,6 +375,9 @@ clean:
 mkout:
 	-if test ! -d $(OUT); then mkdir $(OUT); fi
 
+$(OUT)/FlyAnsi.o: $(FLYLIBC)/lib/FlyAnsi.c $(FLYLIBC)/inc/FlyAnsi.h $(FLYLIBC)/inc/Fly.h
+	$(CC) $< $(CFLAGS) $@
+
 # Local files to compile
 $(OUT)/NedTest2.o: NedTest2.c NedTest2.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
@@ -381,7 +385,7 @@ $(OUT)/NedTest2.o: NedTest2.c NedTest2.h $(DEPS)
 $(OUT)/NedTestAll.o: NedTestAll.c NedTest2.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestAnsi.o: NedTestAnsi.c ../src/NedAnsi.h $(DEPS)
+$(OUT)/NedTestAnsi.o: NedTestAnsi.c NedTest2.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
 $(OUT)/NedTestAssert.o: NedTestAssert.c NedTest2.h $(DEPS)

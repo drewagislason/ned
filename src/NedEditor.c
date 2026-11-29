@@ -1334,7 +1334,7 @@ int NedEditorError(const char *szExpr, const char *szFile, const char *szFunc, u
   sNedFile_t    *pFile = pEditor->pFileList;
 
   // clear screen
-  AnsiSetAttr(NEDATTR_RESET);
+  AnsiSetAttr(FLYATTR_RESET);
   AnsiClearScreen();
 
   // NedEditorLogShow(pEditor, TRUE);
@@ -1417,7 +1417,7 @@ nedChar_t * NedEditorPbPaste(nedChar_t *pDst, long *pInsertLen)
 *///-----------------------------------------------------------------------------------------------
 const sNedLanguage_t *NedEditorLang(void)
 {
-  AnsiSetAttr(NEDATTR_RESET);
+  AnsiSetAttr(FLYATTR_RESET);
   NedAssert(NedEditor()->pLang);
   return NedEditor()->pLang;
 }

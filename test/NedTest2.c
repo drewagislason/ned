@@ -558,7 +558,7 @@ static void NT_Line(void)
 ---------------------------------------------------------------------------*/
 static void NT_Color(unsigned color)
 {
-  AnsiSetAttr((nedAttr_t)color);
+  AnsiSetAttr((fflyAttr_t)color);
 }
 
 /*-------------------------------------------------------------------------------------------------

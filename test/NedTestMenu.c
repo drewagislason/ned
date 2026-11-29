@@ -591,7 +591,7 @@ int main(int argc, char *argv[])
 
     // exit
     NedMenuFree(m_hMenu);
-    AnsiSetAttr(NEDATTR_RESET);
+    AnsiSetAttr(FLYATTR_RESET);
     AnsiClearScreen();
   }
 

@@ -848,7 +848,7 @@ const char * NedFileUniqueName(const sNedFile_t *pFileList, const char *szExt)
       len = snprintf(szName, sizeof(szName), "%s%u", szNameBase, i+1);
     else
       len = snprintf(szName, sizeof(szName), "%s", szNameBase);
-    snprintf(&szName[len], sizeof(szName) - MAX_EXT, "%.*s", MAX_EXT, szExt);
+    snprintf(&szName[len], sizeof(szName) - len, "%.*s", MAX_EXT, szExt);
 
     pFile   = pFileList;
     fUnique = TRUE;

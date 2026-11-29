@@ -44,11 +44,11 @@ typedef enum
 void NtaColor(testResult_t result)
 {
   if(result == RESULT_PASSED)
-    AnsiSetAttr((nedAttr_t)TESTATTR_PASSED);
+    AnsiSetAttr((fflyAttr_t)TESTATTR_PASSED);
   else if(result == RESULT_FAILED)
-    AnsiSetAttr((nedAttr_t)TESTATTR_FAILED);
+    AnsiSetAttr((fflyAttr_t)TESTATTR_FAILED);
   else
-    AnsiSetAttr((nedAttr_t)TESTATTR_SKIPPED);
+    AnsiSetAttr((fflyAttr_t)TESTATTR_SKIPPED);
 }
 
 /*--------------------------------------------------------------------------------------------------
@@ -56,7 +56,7 @@ void NtaColor(testResult_t result)
 --------------------------------------------------------------------------------------------------*/
 void NtaNoColor(void)
 {
-  AnsiSetAttr((nedAttr_t)TESTATTR_NORMAL);
+  AnsiSetAttr((fflyAttr_t)TESTATTR_NORMAL);
 }
 
 /*--------------------------------------------------------------------------------------------------

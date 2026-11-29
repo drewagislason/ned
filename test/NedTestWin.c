@@ -54,7 +54,7 @@ bool_t TestNedWinInit(void)
   fInitialized = NedWinInitEx(UT_NEDWIN_ROWS, UT_NEDWIN_COLS);
   if(fInitialized)
   {
-    NedWinClearScreen(NEDATTR_RESET);
+    NedWinClearScreen(FLYATTR_RESET);
     NedWinFlush();
   }
   else
@@ -92,11 +92,11 @@ bool_t TestNedWinBasic(void)
   }
 
   // fill with blue, then print in green with yellow, centered
-  NedWinSetAttr(NEDBACK_NIGHT | NEDATTR_WHITE);
+  NedWinSetAttr(FLYBACK_NIGHT | FLYATTR_WHITE);
   NedWinClearAll();
   NedWinGetSize(&rows, &cols);
   NedWinGoto(rows/2, (cols-sizeof(szHello))/2);
-  NedWinSetAttr(NEDBACK_GREEN | NEDATTR_YELLOW | NEDATTR_BOLD);
+  NedWinSetAttr(FLYBACK_GREEN | FLYATTR_YELLOW | FLYATTR_BOLD);
   NedWinPuts(szHello);
   NedWinFlush();
   NedWinLogDumpAll();
@@ -147,12 +147,12 @@ bool_t TestNedWinPuts(void)
   }
 
   // fill with blue, then print in green with yellow, centered
-  NedWinSetAttr(NEDBACK_NIGHT | NEDATTR_WHITE);
+  NedWinSetAttr(FLYBACK_NIGHT | FLYATTR_WHITE);
   NedWinFillAll('.');
   NedWinFlush();
   NedWinGetSize(&rows, &cols);
   NedWinGoto(rows/2, cols/2);
-  NedWinSetAttr(NEDBACK_WHITE | NEDATTR_RED | NEDATTR_BOLD);
+  NedWinSetAttr(FLYBACK_WHITE | FLYATTR_RED | FLYATTR_BOLD);
   NedWinPuts(szHello);
   NedWinFlush();
   NedWinPutc('!');
@@ -175,7 +175,7 @@ bool_t TestNedWinClose(void)
   char        szChristmas[] = "Christmas";
 
   NedWinInitEx(UT_NEDWIN_ROWS, UT_NEDWIN_COLS);
-  NedWinClearScreen(NEDBACK_FOREST);
+  NedWinClearScreen(FLYBACK_FOREST);
 
   pWin = NedWinNew(2, 2, UT_NEDWIN_ROWS-4, UT_NEDWIN_COLS-4);
   if(pWin == NULL)
@@ -183,7 +183,7 @@ bool_t TestNedWinClose(void)
     NedLogPrintf("  Failed... alloc window\n");
     return FALSE;
   }
-  NedWinSetAttr(NEDBACK_RED | NEDATTR_WHITE | NEDATTR_BOLD);
+  NedWinSetAttr(FLYBACK_RED | FLYATTR_WHITE | FLYATTR_BOLD);
   NedWinClearAll();
   NedWinGetSize(&rows, &cols);
   NedWinGoto(rows/2, (cols - strlen(szChristmas))/2);
@@ -222,7 +222,7 @@ bool_t TestNedWinFillStr(void)
   void *pWin1;
   void *pWin2;
   NedWinInitEx(9,24);
-  NedWinClearScreen(NEDATTR_RESET);
+  NedWinClearScreen(FLYATTR_RESET);
   NedWinFillStr("Backdrop");
   pWin1 = NedWinNew(1, 5, 4, 9);
   NedWinGoto(0, 3);
@@ -246,11 +246,11 @@ bool_t TestNedWinFillStr(void)
 bool_t TestNedWinOverlap(void)
 {
   unsigned     i;
-  nedAttr_t    aAttr[] = { NEDBACK_RED | NEDATTR_WHITE | NEDATTR_BOLD ,
-                           NEDBACK_GREEN,
-                           NEDBACK_BLUE | NEDATTR_WHITE, 
-                           NEDBACK_PURPLE,
-                           NEDBACK_CHARCOAL | NEDATTR_WHITE | NEDATTR_BOLD };
+  fflyAttr_t    aAttr[] = { FLYBACK_RED | FLYATTR_WHITE | FLYATTR_BOLD ,
+                           FLYBACK_GREEN,
+                           FLYBACK_BLUE | FLYATTR_WHITE, 
+                           FLYBACK_PURPLE,
+                           FLYBACK_CHARCOAL | FLYATTR_WHITE | FLYATTR_BOLD };
   void        *apWin[NumElements(aAttr)];
 
   if(!TestNedWinInit())
@@ -277,7 +277,7 @@ bool_t TestNedWinOverlap(void)
     return FALSE;
 
   NedWinPick(apWin[3]);
-  NedWinFrameSetAttr(NEDBACK_BLACK | NEDATTR_WHITE | NEDATTR_BOLD);
+  NedWinFrameSetAttr(FLYBACK_BLACK | FLYATTR_WHITE | FLYATTR_BOLD);
   NedLogPrintf("\nOverlap: After Frame\n");
   NedWinFlush();
 
@@ -322,19 +322,19 @@ bool_t TestNedWinClearScreen(void)
   bool_t  fPassed = TRUE;
 
   NedWinInitEx(UT_NEDWIN_ROWS, UT_NEDWIN_COLS);
-  NedWinClearScreen(NEDBACK_BLUE);
+  NedWinClearScreen(FLYBACK_BLUE);
   if(NtwGetKey("Is screen blue?", m_szPassFail) != NEDKEY_ENTER)
     fPassed = FALSE;
 
-  NedWinClearScreen(NEDBACK_GREEN);
+  NedWinClearScreen(FLYBACK_GREEN);
   if(NtwGetKey("Is screen green?", m_szPassFail) != NEDKEY_ENTER)
     fPassed = FALSE;
 
-  NedWinClearScreen(NEDBACK_BLACK);
+  NedWinClearScreen(FLYBACK_BLACK);
   if(NtwGetKey("Is screen black?", m_szPassFail) != NEDKEY_ENTER)
     fPassed = FALSE;
 
-  NedWinClearScreen(NEDATTR_RESET);
+  NedWinClearScreen(FLYATTR_RESET);
 
   return fPassed;
 }
@@ -356,9 +356,9 @@ bool_t TestNedWinDirty(void)
 
   // Create a small 1x2 window
   NedWinInitEx(UT_NEDWIN_ROWS, UT_NEDWIN_COLS);
-  NedWinClearScreen(NEDATTR_NONE);
+  NedWinClearScreen(FLYATTR_NONE);
 
-  pWin = NedWinNewEx(1, 2, 1, 2, NEDATTR_EDIT_TXT, FALSE, NEDATTR_EDIT_FRAME);
+  pWin = NedWinNewEx(1, 2, 1, 2, FLYATTR_EDIT_TXT, FALSE, FLYATTR_EDIT_FRAME);
   if(!pWin)
     fPassed = FALSE;
   else
@@ -469,17 +469,17 @@ bool_t TestNedWinInteractive(void)
   void              *apWin[5];
   static unsigned    strIndex = 0;
   static char       *aszString[] = { "Hello", "World", " Ned " };
-  static nedAttr_t   aStrAttr[]  = { NEDBACK_AQUA | NEDATTR_WHITE, 
-                                     NEDBACK_YELLOW,
-                                     NEDBACK_NIGHT | NEDATTR_YELLOW | NEDATTR_BOLD };
-  static nedAttr_t   aAttr[]     = { NEDBACK_RED | NEDATTR_WHITE | NEDATTR_BOLD ,
-                           NEDBACK_GREEN,
-                           NEDBACK_BLUE | NEDATTR_WHITE, 
-                           NEDBACK_PURPLE,
-                           NEDBACK_CHARCOAL | NEDATTR_WHITE | NEDATTR_BOLD };
-  static nedAttr_t   aBackAttr[] = { NEDBACK_AQUA | NEDATTR_WHITE, 
-                                     NEDBACK_YELLOW,
-                                     NEDATTR_RESET };  
+  static fflyAttr_t   aStrAttr[]  = { FLYBACK_AQUA | FLYATTR_WHITE, 
+                                     FLYBACK_YELLOW,
+                                     FLYBACK_NIGHT | FLYATTR_YELLOW | FLYATTR_BOLD };
+  static fflyAttr_t   aAttr[]     = { FLYBACK_RED | FLYATTR_WHITE | FLYATTR_BOLD ,
+                           FLYBACK_GREEN,
+                           FLYBACK_BLUE | FLYATTR_WHITE, 
+                           FLYBACK_PURPLE,
+                           FLYBACK_CHARCOAL | FLYATTR_WHITE | FLYATTR_BOLD };
+  static fflyAttr_t   aBackAttr[] = { FLYBACK_AQUA | FLYATTR_WHITE, 
+                                     FLYBACK_YELLOW,
+                                     FLYATTR_RESET };  
   static unsigned    backIndex = 0;
 
   // create some windows
@@ -498,7 +498,7 @@ bool_t TestNedWinInteractive(void)
     NedWinSetAttr(aAttr[i]);
     NedWinFillAll('1'+i);
     if(i==3)
-      NedWinFrameSetAttr(NEDBACK_BLACK | NEDATTR_WHITE | NEDATTR_BOLD);
+      NedWinFrameSetAttr(FLYBACK_BLACK | FLYATTR_WHITE | FLYATTR_BOLD);
   }
   NedWinLogDumpAll();
 
@@ -507,7 +507,7 @@ bool_t TestNedWinInteractive(void)
     NedLogPrintf("Canvas B4 flush: ");
     NedWinLogDumpCanvas();
     NedWinFlush();
-    AnsiSetAttr(NEDATTR_RESET);
+    AnsiSetAttr(FLYATTR_RESET);
     AnsiGoto(UT_NEDWIN_ROWS + 1, 0);
     printf("arrows=move,1-5=select,t=top,s=str,c=close,b=background,r=frame");
     fflush(stdout);
@@ -625,7 +625,7 @@ static nedKey_t NtwGetKey(const char *szName, const char *szParm)
 {
   nedKey_t  c;
 
-  AnsiSetAttr(NEDATTR_RESET);
+  AnsiSetAttr(FLYATTR_RESET);
   AnsiGoto(UT_NEDWIN_ROWS + 2, 0);
   printf("%s %s: ",szName, szParm);
   AnsiClearEol();
@@ -694,7 +694,7 @@ int main(int argc, const char *argv[])
 
     if(aUtNedWinTests[i].szExpectedResults)
     {
-      AnsiSetAttr(NEDATTR_RESET);
+      AnsiSetAttr(FLYATTR_RESET);
       AnsiGoto(UT_NEDWIN_ROWS + 1, 0);
       printf("%s",aUtNedWinTests[i].szExpectedResults);
       AnsiClearEol();
@@ -729,7 +729,7 @@ int main(int argc, const char *argv[])
   // NedKeyExit();
 
   AnsiGoto(0,0);
-  AnsiSetAttr(NEDATTR_RESET);
+  AnsiSetAttr(FLYATTR_RESET);
   AnsiClearScreen();
   printf("%3u Tests Passed\n",passed);
   printf("%3u Tests Failed\n",failed);

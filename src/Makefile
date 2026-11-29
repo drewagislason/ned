@@ -28,8 +28,9 @@ DEPS=../src/Ned.h ../src/NedEditor.h
 OUT=out
 
 # -std=c11 -pedantic-errors 
-CC=gcc
-INCLUDE=-I. -I ../src
+CC ?= gcc
+FLYLIBC ?= ../../flylibc
+INCLUDE=-I. -I ../src -I$(FLYLIBC)/inc
 DEFINES=-DNEDDBG_LEVEL=1
 CCFLAGS =-Wall -Werror $(HOSTFLAGS) $(INCLUDE)
 CFLAGS=$(CCFLAGS) $(DEFINES) -c -o
@@ -38,7 +39,7 @@ LFLAGS=$(HOST_LFLAGS) -o
 # For Unit Testing the BSP layer
 NED_OBJS = \
 	$(OUT)/Ned.o \
-	$(OUT)/NedAnsi.o \
+	$(OUT)/FlyAnsi.o \
 	$(OUT)/NedAssert.o \
 	$(OUT)/NedBuffer.o \
 	$(OUT)/NedCmd.o \
@@ -120,6 +121,9 @@ NedManual.h: ../docs/NedManual.md
 NedSha.h: nedsha.sh
 	./nedsha.sh
 	../tools/file2c NedSha.txt NedSha.h gszNedSha
+
+$(OUT)/FlyAnsi.o: $(FLYLIBC)/lib/FlyAnsi.c $(FLYLIBC)/inc/FlyAnsi.h $(FLYLIBC)/inc/Fly.h
+	$(CC) $< $(CFLAGS) $@
 
 $(OUT)/NedCmdHelp.o : NedCmdHelp.c NedSha.h
 	$(CC) $< $(CFLAGS) $@

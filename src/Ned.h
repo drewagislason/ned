@@ -67,20 +67,13 @@ EXTERN_C
 #include <limits.h>   // for LONG_MAX, etc...
 #include <stdlib.h>   // for malloc(), etc..
 #include <string.h>   // for memcpy(), etc..
+#include "FlyAnsi.h"  // also Fly.h: bool_t, TRUE, FALSE, NumElements
 #include "NedCfg.h"
 #include "NedErr.h"
 #include "NedAssert.h"
 
 #define NEDVER        "Ned v2.0"
 #define NEDVER_NUM    200
-
-// boolean
-typedef unsigned bool_t;
-#define TRUE 1
-#define FALSE 0
-
-// number of elements in an array of any kind
-#define NumElements(a) (sizeof(a)/sizeof((a)[0]))
 
 void       NedExit(void);
 

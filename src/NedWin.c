@@ -69,8 +69,8 @@ typedef struct nedWin
   winPos_t            oldTop;           // for hiding/unhiding
   winPos_t            oldLeft;
   bool_t              fFramed;
-  nedAttr_t           attr;
-  nedAttr_t           frameAttr;
+  fflyAttr_t           attr;
+  fflyAttr_t           frameAttr;
   bool_t              fDirty;
   bool_t              fDirtyFrame;
   winPos_t            frameLinePicked;  // 0-n, NEDWIN_LINE_NOPICK, frame line decorator
@@ -177,8 +177,8 @@ bool_t NedWinInitEx(winPos_t rows, winPos_t cols)
   }
 
   // allocate canvas first, then backdrop
-  pCanvas   = NedWinNewEx(0, 0, rows, cols, NEDATTR_NONE, FALSE, NEDATTR_NONE);
-  pBackdrop = NedWinNewEx(0, 0, rows, cols, NEDATTR_NONE, FALSE, NEDATTR_NONE);
+  pCanvas   = NedWinNewEx(0, 0, rows, cols, FLYATTR_NONE, FALSE, FLYATTR_NONE);
+  pBackdrop = NedWinNewEx(0, 0, rows, cols, FLYATTR_NONE, FALSE, FLYATTR_NONE);
   if(pCanvas)
   {
     NwCanvasAllocDirty();
@@ -305,7 +305,7 @@ void NedWinExit(void)
   NedLogPrintfEx(NEDLOG_WIN, "NedWinExit(), pBackdrop %p, pCanvas %p\n", msNedWinScreen.pBackdrop, msNedWinScreen.pCanvas);
 
   // back to terminal color, cursor at bottom of screen, but don't clear screen in case user wants to still see windows
-  AnsiSetAttr(NEDATTR_RESET);
+  AnsiSetAttr(FLYATTR_RESET);
   AnsiGetRowsCols(&rows, &cols);
   AnsiGoto(rows - 1, 0);
 
@@ -333,7 +333,7 @@ void NedWinExit(void)
 
   @return   none
 *///-----------------------------------------------------------------------------------------------
-void NedWinClearScreen(nedAttr_t attr)
+void NedWinClearScreen(fflyAttr_t attr)
 {
   sNedWin_t   *pOldWin;
 
@@ -471,7 +471,7 @@ void NedWinFlushCursor(void)
 *///-----------------------------------------------------------------------------------------------
 void * NedWinNew(winPos_t top, winPos_t left, winPos_t rows, winPos_t cols)
 {
-  return NedWinNewEx(top, left, rows, cols, NEDATTR_NONE, FALSE, NEDATTR_NONE);
+  return NedWinNewEx(top, left, rows, cols, FLYATTR_NONE, FALSE, FLYATTR_NONE);
 }
 
 /*!------------------------------------------------------------------------------------------------
@@ -492,7 +492,7 @@ void * NedWinNew(winPos_t top, winPos_t left, winPos_t rows, winPos_t cols)
   @return   NULL if failed, pointer to the window successful
 *///-----------------------------------------------------------------------------------------------
 void * NedWinNewEx(winPos_t top, winPos_t left, winPos_t rows, winPos_t cols,
-                 nedAttr_t attr, bool_t fFramed, nedAttr_t frameAttr)
+                 fflyAttr_t attr, bool_t fFramed, fflyAttr_t frameAttr)
 {
   sNedWin_t  *pWin;
 
@@ -1307,7 +1307,7 @@ void NedWinFillPart(winPos_t top, winPos_t left, winPos_t rows, winPos_t cols, c
 
   @return   current attribute
 *///-----------------------------------------------------------------------------------------------
-nedAttr_t NedWinGetAttr(void)
+fflyAttr_t NedWinGetAttr(void)
 {
   return NwGetPicked()->attr;
 }
@@ -1320,7 +1320,7 @@ nedAttr_t NedWinGetAttr(void)
 
   @return   current attribute
 *///-----------------------------------------------------------------------------------------------
-void NedWinSetAttr(nedAttr_t attr)
+void NedWinSetAttr(fflyAttr_t attr)
 {
   NwGetPicked()->attr = attr;
 }
@@ -1332,7 +1332,7 @@ void NedWinSetAttr(nedAttr_t attr)
 
   @return   current attribute
 *///-----------------------------------------------------------------------------------------------
-nedAttr_t NedWinFrameGetAttr(void)
+fflyAttr_t NedWinFrameGetAttr(void)
 {
   return NwGetPicked()->frameAttr;
 }
@@ -1346,7 +1346,7 @@ nedAttr_t NedWinFrameGetAttr(void)
 
   @return   nothing
 *///-----------------------------------------------------------------------------------------------
-void NedWinFrameSetAttr(nedAttr_t attr)
+void NedWinFrameSetAttr(fflyAttr_t attr)
 {
   sNedWin_t   *pWin = NwGetPicked();
 
@@ -1366,7 +1366,7 @@ void NedWinFrameSetAttr(nedAttr_t attr)
 
   @return   current attribute
 *///-----------------------------------------------------------------------------------------------
-void NedWinAttrFillAll(nedAttr_t attr)
+void NedWinAttrFillAll(fflyAttr_t attr)
 {
   sNedWin_t    *pWin = NwGetPicked();
   NedWinSetAttr(attr);
@@ -1382,11 +1382,11 @@ void NedWinAttrFillAll(nedAttr_t attr)
   @param    left    left of part to set attibute (0-n)
   @param    rows    number of rows to set attibute (1-n)
   @param    cols    number of columns to set attibute (1-n)
-  @param    attr    attribute. See ::nedAttr_t.
+  @param    attr    attribute. See ::fflyAttr_t.
 
   @return   current attribute
 *///-----------------------------------------------------------------------------------------------
-void NedWinAttrFillPart(winPos_t top, winPos_t left, winPos_t rows, winPos_t cols, nedAttr_t attr)
+void NedWinAttrFillPart(winPos_t top, winPos_t left, winPos_t rows, winPos_t cols, fflyAttr_t attr)
 {
   sNedWin_t      *pWin = NwGetPicked();
   char            c;
@@ -1438,7 +1438,7 @@ void NedWinScrollAll(nedWinDir_t dir)
 
   @return   current attribute
 *///-----------------------------------------------------------------------------------------------
-void NedWinScrollPart(winPos_t top, winPos_t left, winPos_t rows, winPos_t cols, bool_t dir)
+void NedWinScrollPart(winPos_t top, winPos_t left, winPos_t rows, winPos_t cols, nedWinDir_t dir)
 {
   sNedWin_t      *pWin = NwGetPicked();
   nedWinChar_t   *pText;
@@ -1738,7 +1738,7 @@ static void NwFlushFrameTopBot(const sNedWin_t *pWin, bool_t fTop)
   sNedWin_t      *pCanvas;
   char            cCorner;
   char            cLine;
-  nedAttr_t       attr;
+  fflyAttr_t       attr;
   winPos_t        row;
   winPos_t        left;
   winPos_t        cols;
@@ -1785,7 +1785,7 @@ static void NwFlushFrameEdges(const sNedWin_t *pWin, winPos_t row)
   char            cSide;
   char            cPickl;
   char            cPickr;
-  nedAttr_t       attr;
+  fflyAttr_t       attr;
   winPos_t        left;
   winPos_t        cols;
 
@@ -1838,8 +1838,8 @@ static void NwCanvasDraw(void)
   int             row;
   winPos_t        left;
   winPos_t        cols;
-  nedAttr_t       attr;
-  nedAttr_t       oldAttr;
+  fflyAttr_t       attr;
+  fflyAttr_t       oldAttr;
   unsigned        screenRows;
   unsigned        screenCols;
   bool_t          fFirstTime = TRUE;

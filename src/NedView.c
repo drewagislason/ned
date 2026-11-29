@@ -643,7 +643,7 @@ static void NvPrintLine(hNedView_t hView, unsigned row, const sNedFile_t *pFile,
   long                i;
   long                symOffset;
   symType_t           symType;
-  nedAttr_t           attr;
+  fflyAttr_t           attr;
 
   NedAssert(row < pView->editRows);
 
@@ -1015,5 +1015,5 @@ void NedViewDraw(hNedView_t hView, const sNedFile_t *pFile)
 *///-----------------------------------------------------------------------------------------------
 void NedViewShutdown(void)
 {
-  NedWinClearScreen(NEDATTR_RESET);
+  NedWinClearScreen(FLYATTR_RESET);
 }

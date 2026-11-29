@@ -22,7 +22,6 @@
 
 *///***********************************************************************************************
 #include "Ned.h"
-#include "NedAnsi.h"
 #include "NedTest2.h"
 
 void NedTestAnsiShowLocation(void)
@@ -36,7 +35,7 @@ void NedTestAnsiShowLocation(void)
 
   NedTestBegin();
 
-  AnsiSetAttr(NEDBACK_NIGHT | NEDATTR_WHITE | NEDATTR_BOLD);
+  AnsiSetAttr(FLYBACK_NIGHT | FLYATTR_WHITE | FLYATTR_BOLD);
   AnsiGetRowsCols(&rows, &cols);
   AnsiClearScreen();
 
@@ -78,11 +77,11 @@ void NedTestAnsiAllColors(void)
 
   NedTestBegin();
 
-  AnsiSetAttr(NEDATTR_RESET);
+  AnsiSetAttr(FLYATTR_RESET);
   AnsiClearScreen();
   AnsiShowAllColors();
   AnsiGetRowsCols(&rows, &cols);
-  AnsiSetAttr(NEDATTR_RESET);
+  AnsiSetAttr(FLYATTR_RESET);
 
   printf("Rows %d, Cols %d. Total chars %zu\n", rows, cols, AnsiCharCount());
   if(!NedTestPassFail())

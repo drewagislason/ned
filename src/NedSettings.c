@@ -787,7 +787,7 @@ void NsDecodeObjTheme(const char *szObj)
   size_t          j;
   size_t          numKeys;
   size_t          numValues;
-  nedAttr_t       attr;
+  fflyAttr_t       attr;
 
   nedJsonType_t   type;
 
@@ -819,7 +819,7 @@ void NsDecodeObjTheme(const char *szObj)
         szValue = NedJsonGetScalar(szArray, j, &type);
         if(type == NEDJSON_NUMBER)
         {
-          attr = (nedAttr_t)NedJsonGetNumber(szValue);
+          attr = (fflyAttr_t)NedJsonGetNumber(szValue);
           // NedLogPrintf("  Got attr[%u]=%u\n", j, attr);
           if(j == 0)
             sTheme.text = attr;
