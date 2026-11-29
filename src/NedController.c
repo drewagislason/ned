@@ -59,8 +59,7 @@ const static char   m_szHelp[]    = \
   "  $ ned --version\n"
   "  $ ned --help\n";
 
-#if NEDDBG_LEVEL > 0
-static const char m_szNedBanner[] =
+const static char m_szNedBanner[] =
 {
   "\n\n"
   "=======  |\\   |  .----  +---.  =======\n"
@@ -69,7 +68,6 @@ static const char m_szNedBanner[] =
   "=======  |   \\|  .____  |___/  =======\n"
   "\n\n"
 };
-#endif
 
 typedef struct
 {
