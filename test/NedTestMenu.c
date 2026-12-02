@@ -153,13 +153,13 @@ void NtmCmdSettingsMapKeys(void)
   if(fSet == FALSE)
   {
     // should remove Fn2 from File/Open and put into Help/About
-    NedKeyMapSetCommand(NedKeyName(NEDKEY_FN2), NedCmdGetName(NedCmdHelpAbout));
+    NedKeyMapSetCommand(FlyKeyName(FLY_KEY_FN2), NedCmdGetName(NedCmdHelpAbout));
     fSet = TRUE;
   }
   else
   {
     // should remove Fn2 from Help/About and add to File/Open
-    NedKeyMapSetCommand(NedKeyName(NEDKEY_FN2), NedCmdGetName(NedCmdFileOpen));
+    NedKeyMapSetCommand(FlyKeyName(FLY_KEY_FN2), NedCmdGetName(NedCmdFileOpen));
     fSet = FALSE;
   }
 
@@ -180,7 +180,7 @@ void NtmCmdPickWindow(void)
     "Testing one",
     "two, three"
   };
-  nedKey_t      key;
+  flyKey_t      key;
   hPick_t       hPick;
   nedTheme_t   *pTheme = NedThemeGet(m_themeIndex);
   bool_t        fInPick;
@@ -191,7 +191,7 @@ void NtmCmdPickWindow(void)
   NedPickDraw(hPick);
   do
   {
-    key = NedKeyGetKey();
+    key = FlyKeyGetKey();
     fInPick = NedPickFeedKey(hPick, key, &pickedItem);
     if(fInPick)
       NedPickDraw(hPick);
@@ -213,7 +213,7 @@ void NtmCmdPickWindow(void)
   Does all the common submenu stuff. Assumes strings already initialized.
   Returns TRUE if still in submenu, FALSE if not.
 -------------------------------------------------------------------------------------------------*/
-bool_t NtmCommonSubMenu(sNtmCsm_t *pCsm, nedKey_t key, unsigned *pSubItem)
+bool_t NtmCommonSubMenu(sNtmCsm_t *pCsm, flyKey_t key, unsigned *pSubItem)
 {
   bool_t        fInSubMenu;
   unsigned      left;
@@ -223,7 +223,7 @@ bool_t NtmCommonSubMenu(sNtmCsm_t *pCsm, nedKey_t key, unsigned *pSubItem)
   {
     left = NedMenuSubMenuCol(m_hMenu, pCsm->nMenu);
     pCsm->hPick = NedPickNew(2, left, pCsm->numItems, pCsm->ppStrings, 0);
-    NedAssert(pCsm->hPick);
+    FlyAssert(pCsm->hPick);
     NedPickSetColors(pCsm->hPick, m_pTheme->menuText, m_pTheme->menuDropText);
     NedPickLogShow(pCsm->hPick);
   }
@@ -253,14 +253,14 @@ bool_t NtmCommonSubMenu(sNtmCsm_t *pCsm, nedKey_t key, unsigned *pSubItem)
 -------------------------------------------------------------------------------------------------*/
 void NtmCommonSubMenuFeedKeys(pfnSubMenu_t pfnSubMenu, sNtmCsm_t *pCsm)
 {
-  nedKey_t    key;
+  flyKey_t    key;
 
   if(!pCsm->fEnteredViaMenu)
   {
-    (pfnSubMenu)(NEDKEY_NONE, &pCsm->pickedSubItem);
+    (pfnSubMenu)(FLY_KEY_NONE, &pCsm->pickedSubItem);
     while(1)
     {
-      key = NedKeyGetKey();
+      key = FlyKeyGetKey();
       if(!(pfnSubMenu)(key, &pCsm->pickedSubItem))
         break;
     }
@@ -294,7 +294,7 @@ void NtmCommonPrint(const char *szPrompt, sNtmCsm_t *pCsm)
   Helps to open a file. Gets fed keys from menu system
   Returns TRUE if still in submenu, FALSE if not
 -------------------------------------------------------------------------------------------------*/
-bool_t NtmFileOpenSubMenu(nedKey_t key, unsigned *pSubItem)
+bool_t NtmFileOpenSubMenu(flyKey_t key, unsigned *pSubItem)
 {
   unsigned      i;
 
@@ -304,7 +304,7 @@ bool_t NtmFileOpenSubMenu(nedKey_t key, unsigned *pSubItem)
     m_FileOpen.hList      = NedFileListNew("*");
     m_FileOpen.numItems   = NedFileListLen(m_FileOpen.hList);
     m_FileOpen.ppStrings  = malloc(m_FileOpen.numItems * sizeof(char *));
-    NedAssert(m_FileOpen.ppStrings);
+    FlyAssert(m_FileOpen.ppStrings);
     for(i=0; i<m_FileOpen.numItems; ++i)
       m_FileOpen.ppStrings[i] = NedFileListGetName(m_FileOpen.hList, i);
   }
@@ -332,7 +332,7 @@ void NtmFileOpen(void)
   Shows recent files
   Returns TRUE if still in submenu, FALSE if not
 -------------------------------------------------------------------------------------------------*/
-bool_t NtmFileOpenRecentSubMenu(nedKey_t key, unsigned *pSubItem)
+bool_t NtmFileOpenRecentSubMenu(flyKey_t key, unsigned *pSubItem)
 {
   const char   *aszRecentFiles[] = { "Ned.h", "../docs/NedManual.md", "../test/NedTestMenu.c" };
   unsigned      i;
@@ -361,7 +361,7 @@ void NtmFileOpenRecent(void)
 /*-------------------------------------------------------------------------------------------------
   Handle the MapKeys Submenu pick window
 -------------------------------------------------------------------------------------------------*/
-bool_t NtmOptionMapKeysSubMenu(nedKey_t key, unsigned *pSubItem)
+bool_t NtmOptionMapKeysSubMenu(flyKey_t key, unsigned *pSubItem)
 {
   const char   *aszStrings[] = { "ExitSaveAll", "ExitSaveAsk", "ExitSaveNone", "FileClose", "FileCloseAll" };
   unsigned      i;
@@ -390,11 +390,12 @@ void NtmOptionMapKeys(void)
 /*-------------------------------------------------------------------------------------------------
   When keyboard is idle, check if screen size has changed
 -------------------------------------------------------------------------------------------------*/
-void NtmIdle(void)
+bool_t NtmIdle(void *pData)
 {
   winPos_t          rows;
   winPos_t          cols;
 
+  (void)pData;
   NedWinGetScreenSize(&rows, &cols);
   if((rows != m_oldRows) || (cols != m_oldCols))
   {
@@ -403,6 +404,7 @@ void NtmIdle(void)
     m_oldRows = rows;
     m_oldCols = cols;
   }
+  return FALSE;   // keep waiting for a real key
 }
 
 /*-------------------------------------------------------------------------------------------------
@@ -473,7 +475,7 @@ void NtmExec(pfnNedCmd_t pfnCmd)
 -------------------------------------------------------------------------------------------------*/
 int main(int argc, char *argv[])
 {
-  nedKey_t          key;
+  flyKey_t          key;
   sMenuPicked_t     sPicked;
   pfnNedCmd_t       pfnCmd;
   sNedKeyMapSubMenu_t aSubMenus[] =
@@ -520,7 +522,7 @@ int main(int argc, char *argv[])
 
     m_hMenu = NedMenuMapInit(m_themeIndex);
     NedMenuMapSetSubMenus(m_hMenu, NumElements(aSubMenus), aSubMenus);
-    NedAssert(m_hMenu);
+    FlyAssert(m_hMenu);
     NedMenuMapSetWindowItems(NumElements(maUtWindowMenuItems), maUtWindowMenuItems);
     NtmRedrawScreen(TRUE);
     NedWinGoto(2,2);
@@ -528,11 +530,11 @@ int main(int argc, char *argv[])
     NedWinFlush();
     NedWinFlushCursor();
 
-    NedKeySetIdle(NtmIdle);
+    FlyKeySetIdle(NtmIdle, NULL);
 
     while(!m_exit)
     {
-      key = NedKeyGetKey();
+      key = FlyKeyGetKey();
       NedLogPrintf("key %u\n", (unsigned)key);
 
       // if in menu subsystem, menu absorbs the key
@@ -576,9 +578,9 @@ int main(int argc, char *argv[])
 
         NedWinGoto(5,2);
         if(pfnCmd)
-          NedWinPrintf("key %s = cmd %s", NedKeyName(key), NedCmdGetName(pfnCmd));
+          NedWinPrintf("key %s = cmd %s", FlyKeyName(key), NedCmdGetName(pfnCmd));
         else
-          NedWinPrintf("key %s not mapped", NedKeyName(key));
+          NedWinPrintf("key %s not mapped", FlyKeyName(key));
         NedWinClearEol();
 
         // display a text string

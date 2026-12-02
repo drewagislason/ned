@@ -597,7 +597,7 @@ const char * NedStrDirOnly(const char *szFullPath)
   const char   *sz;
   unsigned      len = 0;
 
-  NedAssertDbg(szFullPath);
+  FlyAssertDbg(szFullPath);
 
   // no dir part
   sz = NedStrNameOnly(szFullPath);
@@ -634,7 +634,7 @@ const char *NedStrHomePath(const char *szFullPath)
 {
   const char   *sz;
 
-  NedAssertDbg(szFullPath);
+  FlyAssertDbg(szFullPath);
 
   if(szFullPath && (*szFullPath == '~') && (szFullPath[1] == '/'))
   {
@@ -676,7 +676,7 @@ const char *NedStrDirOnlyHome(const char *szFullPath)
   unsigned      len       = 0;
   bool_t        lenHome   = 0;
 
-  NedAssertDbg(szFullPath);
+  FlyAssertDbg(szFullPath);
 
   // if no dir part, return empty dir string
   sz = NedStrNameOnly(szFullPath);
@@ -727,7 +727,7 @@ const char * NedStrFitName(const char *szFullPath, unsigned width)
   const char   *szFitName;
   unsigned      len;
 
-  NedAssertDbg(szFullPath);
+  FlyAssertDbg(szFullPath);
 
   // don't allow too large of a width
   if(width > PATH_MAX-1)
@@ -1239,7 +1239,7 @@ char **NedUtilStrArrayCopy(const char **asz)
   char       *psz;
 
   // calculate memory needed
-  NedAssertDbg(asz);
+  FlyAssertDbg(asz);
   numElem = NedUtilStrArrayNumElem(asz);
   sizeOf  = NedUtilStrArraySizeOf(asz);
 

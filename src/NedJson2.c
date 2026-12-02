@@ -734,7 +734,7 @@ void NedJsonFree(hNedJson_t hJson)
 {
   sNedJson_t   *pJson = hJson;
 
-  NedAssertDbg(NedJsonIsHandle(hJson));
+  FlyAssertDbg(NedJsonIsHandle(hJson));
   if(pJson)
   {
     if(pJson->szTmpLine)
@@ -764,7 +764,7 @@ size_t NedJsonPut(hNedJson_t hJson, const char *szKey, nedJsonType_t type, const
   // if bad handle or level is too deep, do nothing
   if(NedJsonIsHandle(hJson))
   {
-    NedAssertDbg(pJson->level < NEDJSON_MAX_LEVEL);
+    FlyAssertDbg(pJson->level < NEDJSON_MAX_LEVEL);
 
     // output key
     psz = _JsonGetPutPtr(pJson);
@@ -782,7 +782,7 @@ size_t NedJsonPut(hNedJson_t hJson, const char *szKey, nedJsonType_t type, const
     {
       case NEDJSON_ARRAY:
         len += sprintf(&psz[len], "[");
-        NedAssert(pJson->level + 1 < NEDJSON_MAX_LEVEL);
+        FlyAssert(pJson->level + 1 < NEDJSON_MAX_LEVEL);
         ++pJson->level;
         pJson->count[pJson->level] = 0;
       break;
@@ -807,7 +807,7 @@ size_t NedJsonPut(hNedJson_t hJson, const char *szKey, nedJsonType_t type, const
 
       case NEDJSON_OBJ:
         len += sprintf(&psz[len], "{");
-        NedAssert(pJson->level + 1 < NEDJSON_MAX_LEVEL);
+        FlyAssert(pJson->level + 1 < NEDJSON_MAX_LEVEL);
         ++pJson->level;
         pJson->count[pJson->level] = 0;
       break;
@@ -817,7 +817,7 @@ size_t NedJsonPut(hNedJson_t hJson, const char *szKey, nedJsonType_t type, const
       break;
 
       default:
-        NedAssertFail();
+        FlyAssertFail("fail");
       break;
     }
 
@@ -849,7 +849,7 @@ size_t NedJsonPutScalar(hNedJson_t hJson, nedJsonType_t type, const void *pValue
   // if bad handle or level is too deep, do nothing
   if(NedJsonIsHandle(hJson))
   {
-    NedAssertDbg(pJson->level < NEDJSON_MAX_LEVEL);
+    FlyAssertDbg(pJson->level < NEDJSON_MAX_LEVEL);
 
     // output key
     psz = _JsonGetPutPtr(pJson);
@@ -886,7 +886,7 @@ size_t NedJsonPutScalar(hNedJson_t hJson, nedJsonType_t type, const void *pValue
       break;
 
       default:
-        NedAssertFail();
+        FlyAssertFail("fail");
       break;
     }
 
@@ -917,7 +917,7 @@ size_t NedJsonPutBegin(hNedJson_t hJson, nedJsonType_t type)
 
   if(NedJsonIsHandle(hJson))
   {
-    NedAssert(pJson->level + 1 < NEDJSON_MAX_LEVEL);
+    FlyAssert(pJson->level + 1 < NEDJSON_MAX_LEVEL);
 
     psz = _JsonGetPutPtr(pJson);
     switch(type)
@@ -939,7 +939,7 @@ size_t NedJsonPutBegin(hNedJson_t hJson, nedJsonType_t type)
       break;
 
       default:
-        NedAssertFail();
+        FlyAssertFail("fail");
       break;
     }
 
@@ -993,7 +993,7 @@ size_t NedJsonPutEnd(hNedJson_t hJson, nedJsonType_t type)
         len += sprintf(&psz[len], "}");
       break;
       default:
-      NedAssertFail();
+      FlyAssertFail("fail");
       break;
     }
     pJson->len += len;

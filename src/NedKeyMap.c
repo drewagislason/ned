@@ -38,122 +38,122 @@ typedef struct
 } sNedMenuCmdMap_t;
 
 // static void     NkmSetMenuHotKeys (void);
-static nedKey_t NkmFindHotkey     (pfnNedCmd_t pfnCmd);
+static flyKey_t NkmFindHotkey     (pfnNedCmd_t pfnCmd);
 static void     NkmSetCommands    (unsigned nItems, const sNedKeyMap_t *pKeyMap);
 
 // default key mappings for editor window
 static const sNedKeyMap_t maNedKeyMapDefault[] =
 {
-  { NEDKEY_CTRL_SPACE,        NedCmdMoveCenter },
-  { NEDKEY_CTRL_A,            NedCmdSelectAll },
-  { NEDKEY_CTRL_B,            NedCmdSearchBackward },
-  { NEDKEY_CTRL_C,            NedCmdEditCopy },
-  { NEDKEY_CTRL_D,            NedCmdSelectWord },
-  { NEDKEY_CTRL_E,            NedCmdSearchAgain },
-  { NEDKEY_CTRL_F,            NedCmdSearchForward },
-  { NEDKEY_CTRL_G,            NedCmdMoveGotoLine },
-  { NEDKEY_CTRL_H,            NedCmdBookmarkPrev },
-  { NEDKEY_TAB,               NedCmdEditIndent },
-  { NEDKEY_CTRL_J,            NedCmdBookmarkNext },
-  { NEDKEY_CTRL_K,            NedCmdEditCutEol },
-  { NEDKEY_CTRL_L,            NedCmdSelectLine },
-  { NEDKEY_ENTER,             NedCmdEditEnter },
-  { NEDKEY_CTRL_N,            NedCmdFileNew },
-  { NEDKEY_CTRL_O,            NedCmdFileOpen },
-  { NEDKEY_CTRL_P,            NedCmdMacroPlay },
-  { NEDKEY_CTRL_Q,            NedCmdMacroRecord },
-  { NEDKEY_CTRL_R,            NedCmdReplace },
-  { NEDKEY_CTRL_S,            NedCmdFileSave },
-  { NEDKEY_CTRL_T,            NedCmdEditToggleCase },
-  { NEDKEY_CTRL_U,            NedCmdEditCutLine },
-  { NEDKEY_CTRL_V,            NedCmdEditPaste },
-  { NEDKEY_CTRL_W,            NedCmdFileClose },
-  { NEDKEY_CTRL_X,            NedCmdEditCut },
-  { NEDKEY_CTRL_Y,            NedCmdEditRedo },
-  { NEDKEY_CTRL_Z,            NedCmdEditUndo },
-  { NEDKEY_ESC,               NedCmdSelectOff },
-  { NEDKEY_CTRL_BACKSLASH,    NedCmdSelectToggle },
-  { NEDKEY_CTRL_RIGHT_BRACE,  NedCmdMoveMatchBrace },
-  { NEDKEY_CTRL_CAROT,        NedCmdBookmarkToggle },
-  { NEDKEY_CTRL_MINUS,        NedCmdMovePosPrev },
-  { NEDKEY_BACKSPACE,         NedCmdEditBackspace },
-  { NEDKEY_UP,                NedCmdCursorUp },
-  { NEDKEY_DOWN,              NedCmdCursorDown },
-  { NEDKEY_LEFT,              NedCmdCursorLeft },
-  { NEDKEY_RIGHT,             NedCmdCursorRight },
-  { NEDKEY_HOME,              NedCmdCursorHome },
-  { NEDKEY_END,               NedCmdCursorEnd },
-  { NEDKEY_PGUP,              NedCmdCursorPgUp },
-  { NEDKEY_PGDN,              NedCmdCursorPgDn },
-  { NEDKEY_CTRL_UP,           NedCmdMoveFunctionUp },
-  { NEDKEY_CTRL_DOWN,         NedCmdMoveFunctionDown },
-  { NEDKEY_CTRL_LEFT,         NedCmdCursorWordLeft },
-  { NEDKEY_CTRL_RIGHT,        NedCmdCursorWordRight },
-  { NEDKEY_CTRL_HOME,         NedCmdCursorHome },
-  { NEDKEY_CTRL_END,          NedCmdCursorEnd },
-  { NEDKEY_CTRL_PGUP,         NedCmdCursorTop },
-  { NEDKEY_CTRL_PGDN,         NedCmdCursorBottom },
-  { NEDKEY_ALT_UP,            NedCmdCursorUp },
-  { NEDKEY_ALT_DOWN,          NedCmdCursorDown },
-  { NEDKEY_ALT_LEFT,          NedCmdCursorHome },
-  { NEDKEY_ALT_RIGHT,         NedCmdCursorEnd },
-  { NEDKEY_ALT_HOME,          NedCmdCursorHome },
-  { NEDKEY_ALT_END,           NedCmdCursorEnd },
-  { NEDKEY_ALT_PGUP,          NedCmdCursorTop },
-  { NEDKEY_ALT_PGDN,          NedCmdCursorBottom },
-  { NEDKEY_SHIFT_LEFT,        NedCmdCursorLeftSelect },
-  { NEDKEY_SHIFT_RIGHT,       NedCmdCursorRightSelect },
-  { NEDKEY_FN1,               NedCmdHelp },
-  { NEDKEY_FN2,               NedCmdFileOpenWildcard },
-  { NEDKEY_FN3,               NedCmdSearchAgain },
-  { NEDKEY_FN4,               NedCmdSearchProject },
-  { NEDKEY_FN5,               NedCmdReplaceProject },
-  { NEDKEY_FN6,               NedCmdSettingsTheme },
-  { NEDKEY_FN7,               NedCmdEditSortLines },
-  { NEDKEY_FN8,               NedCmdEditWrapText },
-  { NEDKEY_FN9,               NedCmdMoveErrPrev },
-  { NEDKEY_FN10,              NedCmdMoveErrNext },
-  { NEDKEY_FN11,              NedCmdFilePrevOpen },
-  { NEDKEY_FN12,              NedCmdFileNextOpen },
-  { NEDKEY_ALT_A,             NedCmdFileSaveAs },
-  { NEDKEY_ALT_B,             NedCmdDebug },
-  { NEDKEY_ALT_C,             NedCmdEditPbCopy },
-  { NEDKEY_ALT_D,             NedCmdMenuEdit },
-  { NEDKEY_ALT_E,             NedCmdDoNothing },
-  { NEDKEY_ALT_F,             NedCmdMenuFile },
-  { NEDKEY_ALT_G,             NedCmdMenuGoto },
-  { NEDKEY_ALT_H,             NedCmdMenuHelp },
-  { NEDKEY_ALT_I,             NedCmdDoNothing },
-  { NEDKEY_ALT_J,             NedCmdDoNothing },
-  { NEDKEY_ALT_K,             NedCmdExitSaveNone },
-  { NEDKEY_ALT_L,             NedCmdDoNothing },
-  { NEDKEY_ALT_M,             NedCmdDoNothing },
-  { NEDKEY_ALT_N,             NedCmdDoNothing },
-  { NEDKEY_ALT_O,             NedCmdMenuOption },
-  { NEDKEY_ALT_P,             NedCmdDoNothing },
-  { NEDKEY_ALT_Q,             NedCmdExitSaveAsk },
-  { NEDKEY_ALT_R,             NedCmdDoNothing },
-  { NEDKEY_ALT_S,             NedCmdMenuSearch },
-  { NEDKEY_ALT_T,             NedCmdHelpDateTime },
-  { NEDKEY_ALT_U,             NedCmdDoNothing },
-  { NEDKEY_ALT_V,             NedCmdEditPbPaste },
-  { NEDKEY_ALT_W,             NedCmdMenuWindow },
-  { NEDKEY_ALT_X,             NedCmdExitSaveAll },
-  { NEDKEY_ALT_Y,             NedCmdDoNothing },
-  { NEDKEY_ALT_Z,             NedCmdDoNothing },
-  { NEDKEY_BACK_TAB,          NedCmdEditUndent },
-  { NEDKEY_DELETE,            NedCmdEditDelete },
-  { NEDKEY_ALT_DASH,          NedCmdCursorTop },
-  { NEDKEY_ALT_EQUAL,         NedCmdCursorBottom },
-  { NEDKEY_ALT_LEFT_BRACE,    NedCmdMoveFunctionUp },
-  { NEDKEY_ALT_RIGHT_BRACE,   NedCmdMoveFunctionDown },
-  { NEDKEY_ALT_COLON,         NedCmdCursorPgUp },
-  { NEDKEY_ALT_QUOTE,         NedCmdCursorPgDn },
-  { NEDKEY_ALT_COMMA,         NedCmdMoveScrollUp },
-  { NEDKEY_ALT_PERIOD,        NedCmdMoveScrollDown },
-  { NEDKEY_ALT_SLASH,         NedCmdEditToggleComment },
-  { NEDKEY_ALT_BACKSLASH,     NedCmdMoveToDefinition },
-  { NEDKEY_ALT_SPACE,         NedCmdRedrawScreen }
+  { FLY_KEY_CTRL_SPACE,        NedCmdMoveCenter },
+  { FLY_KEY_CTRL_A,            NedCmdSelectAll },
+  { FLY_KEY_CTRL_B,            NedCmdSearchBackward },
+  { FLY_KEY_CTRL_C,            NedCmdEditCopy },
+  { FLY_KEY_CTRL_D,            NedCmdSelectWord },
+  { FLY_KEY_CTRL_E,            NedCmdSearchAgain },
+  { FLY_KEY_CTRL_F,            NedCmdSearchForward },
+  { FLY_KEY_CTRL_G,            NedCmdMoveGotoLine },
+  { FLY_KEY_CTRL_H,            NedCmdBookmarkPrev },
+  { FLY_KEY_TAB,               NedCmdEditIndent },
+  { FLY_KEY_CTRL_J,            NedCmdBookmarkNext },
+  { FLY_KEY_CTRL_K,            NedCmdEditCutEol },
+  { FLY_KEY_CTRL_L,            NedCmdSelectLine },
+  { FLY_KEY_ENTER,             NedCmdEditEnter },
+  { FLY_KEY_CTRL_N,            NedCmdFileNew },
+  { FLY_KEY_CTRL_O,            NedCmdFileOpen },
+  { FLY_KEY_CTRL_P,            NedCmdMacroPlay },
+  { FLY_KEY_CTRL_Q,            NedCmdMacroRecord },
+  { FLY_KEY_CTRL_R,            NedCmdReplace },
+  { FLY_KEY_CTRL_S,            NedCmdFileSave },
+  { FLY_KEY_CTRL_T,            NedCmdEditToggleCase },
+  { FLY_KEY_CTRL_U,            NedCmdEditCutLine },
+  { FLY_KEY_CTRL_V,            NedCmdEditPaste },
+  { FLY_KEY_CTRL_W,            NedCmdFileClose },
+  { FLY_KEY_CTRL_X,            NedCmdEditCut },
+  { FLY_KEY_CTRL_Y,            NedCmdEditRedo },
+  { FLY_KEY_CTRL_Z,            NedCmdEditUndo },
+  { FLY_KEY_ESC,               NedCmdSelectOff },
+  { FLY_KEY_CTRL_BACKSLASH,    NedCmdSelectToggle },
+  { FLY_KEY_CTRL_RIGHT_BRACE,  NedCmdMoveMatchBrace },
+  { FLY_KEY_CTRL_CAROT,        NedCmdBookmarkToggle },
+  { FLY_KEY_CTRL_MINUS,        NedCmdMovePosPrev },
+  { FLY_KEY_BACKSPACE,         NedCmdEditBackspace },
+  { FLY_KEY_UP,                NedCmdCursorUp },
+  { FLY_KEY_DOWN,              NedCmdCursorDown },
+  { FLY_KEY_LEFT,              NedCmdCursorLeft },
+  { FLY_KEY_RIGHT,             NedCmdCursorRight },
+  { FLY_KEY_HOME,              NedCmdCursorHome },
+  { FLY_KEY_END,               NedCmdCursorEnd },
+  { FLY_KEY_PGUP,              NedCmdCursorPgUp },
+  { FLY_KEY_PGDN,              NedCmdCursorPgDn },
+  { FLY_KEY_CTRL_UP,           NedCmdMoveFunctionUp },
+  { FLY_KEY_CTRL_DOWN,         NedCmdMoveFunctionDown },
+  { FLY_KEY_CTRL_LEFT,         NedCmdCursorWordLeft },
+  { FLY_KEY_CTRL_RIGHT,        NedCmdCursorWordRight },
+  { FLY_KEY_CTRL_HOME,         NedCmdCursorHome },
+  { FLY_KEY_CTRL_END,          NedCmdCursorEnd },
+  { FLY_KEY_CTRL_PGUP,         NedCmdCursorTop },
+  { FLY_KEY_CTRL_PGDN,         NedCmdCursorBottom },
+  { FLY_KEY_ALT_UP,            NedCmdCursorUp },
+  { FLY_KEY_ALT_DOWN,          NedCmdCursorDown },
+  { FLY_KEY_ALT_LEFT,          NedCmdCursorHome },
+  { FLY_KEY_ALT_RIGHT,         NedCmdCursorEnd },
+  { FLY_KEY_ALT_HOME,          NedCmdCursorHome },
+  { FLY_KEY_ALT_END,           NedCmdCursorEnd },
+  { FLY_KEY_ALT_PGUP,          NedCmdCursorTop },
+  { FLY_KEY_ALT_PGDN,          NedCmdCursorBottom },
+  { FLY_KEY_SHIFT_LEFT,        NedCmdCursorLeftSelect },
+  { FLY_KEY_SHIFT_RIGHT,       NedCmdCursorRightSelect },
+  { FLY_KEY_FN1,               NedCmdHelp },
+  { FLY_KEY_FN2,               NedCmdFileOpenWildcard },
+  { FLY_KEY_FN3,               NedCmdSearchAgain },
+  { FLY_KEY_FN4,               NedCmdSearchProject },
+  { FLY_KEY_FN5,               NedCmdReplaceProject },
+  { FLY_KEY_FN6,               NedCmdSettingsTheme },
+  { FLY_KEY_FN7,               NedCmdEditSortLines },
+  { FLY_KEY_FN8,               NedCmdEditWrapText },
+  { FLY_KEY_FN9,               NedCmdMoveErrPrev },
+  { FLY_KEY_FN10,              NedCmdMoveErrNext },
+  { FLY_KEY_FN11,              NedCmdFilePrevOpen },
+  { FLY_KEY_FN12,              NedCmdFileNextOpen },
+  { FLY_KEY_ALT_A,             NedCmdFileSaveAs },
+  { FLY_KEY_ALT_B,             NedCmdDebug },
+  { FLY_KEY_ALT_C,             NedCmdEditPbCopy },
+  { FLY_KEY_ALT_D,             NedCmdMenuEdit },
+  { FLY_KEY_ALT_E,             NedCmdDoNothing },
+  { FLY_KEY_ALT_F,             NedCmdMenuFile },
+  { FLY_KEY_ALT_G,             NedCmdMenuGoto },
+  { FLY_KEY_ALT_H,             NedCmdMenuHelp },
+  { FLY_KEY_ALT_I,             NedCmdDoNothing },
+  { FLY_KEY_ALT_J,             NedCmdDoNothing },
+  { FLY_KEY_ALT_K,             NedCmdExitSaveNone },
+  { FLY_KEY_ALT_L,             NedCmdDoNothing },
+  { FLY_KEY_ALT_M,             NedCmdDoNothing },
+  { FLY_KEY_ALT_N,             NedCmdDoNothing },
+  { FLY_KEY_ALT_O,             NedCmdMenuOption },
+  { FLY_KEY_ALT_P,             NedCmdDoNothing },
+  { FLY_KEY_ALT_Q,             NedCmdExitSaveAsk },
+  { FLY_KEY_ALT_R,             NedCmdDoNothing },
+  { FLY_KEY_ALT_S,             NedCmdMenuSearch },
+  { FLY_KEY_ALT_T,             NedCmdHelpDateTime },
+  { FLY_KEY_ALT_U,             NedCmdDoNothing },
+  { FLY_KEY_ALT_V,             NedCmdEditPbPaste },
+  { FLY_KEY_ALT_W,             NedCmdMenuWindow },
+  { FLY_KEY_ALT_X,             NedCmdExitSaveAll },
+  { FLY_KEY_ALT_Y,             NedCmdDoNothing },
+  { FLY_KEY_ALT_Z,             NedCmdDoNothing },
+  { FLY_KEY_BACK_TAB,          NedCmdEditUndent },
+  { FLY_KEY_DELETE,            NedCmdEditDelete },
+  { FLY_KEY_ALT_DASH,          NedCmdCursorTop },
+  { FLY_KEY_ALT_EQUAL,         NedCmdCursorBottom },
+  { FLY_KEY_ALT_LEFT_BRACE,    NedCmdMoveFunctionUp },
+  { FLY_KEY_ALT_RIGHT_BRACE,   NedCmdMoveFunctionDown },
+  { FLY_KEY_ALT_COLON,         NedCmdCursorPgUp },
+  { FLY_KEY_ALT_QUOTE,         NedCmdCursorPgDn },
+  { FLY_KEY_ALT_COMMA,         NedCmdMoveScrollUp },
+  { FLY_KEY_ALT_PERIOD,        NedCmdMoveScrollDown },
+  { FLY_KEY_ALT_SLASH,         NedCmdEditToggleComment },
+  { FLY_KEY_ALT_BACKSLASH,     NedCmdMoveToDefinition },
+  { FLY_KEY_ALT_SPACE,         NedCmdRedrawScreen }
 };
 
 // actual editor keymappings (sparse map)
@@ -162,19 +162,19 @@ static pfnNedCmd_t maNedKeyMap[256];    // assumes keys are numbered 0-255
 // see also NedKeyMap.h, as any MenuItem with -> must be mapped
 static sNedMenuItem_t maNedFileMenuItems[] =
 {
-  { "_New",                 NEDKEY_CTRL_N },
-  { "_Open->",              NEDKEY_CTRL_O },  // see also NEDFILE_INDEX_FILE_OPEN in NedKeyMap.h
-  { "Open _Recent->",       NEDKEY_NONE   },  // see also NEDFILE_INDEX_FILE_OPEN_RECENT in NedKeyMap.h
-  { "Open _Wildcard...",    NEDKEY_FN2    },
-  { "_Save",                NEDKEY_CTRL_S },
-  { "Save _As...",          NEDKEY_ALT_A  },
-  { "Save Al_l",            NEDKEY_NONE   },
-  { "To_ggle Read Only",    NEDKEY_NONE   },
-  { "Re_vert",              NEDKEY_NONE   },
-  { "_Close",               NEDKEY_CTRL_W },
-  { "Close All _Files",     NEDKEY_NONE   },
-  { "_Quit",                NEDKEY_ALT_Q  },
-  { "E_xit Save All",       NEDKEY_ALT_X  }
+  { "_New",                 FLY_KEY_CTRL_N },
+  { "_Open->",              FLY_KEY_CTRL_O },  // see also NEDFILE_INDEX_FILE_OPEN in NedKeyMap.h
+  { "Open _Recent->",       FLY_KEY_NONE   },  // see also NEDFILE_INDEX_FILE_OPEN_RECENT in NedKeyMap.h
+  { "Open _Wildcard...",    FLY_KEY_FN2    },
+  { "_Save",                FLY_KEY_CTRL_S },
+  { "Save _As...",          FLY_KEY_ALT_A  },
+  { "Save Al_l",            FLY_KEY_NONE   },
+  { "To_ggle Read Only",    FLY_KEY_NONE   },
+  { "Re_vert",              FLY_KEY_NONE   },
+  { "_Close",               FLY_KEY_CTRL_W },
+  { "Close All _Files",     FLY_KEY_NONE   },
+  { "_Quit",                FLY_KEY_ALT_Q  },
+  { "E_xit Save All",       FLY_KEY_ALT_X  }
 };
 
 static const pfnNedCmd_t maNedFileMenuCommands[NumElements(maNedFileMenuItems)] =
@@ -186,18 +186,18 @@ static const pfnNedCmd_t maNedFileMenuCommands[NumElements(maNedFileMenuItems)] 
 
 static sNedMenuItem_t maNedEditMenuItems[] =
 {
-  { "C_ut",                 NEDKEY_CTRL_X         },
-  { "_Copy",                NEDKEY_CTRL_C         },
-  { "_Paste",               NEDKEY_CTRL_V         },
-  { "_Undo",                NEDKEY_CTRL_Z         },
-  { "_Redo",                NEDKEY_CTRL_Y         },
-  { "Select Wor_d",         NEDKEY_CTRL_D         },
-  { "Select _Line",         NEDKEY_CTRL_L         },
-  { "Toggle _Select",       NEDKEY_CTRL_BACKSLASH },
-  { "S_ort Lines",          NEDKEY_FN7            },
-  { "_Wrap Text",           NEDKEY_FN8            },
-  { "Co_mment Lines",       NEDKEY_ALT_SLASH      },
-  { "_Toggle Case",         NEDKEY_CTRL_T         }
+  { "C_ut",                 FLY_KEY_CTRL_X         },
+  { "_Copy",                FLY_KEY_CTRL_C         },
+  { "_Paste",               FLY_KEY_CTRL_V         },
+  { "_Undo",                FLY_KEY_CTRL_Z         },
+  { "_Redo",                FLY_KEY_CTRL_Y         },
+  { "Select Wor_d",         FLY_KEY_CTRL_D         },
+  { "Select _Line",         FLY_KEY_CTRL_L         },
+  { "Toggle _Select",       FLY_KEY_CTRL_BACKSLASH },
+  { "S_ort Lines",          FLY_KEY_FN7            },
+  { "_Wrap Text",           FLY_KEY_FN8            },
+  { "Co_mment Lines",       FLY_KEY_ALT_SLASH      },
+  { "_Toggle Case",         FLY_KEY_CTRL_T         }
 };
 
 static const pfnNedCmd_t maNedEditMenuCommands[NumElements(maNedEditMenuItems)] =
@@ -209,14 +209,14 @@ static const pfnNedCmd_t maNedEditMenuCommands[NumElements(maNedEditMenuItems)] 
 
 static sNedMenuItem_t maNedSearchMenuItems[] =
 {
-  { "_Again",                 NEDKEY_FN3           },
-  { "_Backward...",           NEDKEY_CTRL_B        },
-  { "_Forward...",            NEDKEY_CTRL_F        },
-  { "_Replace...",            NEDKEY_CTRL_R        },
-  { "_Project Search...",     NEDKEY_FN4           },
-  { "Pro_ject Replace...",    NEDKEY_FN5           },
-  { "Goto Definition",        NEDKEY_ALT_BACKSLASH },
-  { "Set Search _Options...", NEDKEY_NONE          }
+  { "_Again",                 FLY_KEY_FN3           },
+  { "_Backward...",           FLY_KEY_CTRL_B        },
+  { "_Forward...",            FLY_KEY_CTRL_F        },
+  { "_Replace...",            FLY_KEY_CTRL_R        },
+  { "_Project Search...",     FLY_KEY_FN4           },
+  { "Pro_ject Replace...",    FLY_KEY_FN5           },
+  { "Goto Definition",        FLY_KEY_ALT_BACKSLASH },
+  { "Set Search _Options...", FLY_KEY_NONE          }
 };
 
 static const pfnNedCmd_t maNedSearchMenuCommands[NumElements(maNedSearchMenuItems)] =
@@ -227,17 +227,17 @@ static const pfnNedCmd_t maNedSearchMenuCommands[NumElements(maNedSearchMenuItem
 
 static sNedMenuItem_t maNedGotoMenuItems[] =
 {
-  { "_Goto Line...",          NEDKEY_CTRL_G           },
-  { "Go Bac_k",               NEDKEY_CTRL_MINUS       },
-  { "Toggle _Bookmark",       NEDKEY_CTRL_CAROT       },
-  { "_Jump To Next Bookmark", NEDKEY_CTRL_J           },
-  { "Jump To _Prev Bookmark", NEDKEY_CTRL_H           },
-  { "_Clear All Bookmarks",   NEDKEY_NONE             },
-  { "Pre_vious Error",        NEDKEY_FN9              },
-  { "Next _Error",            NEDKEY_FN10             },
-  { "Previous _Open File",    NEDKEY_FN11             },
-  { "_Next Open File",        NEDKEY_FN12             },
-  { "_Match Brace",           NEDKEY_CTRL_RIGHT_BRACE }
+  { "_Goto Line...",          FLY_KEY_CTRL_G           },
+  { "Go Bac_k",               FLY_KEY_CTRL_MINUS       },
+  { "Toggle _Bookmark",       FLY_KEY_CTRL_CAROT       },
+  { "_Jump To Next Bookmark", FLY_KEY_CTRL_J           },
+  { "Jump To _Prev Bookmark", FLY_KEY_CTRL_H           },
+  { "_Clear All Bookmarks",   FLY_KEY_NONE             },
+  { "Pre_vious Error",        FLY_KEY_FN9              },
+  { "Next _Error",            FLY_KEY_FN10             },
+  { "Previous _Open File",    FLY_KEY_FN11             },
+  { "_Next Open File",        FLY_KEY_FN12             },
+  { "_Match Brace",           FLY_KEY_CTRL_RIGHT_BRACE }
 };
 
 static const pfnNedCmd_t maNedGotoMenuCommands[NumElements(maNedGotoMenuItems)] =
@@ -250,17 +250,17 @@ static const pfnNedCmd_t maNedGotoMenuCommands[NumElements(maNedGotoMenuItems)] 
 // see also NedKeyMap.h, as any MenuItem with -> must be mapped
 static sNedMenuItem_t maNedOptionMenuItems[] =
 {
-  { "Re_draw Screen",           NEDKEY_FN2    },
-  { "_Record Macro",            NEDKEY_CTRL_Q },
-  { "Play _Macro",              NEDKEY_CTRL_P },
-  { "Map _Keys->",              NEDKEY_NONE   },  // see also NEDOPTION_INDEX_MAP_KEYS in NedKeyMap.h
-  { "Color _Theme...",          NEDKEY_FN6    },
-  { "Edit _Settings",           NEDKEY_NONE   },
-  { "Ta_b Settings...",         NEDKEY_NONE   },
-  { "Line _Endings...",         NEDKEY_NONE   },
-  { "_Wrap Length...",          NEDKEY_NONE   },
-  { "_Project folders->",       NEDKEY_NONE   },  // see also NEDOPTION_PROJECT_FOLDERS in NedKeyMap.h
-  { "_Factory Settings",        NEDKEY_NONE   }
+  { "Re_draw Screen",           FLY_KEY_FN2    },
+  { "_Record Macro",            FLY_KEY_CTRL_Q },
+  { "Play _Macro",              FLY_KEY_CTRL_P },
+  { "Map _Keys->",              FLY_KEY_NONE   },  // see also NEDOPTION_INDEX_MAP_KEYS in NedKeyMap.h
+  { "Color _Theme...",          FLY_KEY_FN6    },
+  { "Edit _Settings",           FLY_KEY_NONE   },
+  { "Ta_b Settings...",         FLY_KEY_NONE   },
+  { "Line _Endings...",         FLY_KEY_NONE   },
+  { "_Wrap Length...",          FLY_KEY_NONE   },
+  { "_Project folders->",       FLY_KEY_NONE   },  // see also NEDOPTION_PROJECT_FOLDERS in NedKeyMap.h
+  { "_Factory Settings",        FLY_KEY_NONE   }
 };
 
 static const pfnNedCmd_t maNedOptionMenuCommands[NumElements(maNedOptionMenuItems)] =
@@ -273,7 +273,7 @@ static const pfnNedCmd_t maNedOptionMenuCommands[NumElements(maNedOptionMenuItem
 // Set at run time. See NedMenuMapSetWindowItems()
 static sNedMenuItem_t maNedWindowMenuItems[] =
 {
-  { "untitled",             NEDKEY_NONE }
+  { "untitled",             FLY_KEY_NONE }
 };
 
 static const pfnNedCmd_t maNedWindowMenuCommands[NumElements(maNedWindowMenuItems)] =
@@ -283,10 +283,10 @@ static const pfnNedCmd_t maNedWindowMenuCommands[NumElements(maNedWindowMenuItem
 
 static sNedMenuItem_t maNedHelpMenuItems[] =
 {
-  { "_About Ned",           NEDKEY_NONE  },
-  { "Ned _Manual",          NEDKEY_FN1   },
-  { "_View Key Bindings",   NEDKEY_NONE  },
-  { "Date and _Time",       NEDKEY_ALT_T }
+  { "_About Ned",           FLY_KEY_NONE  },
+  { "Ned _Manual",          FLY_KEY_FN1   },
+  { "_View Key Bindings",   FLY_KEY_NONE  },
+  { "Date and _Time",       FLY_KEY_ALT_T }
 };
 
 static const pfnNedCmd_t maNedHelpMenuCommands[NumElements(maNedHelpMenuItems)] =
@@ -337,12 +337,12 @@ static sNedMenuCmdMap_t maNedMenuCmdMap[NumElements(maNedMenus)] =
 void NedKeyMapFactory(void)
 {
   // make sure two menu arrays match
-  NedAssertDbg(NumElements(maNedFileMenuCommands)   == NumElements(maNedFileMenuItems));
-  NedAssertDbg(NumElements(maNedEditMenuCommands)   == NumElements(maNedEditMenuItems));
-  NedAssertDbg(NumElements(maNedSearchMenuCommands) == NumElements(maNedSearchMenuItems));
-  NedAssertDbg(NumElements(maNedGotoMenuCommands)   == NumElements(maNedGotoMenuItems));
-  NedAssertDbg(NumElements(maNedOptionMenuCommands) == NumElements(maNedOptionMenuItems));
-  NedAssertDbg(NumElements(maNedHelpMenuCommands)   == NumElements(maNedHelpMenuItems));
+  FlyAssertDbg(NumElements(maNedFileMenuCommands)   == NumElements(maNedFileMenuItems));
+  FlyAssertDbg(NumElements(maNedEditMenuCommands)   == NumElements(maNedEditMenuItems));
+  FlyAssertDbg(NumElements(maNedSearchMenuCommands) == NumElements(maNedSearchMenuItems));
+  FlyAssertDbg(NumElements(maNedGotoMenuCommands)   == NumElements(maNedGotoMenuItems));
+  FlyAssertDbg(NumElements(maNedOptionMenuCommands) == NumElements(maNedOptionMenuItems));
+  FlyAssertDbg(NumElements(maNedHelpMenuCommands)   == NumElements(maNedHelpMenuItems));
 
   memset(maNedKeyMap, 0, sizeof(maNedKeyMap));
   NkmSetCommands(NumElements(maNedKeyMapDefault), maNedKeyMapDefault);
@@ -352,46 +352,46 @@ void NedKeyMapFactory(void)
 /*!------------------------------------------------------------------------------------------------
   Translate common cursor keys so that things like menus and MsgLineEdit() don't need to know
   about commands. For example, if Ctrl-A was remapped from NedCmdSelectAll, to NedCmdCursorHome,
-  this would translate NEDKEY_CTRL_A to NEDKEY_HOME. Only translates basic Cursor and editing keys.
+  this would translate FLY_KEY_CTRL_A to FLY_KEY_HOME. Only translates basic Cursor and editing keys.
 
   @ingroup  ned_keymap
 
   @return   key to use
 *///-----------------------------------------------------------------------------------------------
-nedKey_t NedKeyMapTranslateKey(nedKey_t key)
+flyKey_t NedKeyMapTranslateKey(flyKey_t key)
 {
-  nedKey_t      newKey = key;
+  flyKey_t      newKey = key;
   pfnNedCmd_t   pfnCmd;
 
   pfnCmd = NedKeyMapGetCommand(key);
   if(pfnCmd == NedCmdCursorUp)
-    newKey = NEDKEY_UP;
+    newKey = FLY_KEY_UP;
   else if(pfnCmd == NedCmdCursorDown)
-    newKey = NEDKEY_DOWN;
+    newKey = FLY_KEY_DOWN;
   else if(pfnCmd == NedCmdCursorLeft)
-    newKey = NEDKEY_LEFT;
+    newKey = FLY_KEY_LEFT;
   else if(pfnCmd == NedCmdCursorRight)
-    newKey = NEDKEY_RIGHT;
+    newKey = FLY_KEY_RIGHT;
   else if(pfnCmd == NedCmdCursorHome)
-    newKey = NEDKEY_HOME;
+    newKey = FLY_KEY_HOME;
   else if(pfnCmd == NedCmdCursorEnd)
-    newKey = NEDKEY_END;
+    newKey = FLY_KEY_END;
   else if(pfnCmd == NedCmdCursorPgUp)
-    newKey = NEDKEY_PGUP;
+    newKey = FLY_KEY_PGUP;
   else if(pfnCmd == NedCmdCursorPgDn)
-    newKey = NEDKEY_PGDN;
+    newKey = FLY_KEY_PGDN;
   else if(pfnCmd == NedCmdCursorTop)
-    newKey = NEDKEY_CTRL_PGUP;
+    newKey = FLY_KEY_CTRL_PGUP;
   else if(pfnCmd == NedCmdCursorBottom)
-    newKey = NEDKEY_CTRL_PGDN;
+    newKey = FLY_KEY_CTRL_PGDN;
   else if(pfnCmd == NedCmdCursorWordLeft)
-    newKey = NEDKEY_CTRL_LEFT;
+    newKey = FLY_KEY_CTRL_LEFT;
   else if(pfnCmd == NedCmdCursorWordRight)
-    newKey = NEDKEY_CTRL_RIGHT;
+    newKey = FLY_KEY_CTRL_RIGHT;
   else if(pfnCmd == NedCmdEditBackspace)
-    newKey = NEDKEY_BACKSPACE;
+    newKey = FLY_KEY_BACKSPACE;
   else if(pfnCmd == NedCmdEditDelete)
-    newKey = NEDKEY_DELETE;
+    newKey = FLY_KEY_DELETE;
 
   return newKey;
 }
@@ -404,7 +404,7 @@ nedKey_t NedKeyMapTranslateKey(nedKey_t key)
 
   @return   Pointer to command or NULL if no command mapped to that key
 *///-----------------------------------------------------------------------------------------------
-pfnNedCmd_t NedKeyMapGetCommand(nedKey_t key)
+pfnNedCmd_t NedKeyMapGetCommand(flyKey_t key)
 {
   pfnNedCmd_t   pfnCmd;
   if( (key >= ' ') && (key <= '~') )
@@ -423,15 +423,15 @@ pfnNedCmd_t NedKeyMapGetCommand(nedKey_t key)
 *///-----------------------------------------------------------------------------------------------
 bool_t NedKeyMapSetCommand(const char *szKeyName, const char *szCmdName)
 {
-  nedKey_t    key;
+  flyKey_t    key;
   pfnNedCmd_t pfnCmd;
   bool_t      fWorked = FALSE;
 
   NedLogPrintfEx(NEDLOG_KEY, "NedKeyMapSetCommand(%s, %s)\n", szKeyName, szCmdName);
 
-  key = NedKeyFromName(szKeyName);
+  key = FlyKeyFromName(szKeyName);
   pfnCmd = NedCmdGetCommand(szCmdName);
-  if((key != NEDKEY_NONE) && (pfnCmd != NULL))
+  if((key != FLY_KEY_NONE) && (pfnCmd != NULL))
   {
     maNedKeyMap[key] = pfnCmd;
     NedMenuMapAdjustMenuKeys();
@@ -443,7 +443,7 @@ bool_t NedKeyMapSetCommand(const char *szKeyName, const char *szCmdName)
 /*-------------------------------------------------------------------------------------------------
   Return TRUE if this key is mapped to the default commmand (which may be NULL aka no command)
 -------------------------------------------------------------------------------------------------*/
-static bool_t NkmIsDefault(nedKey_t key)
+static bool_t NkmIsDefault(flyKey_t key)
 {
   unsigned    i;
   bool_t      fIsDefault = TRUE;
@@ -478,13 +478,13 @@ static bool_t NkmIsDefault(nedKey_t key)
 
   @return   Pointer to Nth mapped command, or NULL if no more mapped commands (index too high).
 *///-----------------------------------------------------------------------------------------------
-pfnNedCmd_t NedKeyMapGetMapped(unsigned idx, nedKey_t *pKey)
+pfnNedCmd_t NedKeyMapGetMapped(unsigned idx, flyKey_t *pKey)
 {
-  nedKey_t    key;
+  flyKey_t    key;
 
   NedLogPrintfEx(NEDLOG_KEY, "NedKeyMapGetMapped(%u)\n", idx);
 
-  for(key=0; key<NEDKEY_NONE; ++key)
+  for(key=0; key<FLY_KEY_NONE; ++key)
   {
     if(!NkmIsDefault(key))
     {
@@ -506,19 +506,19 @@ pfnNedCmd_t NedKeyMapGetMapped(unsigned idx, nedKey_t *pKey)
   Returns the 1st (numerically) key mapped to this command
 
   @param    pfnCmd
-  @return   Return the key, or NEDKEY_NONE if not mapped
+  @return   Return the key, or FLY_KEY_NONE if not mapped
 *///-----------------------------------------------------------------------------------------------
-nedKey_t NedKeyMapGetKeyFromCmd(pfnNedCmd_t pfnCmd)
+flyKey_t NedKeyMapGetKeyFromCmd(pfnNedCmd_t pfnCmd)
 {
   unsigned    i;
 
   for(i=0; i<NumElements(maNedKeyMap); ++i)
   {
     if(maNedKeyMap[i] == pfnCmd)
-      return (nedKey_t)i;
+      return (flyKey_t)i;
   }
 
-  return NEDKEY_NONE;
+  return FLY_KEY_NONE;
 }
 
 /*!------------------------------------------------------------------------------------------------
@@ -547,12 +547,12 @@ pfnNedCmd_t NedMenuMapGetCommand(unsigned menu, unsigned item)
 {
   pfnNedCmd_t   pfnCmd = NedCmdDoNothing;
 
-  NedAssertDbg(NumElements(maNedMenus) == NumElements(maNedMenuCmdMap));
-  NedAssertDbg(menu < NumElements(maNedMenuCmdMap));
+  FlyAssertDbg(NumElements(maNedMenus) == NumElements(maNedMenuCmdMap));
+  FlyAssertDbg(menu < NumElements(maNedMenuCmdMap));
 
   if(menu != NEDMENUINDEX_WINDOW && (menu < NumElements(maNedMenuCmdMap)))
   {
-    NedAssertDbg(item < maNedMenuCmdMap[menu].nItems);
+    FlyAssertDbg(item < maNedMenuCmdMap[menu].nItems);
     if( item < maNedMenuCmdMap[menu].nItems )
       pfnCmd = maNedMenuCmdMap[menu].aCmds[item];
   }
@@ -585,13 +585,13 @@ void NedMenuMapSetWindowItems(unsigned nItems, const char **ppFilenames)
 
   // get new memory
   aWindowMenuItems = malloc(sizeof(sNedMenuItem_t) * nItems);
-  NedAssert(aWindowMenuItems);
+  FlyAssert(aWindowMenuItems);
   memset(aWindowMenuItems, 0, sizeof(sNedMenuItem_t) * nItems);
 
   for(i=0; i<nItems; ++i)
   {
     aWindowMenuItems[i].szName = ppFilenames[i];
-    aWindowMenuItems[i].hotkey = NEDKEY_NONE;
+    aWindowMenuItems[i].hotkey = FLY_KEY_NONE;
   }
   maNedMenus[NEDMENUINDEX_WINDOW].numItems  = nItems;
   maNedMenus[NEDMENUINDEX_WINDOW].aItems    = aWindowMenuItems;
@@ -631,7 +631,7 @@ void NedMenuMapAdjustMenuKeys(void)
   unsigned      menu;
   unsigned      item;
   pfnNedCmd_t   pfnCmd;
-  nedKey_t      key;
+  flyKey_t      key;
   sNedMenuItem_t   *pMenuItem;
 
   for(menu=0; menu<NumElements(maNedMenuCmdMap); ++menu)
@@ -658,11 +658,11 @@ void NedMenuMapAdjustMenuKeys(void)
 }
 
 /*-------------------------------------------------------------------------------------------------
-  Find the first key that is bound to this command, or NEDKEY_NONE if no match.
+  Find the first key that is bound to this command, or FLY_KEY_NONE if no match.
 -------------------------------------------------------------------------------------------------*/
-static nedKey_t NkmFindHotkey(pfnNedCmd_t pfnCmd)
+static flyKey_t NkmFindHotkey(pfnNedCmd_t pfnCmd)
 {
-  nedKey_t  key = NEDKEY_NONE;
+  flyKey_t  key = FLY_KEY_NONE;
   unsigned  i;
 
   if(pfnCmd)
@@ -671,7 +671,7 @@ static nedKey_t NkmFindHotkey(pfnNedCmd_t pfnCmd)
     {
       if(maNedKeyMap[i] == pfnCmd)
       {
-        key = (nedKey_t)i;
+        key = (flyKey_t)i;
         break;
       }
     }

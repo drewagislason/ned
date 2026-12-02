@@ -9,7 +9,7 @@ typedef struct
 } sHelloWorld_t;
 
 // handle asserts and logging
-void NedError(const char *szExpr, const char *szFile, const char *szFunc, unsigned line)
+void FlyError(const char *szExpr, const char *szFile, const char *szFunc, unsigned line)
 {
   printf("NedAssert: (%s), file: %s, func: %s(), line: %u\n",szExpr, szFile, szFunc, line);
   exit(1);

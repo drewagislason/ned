@@ -31,7 +31,7 @@ OUT=out
 CC ?= gcc
 FLYLIBC ?= ../../flylibc
 INCLUDE=-I. -I ../src -I$(FLYLIBC)/inc
-DEFINES=-DNEDDBG_LEVEL=1
+DEFINES=-DNEDDBG_LEVEL=1 -DDEBUG=1
 CCFLAGS =-Wall -Werror $(HOSTFLAGS) $(INCLUDE)
 CFLAGS=$(CCFLAGS) $(DEFINES) -c -o
 LFLAGS=$(HOST_LFLAGS) -o
@@ -40,7 +40,7 @@ LFLAGS=$(HOST_LFLAGS) -o
 NED_OBJS = \
 	$(OUT)/Ned.o \
 	$(OUT)/FlyAnsi.o \
-	$(OUT)/NedAssert.o \
+	$(OUT)/FlyAssert.o \
 	$(OUT)/NedBuffer.o \
 	$(OUT)/NedCmd.o \
 	$(OUT)/NedCmdBookmarks.o \
@@ -54,7 +54,7 @@ NED_OBJS = \
 	$(OUT)/NedEditSubmenu.o \
 	$(OUT)/NedFile.o \
 	$(OUT)/NedJson2.o \
-	$(OUT)/NedKey.o \
+	$(OUT)/FlyKey.o \
 	$(OUT)/NedKeyMap.o \
 	$(OUT)/NedLanguage.o \
 	$(OUT)/NedList.o \
@@ -67,7 +67,7 @@ NED_OBJS = \
 	$(OUT)/NedPointMisc.o \
 	$(OUT)/NedPosList.o \
 	$(OUT)/NedSettings.o \
-	$(OUT)/NedSignal.o \
+	$(OUT)/FlySignal.o \
 	$(OUT)/NedTheme.o \
 	$(OUT)/NedUtilStr.o \
 	$(OUT)/NedUtilFile.o \
@@ -123,6 +123,15 @@ NedSha.h: nedsha.sh
 	../tools/file2c NedSha.txt NedSha.h gszNedSha
 
 $(OUT)/FlyAnsi.o: $(FLYLIBC)/lib/FlyAnsi.c $(FLYLIBC)/inc/FlyAnsi.h $(FLYLIBC)/inc/Fly.h
+	$(CC) $< $(CFLAGS) $@
+
+$(OUT)/FlyAssert.o: $(FLYLIBC)/lib/FlyAssert.c $(FLYLIBC)/inc/FlyAssert.h $(FLYLIBC)/inc/Fly.h
+	$(CC) $< $(CFLAGS) $@
+
+$(OUT)/FlySignal.o: $(FLYLIBC)/lib/FlySignal.c $(FLYLIBC)/inc/FlySignal.h $(FLYLIBC)/inc/Fly.h
+	$(CC) $< $(CFLAGS) $@
+
+$(OUT)/FlyKey.o: $(FLYLIBC)/lib/FlyKey.c $(FLYLIBC)/inc/FlyKey.h $(FLYLIBC)/inc/FlySignal.h $(FLYLIBC)/inc/Fly.h
 	$(CC) $< $(CFLAGS) $@
 
 $(OUT)/NedCmdHelp.o : NedCmdHelp.c NedSha.h

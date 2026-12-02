@@ -83,7 +83,7 @@ void TcKeyMapShowKeys(void)
   unsigned      len;
   unsigned      i;
   pfnNedCmd_t   pfnCmd;
-  nedKey_t      key;
+  flyKey_t      key;
   char          szLine[80];     // separator line ---------
   const char    szSep[] = " | ";
   const char    szKey[] = "Key";
@@ -99,17 +99,17 @@ void TcKeyMapShowKeys(void)
     keyWidth[i] = strlen(szKey);
     cmdWidth[i] = strlen(szCmd);
   }
-  pKeyCmds = malloc(sizeof(keyCmd_t) * NEDKEY_NONE);
+  pKeyCmds = malloc(sizeof(keyCmd_t) * FLY_KEY_NONE);
   if(!pKeyCmds)
     NedTestFailed();
   numKeys = 0;
-  for(i = 0; i < NEDKEY_NONE; ++i)
+  for(i = 0; i < FLY_KEY_NONE; ++i)
   {
-    key = (nedKey_t)i;
+    key = (flyKey_t)i;
     pfnCmd = NedKeyMapGetCommand(key);
     if(pfnCmd && pfnCmd != NedCmdDoNothing && pfnCmd != NedCmdEditInsertSelf)
     {
-      pKeyCmds[numKeys].szKey = NtkCopy(NedKeyName(key));
+      pKeyCmds[numKeys].szKey = NtkCopy(FlyKeyName(key));
       pKeyCmds[numKeys].szCmd = NedCmdGetName(pfnCmd);
 
       // calculate maximm width for key/commmand for this column

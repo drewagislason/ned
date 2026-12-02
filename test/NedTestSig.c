@@ -24,7 +24,7 @@
 #include <signal.h>
 #include "Ned.h"
 #include "NedTest2.h"
-#include "NedSignal.h"
+#include "FlySignal.h"
 
 static const char * m_szProgName;
 static int          m_gotSig;
@@ -43,9 +43,16 @@ int TestSigCallback(int sig)
   return 0;
 }
 
+// was NedSigSegFault() in NedSignal.c; FlySignal has no equivalent, so it lives in the test now.
+// volatile keeps the compiler from turning the NULL write into a trap (SIGILL) instead of SIGSEGV.
+void TestSigSegFault(void *p)
+{
+  *(volatile unsigned *)p = 0;
+}
+
 void TestSigFunc2(char *p)
 {
-  NedSigSegFault(p);  
+  TestSigSegFault(p);
 }
 
 void TestSigFunc1(char *p)
@@ -67,7 +74,7 @@ void TcSignal(void)
 
   // cause a segment fault (NULL ptr assignment)
   m_gotSig = 0;
-  NedSigSetExit(m_szProgName, TestSigCallback);
+  FlySigSetExit(m_szProgName, TestSigCallback);
   TestSigFunc1(p);
   if(m_gotSig != SIGSEGV)
     NedTestFailed();

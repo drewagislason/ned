@@ -181,7 +181,7 @@ static void NsGetHistoryItems(sSetPosPair_t aPosPair[], sNedFile_t *pFileList, h
     pPos  = NedListNext(hList);
     idx   = NedFileIndex(pFileList, &pPos->pFile->sCursor);
     NedLogPrintfEx(NEDLOG_SETTINGS, "  Got Pos[%u] {%p, %ld} idx %u\n", i, pPos->pFile, pPos->pos, idx);
-    NedAssert(idx != SET_IDX_NULL);
+    FlyAssert(idx != SET_IDX_NULL);
     aPosPair[i].idx = idx;
     aPosPair[i].pos = pPos->pos;
   }
@@ -267,7 +267,7 @@ static size_t NsPutStrArray(hNedJson_t hJson, const char szKey[], const char *aS
   size_t    len = 0;
   unsigned  i;
 
-  NedAssert(szKey && aStr);
+  FlyAssert(szKey && aStr);
 
   len += NedJsonPut(hJson, szKey, NEDJSON_ARRAY, NULL);
   for(i = 0; aStr[i]; ++i)
@@ -465,7 +465,7 @@ bool_t NsDecodeObjFile(sSetFile_t *pSetFile, const char *szObj)
   {
     // get the key/value pair
     szKey = NedJsonGetKey(szObj, i);
-    NedAssert(szKey);
+    FlyAssert(szKey);
     szValue = NedJsonGetValuePtr(szKey, &type);
 
     if(NedJsonStrCmp(m_szKeyFile, szKey) == 0 && type == NEDJSON_STRING)
@@ -520,7 +520,7 @@ bool_t NsDecodeObjPosPair(sSetPosPair_t *pPosPair, const char *szObj)
   {
     // get the key/value pair
     szKey = NedJsonGetKey(szObj, i);
-    NedAssert(szKey);
+    FlyAssert(szKey);
     szValue = NedJsonGetValuePtr(szKey, &type);
 
     // both must be numbers
@@ -565,7 +565,7 @@ bool_t NsDecodeObjKeyMap(sSetKeyMap_t *pKeyMap, const char *szObj)
   {
     // get the key/value pair
     szKey = NedJsonGetKey(szObj, i);
-    NedAssert(szKey);
+    FlyAssert(szKey);
     szValue = NedJsonGetValuePtr(szKey, &type);
 
     if(NedJsonStrCmp(m_szKeyKey, szKey) == 0 && type == NEDJSON_STRING)
@@ -800,7 +800,7 @@ void NsDecodeObjTheme(const char *szObj)
   {
     // get the key/value pair
     szKey = NedJsonGetKey(szObj, i);
-    NedAssert(szKey);
+    FlyAssert(szKey);
     szValue = NedJsonGetValuePtr(szKey, &type);
 
     if(NedJsonStrCmp(m_szKeyName, szKey) == 0 && type == NEDJSON_STRING)
@@ -880,7 +880,7 @@ size_t NsJsonDecode(sNedSettings_t *pSettings, const char *szJson)
   {
     // get the key/value pair
     szKey = NedJsonGetKey(szObj, i);
-    NedAssert(szKey);
+    FlyAssert(szKey);
     szValue = NedJsonGetValuePtr(szKey, &type);
     // NedLogPrintf("  NsJsonDecode key=%.16s value=%.8s, type %u\n", szKey, szValue, type);
 
@@ -1059,7 +1059,7 @@ void NedSettingsInitEditor(sNedEditor_t *pEditor)
 *///-----------------------------------------------------------------------------------------------
 void NedSettingsFreeEditor(sNedEditor_t *pEditor)
 {
-  NedAssert(NedEditorIsEditor(pEditor));
+  FlyAssert(NedEditorIsEditor(pEditor));
 
   if(pEditor->hPosHistory)
   {
@@ -1149,7 +1149,7 @@ nedSetErr_t NedSettingsSave(const char *szProjName, const sNedEditor_t *pEditor)
   sNedFile_t             *pFile;
   sSetFile_t             *pSetFile;
   pfnNedCmd_t             pfnCmd;
-  nedKey_t                key;
+  flyKey_t                key;
   nedSetErr_t             err = NEDSET_ERR_NONE;
   unsigned                i;
 
@@ -1203,7 +1203,7 @@ nedSetErr_t NedSettingsSave(const char *szProjName, const sNedEditor_t *pEditor)
     pfnCmd = NedKeyMapGetMapped(i, &key);
     if(!pfnCmd)
       break;
-    pSettings->aKeyMap[i].szKey = NedKeyName(key);
+    pSettings->aKeyMap[i].szKey = FlyKeyName(key);
     pSettings->aKeyMap[i].szCmd = NedCmdGetName(pfnCmd);
     NedLogPrintfEx(NEDLOG_SETTINGS, "  Got mapped key[%u] %s %s\n",
                                     i, pSettings->aKeyMap[i].szKey, pSettings->aKeyMap[i].szCmd);

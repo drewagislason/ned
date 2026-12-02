@@ -49,7 +49,7 @@ static long NceGetSelectRows(sNceTopBot_t *pTopBot)
   sNedFile_t   *pFile = NedEditorFileCur();
   long          selLine;
 
-  NedAssert(pFile->fInSelect);
+  FlyAssert(pFile->fInSelect);
   selLine = NedPointLineGet(&pFile->sSelect, NULL);
   if(selLine > pFile->curLine)
   {
@@ -99,7 +99,7 @@ static long NceCut(bool_t fClear, sNedPoint_t *pPt1, sNedPoint_t *pPt2)
   long          diff;
   long          curLineOld = pFile->curLine;
 
-  NedAssert(NedPointIsSameChain(pPt1, pPt2));
+  FlyAssert(NedPointIsSameChain(pPt1, pPt2));
 
   // invalidate all the selected lines, they are going away
   NedEditorInvalidateLine();
@@ -259,8 +259,8 @@ static long NceGetMinIndent(bool_t *pfAdding, long lines, const sNedPoint_t *pPo
   long                    indent;
   long                    nChars;
 
-  NedAssert(lines >= 1);
-  NedAssert(szComment);
+  FlyAssert(lines >= 1);
+  FlyAssert(szComment);
 
   indent = LONG_MAX;
   sPt    = *pPoint;
@@ -795,10 +795,15 @@ void NedCmdEditPbCopy(void)
       NedPointClipCopy(&pFileTmp->sCursor, &pFile->sSelect, &pFile->sCursor);
       if(!NedFileSave(pFileTmp))
         NedMsgPrintf("couldn't save %s", NedFilePath(pFileTmp));
-      else if(system("cat ned.tmp | pbcopy") < 0)
-        NedMsgPrintf("pbcopy not supported");
       else
-        NedMsgPrintf("Copied %ld bytes to system paste buffer", diff);
+      {
+        // FlyKey now leaves the terminal in raw mode; restore cooked mode for the child.
+        FlyKeyRawDisable();
+        if(system("cat ned.tmp | pbcopy") < 0)
+          NedMsgPrintf("pbcopy not supported");
+        else
+          NedMsgPrintf("Copied %ld bytes to system paste buffer", diff);
+      }
     }
     remove(szTmpFile);
   }
@@ -923,8 +928,8 @@ void NedCmdEditSortLines(void)
       NedPointLineGoto(&ptJ, sTopBot.topLine + j);
       NedPointLineGoto(&ptJNext, sTopBot.topLine + j + 1);
       diff = NedPointDifference(&ptJ, &ptJNext);
-      NedAssert(diff >= 1);
-      NedAssert(diff < sizeof(szLine));
+      FlyAssert(diff >= 1);
+      FlyAssert(diff < sizeof(szLine));
       lineLen = NedPointStrGet((uint8_t *)szLine, &ptJ, diff);
       NedLogPrintfEx(NEDLOG_CMD_EDIT, "NedCmdEditSortLines()  i %ld, j %ld, lines %ld, lineLen %ld, diff %ld\n",
         i, j, lines, lineLen, diff);
@@ -985,7 +990,7 @@ void NedCmdEditToggleCase(void)
   NedPointWordBeg(&ptBeg);
   NedPointWordEnd(&ptEnd);
   len = NedPointDifference(&ptBeg, &ptEnd);
-  NedAssert(len >= 0);
+  FlyAssert(len >= 0);
   if(len >= sizeof(szOld))
     NedMsgPrintf("Symbol too large");
   else
@@ -1178,7 +1183,7 @@ void NedCmdEditUndent(void)
       sPt2 = sPtTop;
       NedPointWordNext(&sPt2);
       diff = NedPointDifference(&sPtTop, &sPt2);
-      NedAssert(diff > 0L);
+      FlyAssert(diff > 0L);
       thisChars = nChars;
       if(thisChars > diff)
         thisChars = (unsigned)diff;

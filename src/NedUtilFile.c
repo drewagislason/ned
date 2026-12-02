@@ -607,7 +607,7 @@ void * NedFileListNew(const char *pszWildPath)
 *///-----------------------------------------------------------------------------------------------
 void NedFileListFree(void *hList)
 {
-  NedAssertDbg(NedFileIsList(hList));
+  FlyAssertDbg(NedFileIsList(hList));
   free(hList);
 }
 
@@ -644,7 +644,7 @@ const char * NedFileListGetName(void *hList, unsigned i)
   const char      *szName     = NULL;
   sNedFileList_t  *pFileList  = hList;
 
-  NedAssertDbg(NedFileIsList(pFileList));
+  FlyAssertDbg(NedFileIsList(pFileList));
 
   if(i < NedFileListLen(hList))
     szName = pFileList->aszPath[i];

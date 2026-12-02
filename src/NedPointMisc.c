@@ -82,7 +82,7 @@ bool_t NedPointBraceMatch(sNedPoint_t *pPoint)
   sNedPoint_t sPoint    = *pPoint;
   unsigned    i;
 
-  NedAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(NedPointIsPoint(pPoint));
 
   // check for char under cursor, then char BEFORE cursor, then char AFTER cursor
   for(i=0; i<3; ++i)
@@ -92,7 +92,7 @@ bool_t NedPointBraceMatch(sNedPoint_t *pPoint)
     // if open brace, match closing brace
     if(isBrace > 0)
     {
-      NedAssertDbg(isBrace < sizeof(gszNpCloseBrace));
+      FlyAssertDbg(isBrace < sizeof(gszNpCloseBrace));
       cBrace = NedPointCharGet(&sPoint);
       cMatch = gszNpCloseBrace[isBrace-1];
       break;
@@ -101,7 +101,7 @@ bool_t NedPointBraceMatch(sNedPoint_t *pPoint)
     // if closing brace, match opening brace
     else if(isBrace < 0)
     {
-      NedAssertDbg((-1*isBrace) < sizeof(gszNpOpenBrace));
+      FlyAssertDbg((-1*isBrace) < sizeof(gszNpOpenBrace));
       cBrace = NedPointCharGet(&sPoint);
       cMatch = gszNpOpenBrace[(-1*isBrace)-1];
       break;
@@ -196,8 +196,8 @@ bool_t NedPointIsErrLine(const sNedPoint_t *pPoint, sNedPtErrInfo_t *pErrInfo)
 
   // NedLogPrintfEx(NEDLOG_POINT, "NedPointIsErrLine(pBuf %p, offset %u)\n", pPoint->pBuf, pPoint->offset);
 
-  NedAssertDbg(NedPointIsPoint(pPoint));
-  NedAssertDbg(pErrInfo);
+  FlyAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(pErrInfo);
 
   // first character must be alnum
   sLineBeg = *pPoint;
@@ -305,8 +305,8 @@ bool_t NedPointErrLineNext(sNedPoint_t *pPoint, sNedPtErrInfo_t *pErrInfo)
 {
   bool_t    fFound = FALSE;
 
-  NedAssertDbg(NedPointIsPoint(pPoint));
-  NedAssertDbg(pErrInfo);
+  FlyAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(pErrInfo);
 
   while(!NedPointIsAtBottom(pPoint))
   {
@@ -335,8 +335,8 @@ bool_t NedPointErrLinePrev(sNedPoint_t *pPoint, sNedPtErrInfo_t *pErrInfo)
 {
   bool_t    fFound = FALSE;
 
-  NedAssertDbg(NedPointIsPoint(pPoint));
-  NedAssertDbg(pErrInfo);
+  FlyAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(pErrInfo);
 
   while(1)
   {
@@ -622,8 +622,8 @@ bool_t NedPointSearch(sNedPoint_t *pPoint, const char *sz, nedPtSearchOpts_t opt
   sNedPoint_t   sPtStartSz;
   bool_t        fWrapped = FALSE;
 
-  NedAssertDbg(NedPointIsPoint(pPoint));
-  NedAssertDbg(sz);
+  FlyAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(sz);
 
   NedLogPrintfEx(NEDLOG_POINT, "NedPointSearch(pBuf %p, offset %u), sz %s, opts x%02x\n",
     pPoint->pBuf, pPoint->offset, (strcmp(sz, "\r") == 0) ? "\\r" : sz, opts);
@@ -774,7 +774,7 @@ bool_t NedPointWrapText(const sNedPtIndent_t *pIndent, const sNedPoint_t *pThis,
   nedChar_t   aIndentChars[NEDCFG_MAX_INDENT];
   bool_t      fWorked = TRUE;
 
-  NedAssert(width > 0 && pIndent->nCols >= 0 && pIndent->nChars >= 0);
+  FlyAssert(width > 0 && pIndent->nCols >= 0 && pIndent->nChars >= 0);
 
   // determine length of data to wrap
   if(NedPointIsSameChain(pThis,pThat))

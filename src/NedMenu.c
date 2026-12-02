@@ -87,8 +87,8 @@ static void         NmMenuExit        (sNmData_t *pNmData);
 static void         NmCloseSubmenu    (sNmData_t *pNmData);
 static void         NmCalcMenuPos     (sNmData_t *pNmData, unsigned nMenu, winPos_t *pTop, winPos_t *pLeft);
 static void         NmCalcMenuSize    (sNmData_t *pNmData, unsigned nMenu, winPos_t *pRows, winPos_t *pCols);
-static bool_t       NmPickMenuBarMenu (sNmData_t *pNmData, nedKey_t key);
-static bool_t       NmPickMenuItem    (sNmData_t *pNmData, nedKey_t key);
+static bool_t       NmPickMenuBarMenu (sNmData_t *pNmData, flyKey_t key);
+static bool_t       NmPickMenuItem    (sNmData_t *pNmData, flyKey_t key);
 static unsigned     NmPuts            (fflyAttr_t attrText, fflyAttr_t attrHotkey, const char *sz, bool_t fNoHotKey);
 static unsigned     NmStrLen          (const char *sz);
 static unsigned     NmMaxLenStrings   (unsigned numItems, const char **ppItems);
@@ -113,7 +113,7 @@ void * NedMenuNew(sNedMenuBar_t *pMenuBar, nedThemeIndex_t themeIndex)
 {
   sNmData_t  *pNmData = NULL;
 
-  NedAssertDbg(pMenuBar && pMenuBar->numMenus);
+  FlyAssertDbg(pMenuBar && pMenuBar->numMenus);
   if(pMenuBar && pMenuBar->numMenus)
   {
     pNmData = malloc(sizeof(sNmData_t));
@@ -171,7 +171,7 @@ bool_t NedMenuResize(void *hMenu)
   winPos_t     cols;
 
   // chose parent window so we can resize
-  NedAssert(NedMenuIsMenu(hMenu) && NedWinIsWin(pNmData->pWinParent));
+  FlyAssert(NedMenuIsMenu(hMenu) && NedWinIsWin(pNmData->pWinParent));
 
   pOldWin = NedWinPick(pNmData->pWinParent);
   NedWinGetSize(&rows, &cols);
@@ -194,7 +194,7 @@ bool_t NedMenuResize(void *hMenu)
   // possibly move submenu if open
   if(pNmData->pickedMenu != NEDMENU_PICK_NONE)
   {
-    NedAssert(pNmData->pWinMenu);
+    FlyAssert(pNmData->pWinMenu);
     NmCalcMenuPos(pNmData, pNmData->pickedMenu, &top, &left);
     NedWinPick(pNmData->pWinMenu);
     NedWinMove(top, left);
@@ -237,7 +237,7 @@ bool_t NedMenuSetParent(void *hMenu, void *hWinParent)
 void NedMenuSetTheme(void *hMenu, nedThemeIndex_t themeIndex)
 {
   sNmData_t *pNmData = hMenu;
-  NedAssertDbg(NedMenuIsMenu(hMenu));
+  FlyAssertDbg(NedMenuIsMenu(hMenu));
   if(themeIndex < NEDCFG_THEME_MAX)
     pNmData->themeIndex = themeIndex;
 }
@@ -260,7 +260,7 @@ unsigned NedMenuSubMenuCol(void *hMenu, unsigned nMenu)
   winPos_t              rows;
   winPos_t              cols = 0;
 
-  NedAssertDbg(NedMenuIsMenu(pNmData) && (nMenu < pNmData->pMenuBar->numMenus));
+  FlyAssertDbg(NedMenuIsMenu(pNmData) && (nMenu < pNmData->pMenuBar->numMenus));
   if(NedMenuIsMenu(pNmData) && (nMenu < pNmData->pMenuBar->numMenus))
   {
     NmCalcMenuPos(hMenu, nMenu, &top, &left);
@@ -344,14 +344,14 @@ bool_t NedMenuDraw(void *hMenu)
   sNmData_t       *pNmData    = hMenu;
   bool_t           fWorked    = FALSE;
 
-  NedAssert(NedMenuIsMenu(pNmData));
+  FlyAssert(NedMenuIsMenu(pNmData));
 
   pOldWin = NedWinGetPicked();
   fWorked = NedMenuResize(hMenu);
   NmDrawMenuBar(hMenu);
   if(pNmData->pickedMenu != NEDMENU_PICK_NONE)
   {
-    NedAssert(pNmData->pWinMenu);
+    FlyAssert(pNmData->pWinMenu);
     NmDrawSubMenu(pNmData);
   }
   NedWinPick(pOldWin);
@@ -452,7 +452,7 @@ void NedMenuEnter(void *hMenu, unsigned pickMenu)
 
   @return   TRUE if picked something, FALSE if not (still in menu).
 *///-----------------------------------------------------------------------------------------------
-bool_t NedMenuFeedKey(void *hMenu, nedKey_t key, sMenuPicked_t *pPicked)
+bool_t NedMenuFeedKey(void *hMenu, flyKey_t key, sMenuPicked_t *pPicked)
 {
   sNmData_t            *pNmData   = hMenu;
   const sNedMenu_t     *pMenu;
@@ -461,12 +461,12 @@ bool_t NedMenuFeedKey(void *hMenu, nedKey_t key, sMenuPicked_t *pPicked)
 
   pWinOld = NedWinGetPicked();
   // NedLogPrintfEx(NEDLOG_MENU, "NedMenuFeedKey(key %s, pfnSubMenu %p, pickedMenu %u, pickedItem %u\n", 
-  //   NedKeyName(key), pNmData->pfnSubMenu, pNmData->pickedMenu, pNmData->pickedItem);
+  //   FlyKeyName(key), pNmData->pfnSubMenu, pNmData->pickedMenu, pNmData->pickedItem);
 
   // can only enter into menu system through NedMenuEnter()
   if(NedMenuIsMenu(pNmData) && pNmData->fInMenu)
   {
-    NedAssertDbg(pNmData->pickedMenu < pNmData->pMenuBar->numMenus);
+    FlyAssertDbg(pNmData->pickedMenu < pNmData->pMenuBar->numMenus);
 
     // if in a pick window like File/Open
     if(pNmData->pfnSubMenu)
@@ -480,14 +480,14 @@ bool_t NedMenuFeedKey(void *hMenu, nedKey_t key, sMenuPicked_t *pPicked)
     }
 
     // get out of menu system
-    else if(key == NEDKEY_ESC)
+    else if(key == FLY_KEY_ESC)
     {
       fPicked = NmSetPicked(pNmData, pPicked, FALSE);
       NmMenuExit(pNmData);
     }
 
     // chosing an item in the menu system
-    else if(key == NEDKEY_ENTER)
+    else if(key == FLY_KEY_ENTER)
     {
       // enter picks an item if in submenu
       if(pNmData->pickedItem != NEDMENU_PICK_NONE)
@@ -496,7 +496,7 @@ bool_t NedMenuFeedKey(void *hMenu, nedKey_t key, sMenuPicked_t *pPicked)
         if(pNmData->pfnSubMenu)
         {
           // let submenu intialize/draw itself
-          (pNmData->pfnSubMenu)(NEDKEY_MENU_ENTER, &pNmData->pickedSubItem);
+          (pNmData->pfnSubMenu)(FLY_KEY_MENU_ENTER, &pNmData->pickedSubItem);
         }
         else
         {
@@ -513,7 +513,7 @@ bool_t NedMenuFeedKey(void *hMenu, nedKey_t key, sMenuPicked_t *pPicked)
       }
     }
 
-    else if(key == NEDKEY_RIGHT)
+    else if(key == FLY_KEY_RIGHT)
     {
       if(pNmData->pickedMenu + 1 < pNmData->pMenuBar->numMenus)
       {
@@ -527,7 +527,7 @@ bool_t NedMenuFeedKey(void *hMenu, nedKey_t key, sMenuPicked_t *pPicked)
         }
       }
     }
-    else if(key == NEDKEY_LEFT)
+    else if(key == FLY_KEY_LEFT)
     {
       if(pNmData->pickedMenu > 0)
       {
@@ -541,7 +541,7 @@ bool_t NedMenuFeedKey(void *hMenu, nedKey_t key, sMenuPicked_t *pPicked)
         }
       }
     }
-    else if(key == NEDKEY_UP)
+    else if(key == FLY_KEY_UP)
     {
       // only does something if in submenu
       if( (pNmData->pickedItem != NEDMENU_PICK_NONE) && (pNmData->pickedItem > 0) )
@@ -551,10 +551,10 @@ bool_t NedMenuFeedKey(void *hMenu, nedKey_t key, sMenuPicked_t *pPicked)
       }
     }
 
-    else if(key == NEDKEY_DOWN)
+    else if(key == FLY_KEY_DOWN)
     {
       // must be on a menu
-      NedAssertDbg(pNmData->pickedMenu != NEDMENU_PICK_NONE);
+      FlyAssertDbg(pNmData->pickedMenu != NEDMENU_PICK_NONE);
       if(pNmData->pickedItem == NEDMENU_PICK_NONE)
       {
         pNmData->pickedItem = 0;
@@ -586,7 +586,7 @@ bool_t NedMenuFeedKey(void *hMenu, nedKey_t key, sMenuPicked_t *pPicked)
       if(pNmData->pfnSubMenu)
       {
         // let submenu intialize/draw itself
-        (pNmData->pfnSubMenu)(NEDKEY_NONE, &pNmData->pickedSubItem);
+        (pNmData->pfnSubMenu)(FLY_KEY_NONE, &pNmData->pickedSubItem);
       }
       else
       {
@@ -620,7 +620,7 @@ bool_t NedMenuInMenu(void *pMenu)
   sNmData_t    *pNmData   = pMenu;
   bool_t        fInMenu   = FALSE;
 
-  NedAssert(NedMenuIsMenu(pNmData));
+  FlyAssert(NedMenuIsMenu(pNmData));
   if(NedMenuIsMenu(pNmData))
     fInMenu = pNmData->fInMenu;
   return fInMenu;
@@ -639,10 +639,10 @@ static void NmDrawMenuBar(sNmData_t *pNmData)
   winPos_t                cols;
 
   // validate parameters
-  NedAssertDbg(pNmData);
-  NedAssertDbg(pNmData->pMenuBar);
-  NedAssertDbg(pNmData->pWinMenuBar);
-  NedAssertDbg(pNmData->pWinParent);
+  FlyAssertDbg(pNmData);
+  FlyAssertDbg(pNmData->pMenuBar);
+  FlyAssertDbg(pNmData->pWinMenuBar);
+  FlyAssertDbg(pNmData->pWinParent);
 
   // get colors
   pMenuBar = pNmData->pMenuBar;
@@ -736,10 +736,10 @@ static void NmDrawSubMenu(sNmData_t *pNmData)
         }
         len = cols - NmPuts(text, hotkey, pMenu->aItems[i].szName, pMenu->fNoHotKey);
         NedWinSetAttr(text);
-        if(pMenu->aItems[i].hotkey == NEDKEY_NONE)
+        if(pMenu->aItems[i].hotkey == FLY_KEY_NONE)
           NedWinPrintf("%*s",len, "");
         else
-          NedWinPrintf("%*s",len, NedKeyName(pMenu->aItems[i].hotkey));
+          NedWinPrintf("%*s",len, FlyKeyName(pMenu->aItems[i].hotkey));
       }
 
       // put cursor on lower part of frame
@@ -784,7 +784,7 @@ static void NmMenuExit(sNmData_t *pNmData)
 /*-------------------------------------------------------------------------------------------------
   Returns TRUE if in menu bar and user picked one of the menus. Sets pickedMenu if TRUE.
 -------------------------------------------------------------------------------------------------*/
-static bool_t NmPickMenuBarMenu(sNmData_t *pNmData, nedKey_t key)
+static bool_t NmPickMenuBarMenu(sNmData_t *pNmData, flyKey_t key)
 {
   const sNedMenuBar_t  *pMenuBar  = pNmData->pMenuBar;
   const char           *psz;
@@ -811,7 +811,7 @@ static bool_t NmPickMenuBarMenu(sNmData_t *pNmData, nedKey_t key)
 /*-------------------------------------------------------------------------------------------------
   Returns TRUE if in submenu and user picked one of the items. Sets pickedItems if TRUE.
 -------------------------------------------------------------------------------------------------*/
-static bool_t NmPickMenuItem(sNmData_t *pNmData, nedKey_t key)
+static bool_t NmPickMenuItem(sNmData_t *pNmData, flyKey_t key)
 {
   const sNedMenu_t   *pMenu;
   const char         *psz;
@@ -819,7 +819,7 @@ static bool_t NmPickMenuItem(sNmData_t *pNmData, nedKey_t key)
   bool_t              fPicked   = FALSE;
 
   if( (pNmData->pickedMenu != NEDMENU_PICK_NONE) && (pNmData->pickedItem != NEDMENU_PICK_NONE) &&
-      (key != NEDKEY_NONE) )
+      (key != FLY_KEY_NONE) )
   {
     pMenu = &pNmData->pMenuBar->aMenus[pNmData->pickedMenu];
     for(i=0; i<pMenu->numItems; ++i)
@@ -909,9 +909,9 @@ static void NmCalcMenuSize(sNmData_t *pNmData, unsigned nMenu, winPos_t *pRows, 
         len = NmStrLen(aItems[i].szName);   // don't include hotkey in strlen
       if(len > lenMaxTitle)
         lenMaxTitle = len;
-      if(aItems[i].hotkey != NEDKEY_NONE)
+      if(aItems[i].hotkey != FLY_KEY_NONE)
       {
-        len = strlen(NedKeyName(aItems[i].hotkey));
+        len = strlen(FlyKeyName(aItems[i].hotkey));
         if(len > lenMaxKey)
           lenMaxKey = len;
       }
@@ -1136,7 +1136,7 @@ void NedPickDraw(hPick_t hPick)
   pOldWin = NedWinGetPicked();
 
   // nothing to do, no items in pick list
-  NedAssert(NedPickIsPick(hPick));
+  FlyAssert(NedPickIsPick(hPick));
   if(!pPick->numItems)
     return;
 
@@ -1148,7 +1148,7 @@ void NedPickDraw(hPick_t hPick)
   }
   else
     NedWinPick(pPick->pWin);
-  NedAssert(NedWinIsWin(pPick->pWin));
+  FlyAssert(NedWinIsWin(pPick->pWin));
 
   // adjust if window size has changed last draw
   if(pPick->top != NedWinGetTop() || pPick->left != NedWinGetLeft() || 
@@ -1234,7 +1234,7 @@ void NedPickAdjust(hPick_t hPick)
   winPos_t      rows;
   winPos_t      left;
 
-  NedAssert(NedPickIsPick(hPick));
+  FlyAssert(NedPickIsPick(hPick));
   NedWinGetScreenSize(&screenRows, &screenCols);
 
   // adjust columns/left for window as contents may have changed
@@ -1289,7 +1289,7 @@ void NedPickSetColors(hPick_t hPick, fflyAttr_t text, fflyAttr_t highlight)
 
   @return   TRUE if still in pick window, FALSE out of menu (ENTER or ESC)
 *///-----------------------------------------------------------------------------------------------
-bool_t NedPickFeedKey(hPick_t hPick, nedKey_t key, unsigned *pPickedItem)
+bool_t NedPickFeedKey(hPick_t hPick, flyKey_t key, unsigned *pPickedItem)
 {
   sNmPick_t  *pPick         = hPick;
   bool_t      fInPickWindow = TRUE;
@@ -1300,7 +1300,7 @@ bool_t NedPickFeedKey(hPick_t hPick, nedKey_t key, unsigned *pPickedItem)
 
   switch(key)
   {
-    case NEDKEY_ESC:
+    case FLY_KEY_ESC:
       if(pPick->pWin)
       {
         NedWinClose(pPick->pWin);
@@ -1310,7 +1310,7 @@ bool_t NedPickFeedKey(hPick_t hPick, nedKey_t key, unsigned *pPickedItem)
       *pPickedItem  = NEDMENU_PICK_NONE;
     break;
 
-    case NEDKEY_ENTER:
+    case FLY_KEY_ENTER:
       if(pPick->pWin)
       {
         NedWinClose(pPick->pWin);
@@ -1320,7 +1320,7 @@ bool_t NedPickFeedKey(hPick_t hPick, nedKey_t key, unsigned *pPickedItem)
       *pPickedItem  = pPick->curItem;
     break;
 
-    case NEDKEY_UP:
+    case FLY_KEY_UP:
       if(pPick->curItem > 0)
       {
         --pPick->curItem;
@@ -1329,7 +1329,7 @@ bool_t NedPickFeedKey(hPick_t hPick, nedKey_t key, unsigned *pPickedItem)
       }
     break;
 
-    case NEDKEY_DOWN:
+    case FLY_KEY_DOWN:
       if(pPick->curItem + 1 < pPick->numItems)
       {
         ++pPick->curItem;
@@ -1338,7 +1338,7 @@ bool_t NedPickFeedKey(hPick_t hPick, nedKey_t key, unsigned *pPickedItem)
       }
     break;
 
-    case NEDKEY_PGUP:
+    case FLY_KEY_PGUP:
       if(pPick->topItem > 0)
       {
         if(pPick->topItem < pPick->rows)
@@ -1352,7 +1352,7 @@ bool_t NedPickFeedKey(hPick_t hPick, nedKey_t key, unsigned *pPickedItem)
         pPick->curItem = 0;
     break;
 
-    case NEDKEY_PGDN:
+    case FLY_KEY_PGDN:
       pPick->curItem += pPick->rows;
       if(pPick->curItem >= pPick->numItems)
         pPick->curItem = pPick->numItems - 1;
@@ -1362,14 +1362,14 @@ bool_t NedPickFeedKey(hPick_t hPick, nedKey_t key, unsigned *pPickedItem)
         pPick->topItem = pPick->numItems - pPick->rows;
     break;
 
-    case NEDKEY_HOME:
-    case NEDKEY_CTRL_PGUP:
+    case FLY_KEY_HOME:
+    case FLY_KEY_CTRL_PGUP:
       pPick->curItem = 0;
       pPick->topItem = 0;
     break;
 
-    case NEDKEY_END:
-    case NEDKEY_CTRL_PGDN:
+    case FLY_KEY_END:
+    case FLY_KEY_CTRL_PGDN:
       pPick->curItem = pPick->numItems - 1;
       if(pPick->numItems > pPick->rows)
         pPick->topItem = pPick->numItems - pPick->rows;

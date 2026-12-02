@@ -227,7 +227,7 @@ void NedTestRun(hTestSuite_t hSuite)
   sTestSuite_t   *pSuite = hSuite;
   bool_t          fSkipped;
 
-  NedAssert(hSuite);
+  FlyAssert(hSuite);
 
   NedLogPrintf("TEST SUITE: %s\n", pSuite->szSuiteName);
   m_pSuite              = pSuite;
@@ -568,7 +568,7 @@ static const sTestCase_t * NT_Case(void)
 {
   const sTestCase_t *pTestCase = NULL;
 
-  NedAssert(m_pSuite);
+  FlyAssert(m_pSuite);
   pTestCase = &m_pSuite->pTestCases[m_pSuite->curCase];
 
   return pTestCase;

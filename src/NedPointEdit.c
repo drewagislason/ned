@@ -39,7 +39,7 @@ bool_t NedPointInsChar(sNedPoint_t *pPoint, nedChar_t c)
   uint8_t   byte = (uint8_t)c;
   bool_t    fWorked;
 
-  NedAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(NedPointIsPoint(pPoint));
 
   // insert character into the buffer at the point
   fWorked = (NedBufInsert(pPoint->pBuf, pPoint->offset, &byte, 1) == 1) ? TRUE : FALSE;
@@ -67,9 +67,9 @@ bool_t NedPointInsBlock(sNedPoint_t *pPoint, const uint8_t *pData, long insertLe
   long            len;
   sNedBuffer_t   *pBuf;
 
-  NedAssertDbg(NedPointIsPoint(pPoint));
-  NedAssertDbg(pData);
-  NedAssertDbg(insertLen > 0);
+  FlyAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(pData);
+  FlyAssertDbg(insertLen > 0);
 
   len = NedBufInsert(pPoint->pBuf, pPoint->offset, pData, insertLen);
   if(len != insertLen)
@@ -113,8 +113,8 @@ bool_t NedPointInsStr(sNedPoint_t *pPoint, const char *sz)
   long    insertLen;
   bool_t  fWorked = TRUE;
 
-  NedAssertDbg(NedPointIsPoint(pPoint));
-  NedAssertDbg(sz);
+  FlyAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(sz);
 
   insertLen = (long)strlen(sz);
   if(insertLen)
@@ -148,7 +148,7 @@ bool_t NedPointDelChar(sNedPoint_t *pPoint)
   unsigned        len = 1;
   sNedBuffer_t   *pBufPrev;
 
-  NedAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(NedPointIsPoint(pPoint));
 
   if(NedPointCharGet(pPoint) == NEDCHAR_EOF)
     return FALSE;
@@ -231,7 +231,7 @@ bool_t NedPointDelBlock(sNedPoint_t *pThis, sNedPoint_t *pThat)
   bool_t      fWorked = FALSE;
   long        removeLen;
 
-  NedAssertDbg(NedPointIsSameChain(pThis, pThat));
+  FlyAssertDbg(NedPointIsSameChain(pThis, pThat));
 
   // in case pThat < pThis
   NedPointSort2Points(pThis, pThat);

@@ -32,7 +32,7 @@ typedef struct
   unsigned      nMenu;
   unsigned      nItem;
   bool_t        fExitOnDel;       // TRUE if DEL and BACKSPACE also exit
-  nedKey_t      key;              // exit key (e.g. ESC, ENTER, NEDKEY_DELETE, etc...)
+  flyKey_t      key;              // exit key (e.g. ESC, ENTER, FLY_KEY_DELETE, etc...)
   bool_t        fEnteredViaMenu;
   void         *hList;            // see hList NedFileListNew(), NedUtilFile.h
   hPick_t      *hPick;            // see hPick NedPickNew(), NedMenu.h
@@ -49,12 +49,12 @@ extern sNtmCsm_t    m_OptionMapKeys;
 extern sNtmCsm_t    m_OptionProjectFolders;
 
 // CleanUp Submenu logic
-bool_t  NtmCommonSubMenu                (sNtmCsm_t *pCsm, nedKey_t key, unsigned *pSubItem);
+bool_t  NtmCommonSubMenu                (sNtmCsm_t *pCsm, flyKey_t key, unsigned *pSubItem);
 void    NtmCommonSubMenuFeedKeys        (pfnSubMenu_t pfnSubMenu, sNtmCsm_t *pCsm);
-bool_t  NtmFileOpenSubMenu              (nedKey_t key, unsigned *pSubItem);
-bool_t  NtmFileOpenRecentSubMenu        (nedKey_t key, unsigned *pSubItem);
-bool_t  NtmOptionDoCommandSubMenu       (nedKey_t key, unsigned *pSubItem);
-bool_t  NtmOptionMapKeysSubMenu         (nedKey_t key, unsigned *pSubItem);
-bool_t  NtmOptionProjectFoldersSubMenu  (nedKey_t key, unsigned *pSubItem);
+bool_t  NtmFileOpenSubMenu              (flyKey_t key, unsigned *pSubItem);
+bool_t  NtmFileOpenRecentSubMenu        (flyKey_t key, unsigned *pSubItem);
+bool_t  NtmOptionDoCommandSubMenu       (flyKey_t key, unsigned *pSubItem);
+bool_t  NtmOptionMapKeysSubMenu         (flyKey_t key, unsigned *pSubItem);
+bool_t  NtmOptionProjectFoldersSubMenu  (flyKey_t key, unsigned *pSubItem);
 
 #endif // NED_EDITOR_SUBMENU_H

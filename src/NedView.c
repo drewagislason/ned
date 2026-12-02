@@ -237,7 +237,7 @@ bool_t NedViewCheckScreenSize(hNedView_t hView)
       if(newEditRows > pView->editRows)
       {
         pNewDirtyRows = malloc(newEditRows);
-        NedAssert(pNewDirtyRows);
+        FlyAssert(pNewDirtyRows);
         free(pView->pDirtyRows);
         pView->pDirtyRows = pNewDirtyRows;
       }
@@ -265,7 +265,7 @@ void NedViewSetTheme(hNedView_t hView, const nedTheme_t *pTheme)
 {
   sNedView_t     *pView = hView;
 
-  NedAssert(pTheme);
+  FlyAssert(pTheme);
   if(NedViewIsView(pView))
     pView->pTheme = pTheme;
 }
@@ -317,10 +317,10 @@ void NedViewInvalidateRow(hNedView_t hView, unsigned row)
 {
   sNedView_t     *pView = hView;
 
-  NedAssert(NedViewIsView(pView));
+  FlyAssert(NedViewIsView(pView));
   if(row >= NedViewEditRows(hView))
     NedLogPrintfEx(NEDLOG_VIEW, "row %ld, editRows %ld\n", row, NedViewEditRows(hView));
-  NedAssert(row < NedViewEditRows(hView));
+  FlyAssert(row < NedViewEditRows(hView));
   pView->pDirtyRows[row] = NEDVIEW_DIRTY;
 }
 
@@ -605,7 +605,7 @@ static symType_t NvNextSymbol(const sNedLanguage_t *pLang, const sNedPoint_t sPo
 
   // OK, not a comment, keyword, constant or string, skip until another possible one
   len = NvSkipOther(sPoint);
-  NedAssert(len > 0);
+  FlyAssert(len > 0);
   *pLen = len;
   return SYMTYPE_TEXT;
 }
@@ -645,7 +645,7 @@ static void NvPrintLine(hNedView_t hView, unsigned row, const sNedFile_t *pFile,
   symType_t           symType;
   fflyAttr_t           attr;
 
-  NedAssert(row < pView->editRows);
+  FlyAssert(row < pView->editRows);
 
   // determine length of line in file characters, not including \n (may be 0 for empty lines)
   sLineEnd = sPoint;
@@ -694,7 +694,7 @@ static void NvPrintLine(hNedView_t hView, unsigned row, const sNedFile_t *pFile,
         {
           NedLogPrintf("pView->tabSize %ld\n", pView->tabSize);
         }
-        NedAssert(pView->tabSize && pView->tabSize <= NEDCFG_MAX_INDENT);
+        FlyAssert(pView->tabSize && pView->tabSize <= NEDCFG_MAX_INDENT);
         tabCols = pView->tabSize - (thisCol % pView->tabSize);
 
         if(tabCols > 1)
@@ -894,7 +894,7 @@ static void NvHighlightSelected(hNedView_t hView, const sNedFile_t *pFile)
         }
 
         NedLogPrintfEx(NEDLOG_VIEW, "  left %ld, right %ld, line %ld\n", left, right, line);
-        NedAssert(left <= right);
+        FlyAssert(left <= right);
         NedWinAttrFillPart(ROW_EDIT + (winPos_t)(line - pFile->topLine), (winPos_t)(left - pFile->leftCol),
           1, (right + 1) - left, pView->pTheme->textHighlight);
       }

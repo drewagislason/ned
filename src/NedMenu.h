@@ -54,7 +54,6 @@
 #ifndef NED_MENU_H
 #define NED_MENU_H
 
-#include "NedKey.h"
 #include "NedLog.h"
 #include "NedTheme.h"
 
@@ -62,12 +61,12 @@
 
 #define MENU_HOTCHAR     '_'    // defines which char is highlighted in menubar and menus
 
-typedef bool_t (*pfnSubMenu_t)(nedKey_t key, unsigned *pSubItem);
+typedef bool_t (*pfnSubMenu_t)(flyKey_t key, unsigned *pSubItem);
 
 typedef struct
 {
   const char           *szName;         // name of menu item
-  nedKey_t              hotkey;         // hotkey to display, or NEDKEY_NONE
+  flyKey_t              hotkey;         // hotkey to display, or FLY_KEY_NONE
   pfnSubMenu_t          pfnSubMenu;     // not NULL if pick window, e.g. "File/Open Recent->"
 } sNedMenuItem_t;
 
@@ -108,7 +107,7 @@ const char *NedMenuItemName     (void *hMenu, unsigned nMenu, unsigned nItem);
 const sNedMenuItem_t *NedMenuItemPtr(void *hMenu, unsigned nMenu, unsigned nItem);
 void        NedMenuEnter        (void *hMenu, unsigned pickMenu);
 bool_t      NedMenuInMenu       (void *hMenu);
-bool_t      NedMenuFeedKey      (void *hMenu, nedKey_t key, sMenuPicked_t *pPicked);
+bool_t      NedMenuFeedKey      (void *hMenu, flyKey_t key, sMenuPicked_t *pPicked);
 
 // pop-up menu that lets you pick from a list of string
 hPick_t     NedPickNew        (unsigned top, unsigned left, unsigned numItems, const char **ppszItems, unsigned curItem);
@@ -120,6 +119,6 @@ void        NedPickSetItems   (hPick_t hPick, unsigned numItems, const char **pp
 const char *NedPickGetItem    (hPick_t hPick, unsigned nItem);
 void        NedPickAdjust     (hPick_t hPick);
 void        NedPickSetColors  (hPick_t hPick, fflyAttr_t text, fflyAttr_t highlight);
-bool_t      NedPickFeedKey    (hPick_t hPick, nedKey_t key, unsigned *pPickedItem);
+bool_t      NedPickFeedKey    (hPick_t hPick, flyKey_t key, unsigned *pPickedItem);
 
 #endif // NED_MENU_H

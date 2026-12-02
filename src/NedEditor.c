@@ -30,7 +30,7 @@
 #include "NedSettings.h"
 #include "NedPosList.h"
 #include "NedUndo.h"
-#include "NedSignal.h"
+#include "FlySignal.h"
 
 /*-------------------------------------------------------------------------------------------------
   Globals and module private globals
@@ -67,7 +67,7 @@ sNedEditor_t *NedEditor(void)
 -------------------------------------------------------------------------------------------------*/
 void NedEditorClear(sNedEditor_t *pEditor)
 {
-  NedAssert(NedEditorIsEditor(pEditor));
+  FlyAssert(NedEditorIsEditor(pEditor));
 
   // clear all lists
   NedListClear(pEditor->hPosHistory);
@@ -140,7 +140,7 @@ void NedEditorLogShow(sNedEditor_t *pEditor, nedEditorDetail_t detail)
   long          selLine;
   long          selCol;
 
-  NedAssert(NedEditorIsEditor(pEditor));
+  FlyAssert(NedEditorIsEditor(pEditor));
   NedLogPrintf("Editor %p => screenRows %u, screenCols %u, editRows %u\n",
     pEditor, NedEditorScreenRows(), NedEditorScreenCols(), NedEditorEditRows());
   NedLogPrintf("  pFileList %p, pFileCur %p, pFileErr %p, szProjName %s\n", 
@@ -500,7 +500,7 @@ void NedEditorFileClose(sNedFile_t *pFile)
   // debugging
   NedLogPrintfEx(NEDLOG_EDITOR, "\nNedEditorFileClose(%s)\n", NedFilePath(pFile)); 
   NedLogPrintfEx(NEDLOG_EDITOR, "  pFileList %p, pFile %p\n", pEditor->pFileList, pFile);
-  NedAssert(NedFileIsFile(pFile));
+  FlyAssert(NedFileIsFile(pFile));
 
   // if this is the error file, indicate no error file
   if(pFile == pEditor->pFileErr)
@@ -555,11 +555,11 @@ void NedEditorSetWindowItems(void)
 
   // no files in filelist, create one called "untitled"
   fileCount = NedEditorFileCount();
-  NedAssert(fileCount);
+  FlyAssert(fileCount);
 
   // create array of filename pointers
   aszFiles = malloc(fileCount * sizeof(char *));
-  NedAssert(aszFiles);
+  FlyAssert(aszFiles);
   pFile = NedEditorFileList();
   for(i=0; i<fileCount && pFile; ++i)
   {
@@ -622,7 +622,7 @@ unsigned NedEditorFileGetIndex(void)
       break;
     ++index;
     pFile = NedFileNext(pFile);
-    NedAssertDbg(pFile);
+    FlyAssertDbg(pFile);
   }
   return index;
 }
@@ -742,7 +742,7 @@ sNedFile_t * NedEditorFilePick(unsigned n)
     --n;
     pFile = NedFileNext(pFile);
   }
-  NedAssert(pFile); // bad index
+  FlyAssert(pFile); // bad index
 
   NtmFileOpenReset();
   NedEditorSetFileCur(pFile);
@@ -879,7 +879,7 @@ void NedEditorGotoPoint(const sNedPoint_t *pPoint)
   pFile = NedEditorFilePickByPoint(pPoint);
   if(pFile)
     NedLogPrintfEx(NEDLOG_EDITOR, "NedEditorGotoPoint(file = %s)\n", NedFilePath(pFile));
-  NedAssertDbg(pFile);
+  FlyAssertDbg(pFile);
   if(pFile)
   {
     // recalculate row/col, topLine, etc...
@@ -1057,7 +1057,7 @@ nedErr_t NedEditorLoadProject(const char *szProjPath, bool_t fLoadFiles)
   bool_t            fExists = FALSE;
   
   // validate parameters
-  NedAssert(NedEditorIsEditor(pEditor));
+  FlyAssert(NedEditorIsEditor(pEditor));
 
   // Get project path. Project file may not exist (yet) until save
   fExists = NedFileExists(szProjPath);
@@ -1342,7 +1342,7 @@ int NedEditorError(const char *szExpr, const char *szFile, const char *szFunc, u
 
   // show stack trace if not already shown
   if(!m_fInSignal)
-    NedSigStackTrace();
+    FlySigStackTrace();
 
   // save any unsaved files
   while(pFile)
@@ -1386,6 +1386,8 @@ nedChar_t * NedEditorPbPaste(nedChar_t *pDst, long *pInsertLen)
   const char   m_szSystem[]   = "pbpaste > ned.tmp";
 
   // set ned.tmp file to contents of pbpaste
+  // FlyKey now leaves the terminal in raw mode; restore cooked mode for the child.
+  FlyKeyRawDisable();
   if(system(m_szSystem) >= 0)
   {
     pClip = NedFileNew(NULL, m_szTmpFile);
@@ -1418,7 +1420,7 @@ nedChar_t * NedEditorPbPaste(nedChar_t *pDst, long *pInsertLen)
 const sNedLanguage_t *NedEditorLang(void)
 {
   AnsiSetAttr(FLYATTR_RESET);
-  NedAssert(NedEditor()->pLang);
+  FlyAssert(NedEditor()->pLang);
   return NedEditor()->pLang;
 }
 

@@ -107,7 +107,7 @@ static void * NmAlloc(nedMemSize_t size)
   sNedMemFooter_t  *pFooter;
 
   // footer must begin on alignment boundary, so increase userMem size accordingly
-  NedAssert(size);
+  FlyAssert(size);
   p = NEDMEM_MALLOC(sizeof(*pHeader) + NmAlignSize(size) + sizeof(*pFooter));
 
   // set up header and footer
@@ -256,7 +256,7 @@ void NedMemCountInc(void *p)
   {
     pFooter = NmGetFooterFromUserMem(p);
     ++pFooter->count;
-    NedAssert(pFooter->count < UINT_MAX);
+    FlyAssert(pFooter->count < UINT_MAX);
   }
 }
 

@@ -308,9 +308,9 @@ static sNedBuffer_t * NptFileCreate(
   sNedBuffer_t   *pBufHead    = NULL;
   sNedBuffer_t   *pBuf;
 
-  NedAssertDbg(fileSize);
-  NedAssertDbg(bufSize >= 2);
-  NedAssertDbg(lineLen);
+  FlyAssertDbg(fileSize);
+  FlyAssertDbg(bufSize >= 2);
+  FlyAssertDbg(lineLen);
 
   pBufHead = NptBufCreate(id, fileSize, bufSize);
   if(!pBufHead)
@@ -1001,7 +1001,7 @@ void TcPointStrChr(void)
   };
 
   NedTestBegin();
-  NedAssert(NumElements(aSearchChars) == (NumElements(aLineCols) / 2));
+  FlyAssert(NumElements(aSearchChars) == (NumElements(aLineCols) / 2));
 
   pBufHead = NtpFileLoads(1, NPT_BUFSIZE, szNptFile);
   if(pBufHead == NULL)

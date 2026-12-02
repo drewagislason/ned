@@ -35,7 +35,7 @@
 *///-----------------------------------------------------------------------------------------------
 void NedPointClipClear(sNedPoint_t *pClip)
 {
-  NedAssertDbg(NedPointIsPoint(pClip));
+  FlyAssertDbg(NedPointIsPoint(pClip));
 
   NedPointFileTop(pClip);
   NedBufChainClear(pClip->pBuf);
@@ -56,8 +56,8 @@ long NedPointClipCopy(sNedPoint_t *pClip, const sNedPoint_t *pThis, const sNedPo
   long            diff;
   sNedPoint_t     sThis;
 
-  NedAssertDbg(NedPointIsPoint(pClip));
-  NedAssertDbg(NedPointIsSameChain(pThis, pThat));
+  FlyAssertDbg(NedPointIsPoint(pClip));
+  FlyAssertDbg(NedPointIsSameChain(pThis, pThat));
 
   // if pThat < pThis, then need to start with pThat
   diff = NedPointDifference(pThis, pThat);
@@ -94,8 +94,8 @@ long NedPointClipCut(sNedPoint_t *pClip, sNedPoint_t *pThis, sNedPoint_t *pThat)
 {
   long    diff;
 
-  NedAssertDbg(NedPointIsPoint(pClip));
-  NedAssertDbg(NedPointIsSameChain(pThis, pThat));
+  FlyAssertDbg(NedPointIsPoint(pClip));
+  FlyAssertDbg(NedPointIsSameChain(pThis, pThat));
 
   diff = NedPointClipCopy(pClip, pThis, pThat);
   NedPointDelBlock(pThis, pThat);
@@ -121,8 +121,8 @@ long NedPointClipPaste(sNedPoint_t *pPoint, const sNedPoint_t *pClip)
 
   NedLogPrintfEx(NEDLOG_POINT, "NedPointClipPaste(pPoint->buf %p, offset %u, pClip %p\n", pPoint->pBuf, pPoint->offset, pClip->pBuf);
 
-  NedAssertDbg(NedPointIsPoint(pPoint));
-  NedAssertDbg(NedPointIsPoint(pClip));
+  FlyAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(NedPointIsPoint(pClip));
 
   sClip = *pClip;
   NedPointFileBottom(&sClip);

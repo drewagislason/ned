@@ -74,7 +74,7 @@ void NtaSummary(unsigned count, const char *szTestPrograms[], const testResult_t
   testResult_t  result;
 
   // sanity check on arrays that must be same size
-  NedAssert(NumElements(aszResults) == NumElements(aResultTotals));
+  FlyAssert(NumElements(aszResults) == NumElements(aResultTotals));
 
   // display and log the list of test suites plus results
   NtaNoColor();

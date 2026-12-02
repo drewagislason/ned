@@ -27,14 +27,13 @@
 #define NED_CONTROLLER_H
 
 #include "Ned.h"
-#include "NedKey.h"
 
 extern const char gszNedSha[];
 
 // minimal function set for higher layer (Ned.c)
 bool_t      NedControllerStartup    (int argc, const char *argv[]);
 void        NedControllerShutdown   (void);
-nedKey_t    NedControllerGetKey     (void);
-void        NedControllerFeedKey    (nedKey_t key);
+flyKey_t    NedControllerGetKey     (void);
+void        NedControllerFeedKey    (flyKey_t key);
 
 #endif // NED_CONTROLLER_H

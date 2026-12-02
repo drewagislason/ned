@@ -101,7 +101,7 @@ void NedPosListAdjustDel(hNedList_t hList, const sNedPoint_t *pTop, const sNedPo
   sNedPos_t    *pPos;
   unsigned      i;
 
-  NedAssertDbg(NedBufIsSameChain(pTop->pBuf, pBot->pBuf));
+  FlyAssertDbg(NedBufIsSameChain(pTop->pBuf, pBot->pBuf));
   if(topPos > botPos)
   {
     len    = topPos;

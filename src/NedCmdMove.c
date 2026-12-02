@@ -299,7 +299,7 @@ void NedCmdCursorPgDn(void)
     scrollAmt = NedEditorEditRows();
     sNewCur = *NedEditorCursor();
     newCurLine = NedPointLineGoto(&sNewCur, pFile->curLine + scrollAmt);
-    NedAssertDbg(newCurLine >= pFile->curLine);
+    FlyAssertDbg(newCurLine >= pFile->curLine);
 
     // if not enough lines for a full page, go to end of file
     if(newCurLine < pFile->curLine + scrollAmt)

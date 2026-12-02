@@ -41,13 +41,12 @@
 #ifndef NED_KEYMAP_H
 #define NED_KEYMAP_H
 
-#include "NedKey.h"
 #include "NedCmd.h"
 #include "NedMenu.h"
 
 typedef struct
 {
-  nedKey_t        key;      // key id
+  flyKey_t        key;      // key id
   pfnNedCmd_t     pfnCmd;   // pointer to command function
 } sNedKeyMap_t;
 
@@ -76,11 +75,11 @@ typedef struct
 #define NEDOPTION_PROJECT_FOLDERS       9
 
 void            NedKeyMapFactory          (void);
-nedKey_t        NedKeyMapGetKeyFromCmd    (pfnNedCmd_t pfnCmd);
-nedKey_t        NedKeyMapTranslateKey     (nedKey_t key);
-pfnNedCmd_t     NedKeyMapGetCommand       (nedKey_t key);
+flyKey_t        NedKeyMapGetKeyFromCmd    (pfnNedCmd_t pfnCmd);
+flyKey_t        NedKeyMapTranslateKey     (flyKey_t key);
+pfnNedCmd_t     NedKeyMapGetCommand       (flyKey_t key);
 bool_t          NedKeyMapSetCommand       (const char *szKeyName, const char *szCmdName);
-pfnNedCmd_t     NedKeyMapGetMapped        (unsigned i, nedKey_t *pKey);
+pfnNedCmd_t     NedKeyMapGetMapped        (unsigned i, flyKey_t *pKey);
 
 void *          NedMenuMapInit            (nedThemeIndex_t themeIndex);
 pfnNedCmd_t     NedMenuMapGetCommand      (unsigned menu, unsigned item);

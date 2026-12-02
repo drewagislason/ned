@@ -27,7 +27,6 @@
 #define NED_MSG_H
 
 #include "Ned.h"
-#include "NedKey.h"
 #include "NedTheme.h"
 #include "NedUtilStr.h"
 
@@ -59,9 +58,9 @@ void          NedStatusBarSetTheme    (const nedTheme_t *pTheme);
 void          NedMsgClear             (void);
 unsigned      NedMsgPrintf            (const char *szFormat, ...);
 void          NedMsgRedraw            (void);
-long          NedMsgLineEdit          (char *szLine, long maxLen, const char *szPrompt, const nedKey_t *pAltExitKeys, const char *szPasteStr);
+long          NedMsgLineEdit          (char *szLine, long maxLen, const char *szPrompt, const flyKey_t *pAltExitKeys, const char *szPasteStr);
 unsigned      NedMsgLineEditIndex     (long ret);
-nedKey_t      NedMsgChoice            (const char *szPrompt, const char *szPrompt2, const char *szExitKeys);
+flyKey_t      NedMsgChoice            (const char *szPrompt, const char *szPrompt2, const char *szExitKeys);
 unsigned      NedMsgWidth             (const char *szPrompt, const char *szExitKeys);
 const char   *NedMsgFit               (const char *szPrompt, const char *szStr);
 const char   *NedMsgFitEx             (const char *szPrompt, const char *szStr, const char *szExitKeys);

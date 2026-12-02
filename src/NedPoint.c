@@ -38,8 +38,8 @@
 *///-----------------------------------------------------------------------------------------------
 void NedPointInit(sNedPoint_t *pPoint, sNedBuffer_t *pBuf)
 {
-  NedAssertDbg(pPoint);
-  NedAssertDbg(NedBufIsBuf(pBuf));
+  FlyAssertDbg(pPoint);
+  FlyAssertDbg(NedBufIsBuf(pBuf));
 
   pPoint->sanchk  = NEDPOINT_SANCHK;
   pPoint->offset  = 0;
@@ -73,7 +73,7 @@ bool_t NedPointIsPoint(const sNedPoint_t *pPoint)
 *///-----------------------------------------------------------------------------------------------
 bool_t NedPointIsSame(const sNedPoint_t *pThis, const sNedPoint_t *pThat)
 {
-  NedAssertDbg(NedPointIsPoint(pThis) && NedPointIsPoint(pThat));
+  FlyAssertDbg(NedPointIsPoint(pThis) && NedPointIsPoint(pThat));
   return ((pThis->pBuf == pThat->pBuf) && (pThis->offset == pThat->offset)) ? TRUE : FALSE;
 }
 
@@ -129,7 +129,7 @@ long NedPointFileSize(const sNedPoint_t *pPoint)
 *///-----------------------------------------------------------------------------------------------
 void NedPointFileTop(sNedPoint_t *pPoint)
 {
-  NedAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(NedPointIsPoint(pPoint));
 
   pPoint->pBuf    = NedBufHead(pPoint->pBuf);
   pPoint->offset  = 0;
@@ -176,7 +176,7 @@ void NedPointFileGotoPos(sNedPoint_t *pPoint, long pos)
 *///-----------------------------------------------------------------------------------------------
 void NedPointFileBottom(sNedPoint_t *pPoint)
 {
-  NedAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(NedPointIsPoint(pPoint));
 
   pPoint->pBuf    = NedBufTail(pPoint->pBuf);
   pPoint->offset  = NedBufLen(pPoint->pBuf);
@@ -219,7 +219,7 @@ nedChar_t NedPointCharGet(const sNedPoint_t *pPoint)
 {
   unsigned  c;
 
-  NedAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(NedPointIsPoint(pPoint));
 
   if(NedPointIsAtBottom(pPoint))
     c = NEDCHAR_EOF;
@@ -238,7 +238,7 @@ nedChar_t NedPointCharGet(const sNedPoint_t *pPoint)
 *///-----------------------------------------------------------------------------------------------
 nedChar_t NedPointCharGetNext(sNedPoint_t *pPoint)
 {
-  NedAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(NedPointIsPoint(pPoint));
 
   NedPointCharNext(pPoint);
   return NedPointCharGet(pPoint);
@@ -254,7 +254,7 @@ nedChar_t NedPointCharGetNext(sNedPoint_t *pPoint)
 *///-----------------------------------------------------------------------------------------------
 nedChar_t NedPointCharGetPrev(sNedPoint_t *pPoint)
 {
-  NedAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(NedPointIsPoint(pPoint));
 
   if(!NedPointCharPrev(pPoint))
     return NEDCHAR_EOF;
@@ -276,7 +276,7 @@ bool_t NedPointCharNext(sNedPoint_t *pPoint)
   bool_t    fMoved  = FALSE;
   unsigned  i;
 
-  NedAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(NedPointIsPoint(pPoint));
 
   // skip at most one /r
   for(i=0; i<2; ++i)
@@ -320,7 +320,7 @@ bool_t NedPointCharPrev(sNedPoint_t *pPoint)
   bool_t    fMoved  = FALSE;
   unsigned  i;
 
-  NedAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(NedPointIsPoint(pPoint));
 
   for(i=0; i<2; ++i)
   {
@@ -332,7 +332,7 @@ bool_t NedPointCharPrev(sNedPoint_t *pPoint)
     if(pPoint->offset == 0)
     {
       pPoint->pBuf    = NedBufPrev(pPoint->pBuf);
-      NedAssertDbg(NedBufIsBuf(pPoint->pBuf));
+      FlyAssertDbg(NedBufIsBuf(pPoint->pBuf));
       pPoint->offset  = NedBufLen(pPoint->pBuf) - 1;
     }
     else
@@ -367,7 +367,7 @@ bool_t NedPointCharAdvance(sNedPoint_t *pPoint, long amount)
   unsigned      thisLen;
   sNedBuffer_t  *pBuf;
 
-  NedAssert(pPoint);
+  FlyAssert(pPoint);
 
   // advance backward toward top of file
   if(amount < 0)
@@ -435,7 +435,7 @@ bool_t NedPointWordNext(sNedPoint_t *pPoint)
 {
   nedChar_t   c;
 
-  NedAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(NedPointIsPoint(pPoint));
 
   // if at end of line, just go to start of next line
   c = NedPointCharGet(pPoint);
@@ -473,7 +473,7 @@ bool_t NedPointWordEnd(sNedPoint_t *pPoint)
   nedCharType_t   type;
   nedChar_t       c;
 
-  NedAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(NedPointIsPoint(pPoint));
 
   // check if we're at end of file
   c = NedPointCharGet(pPoint);
@@ -506,7 +506,7 @@ bool_t NedPointWordPrev(sNedPoint_t *pPoint)
 {
   nedChar_t       c;
 
-  NedAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(NedPointIsPoint(pPoint));
 
   // done if already at top of file
   if( !NedPointCharPrev(pPoint) )
@@ -549,7 +549,7 @@ bool_t NedPointWordBeg(sNedPoint_t *pPoint)
   nedChar_t       c;
   sNedPoint_t     sTestPoint;
 
-  NedAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(NedPointIsPoint(pPoint));
 
   // already at top of file, nothing to do
   if(NedPointIsAtTop(pPoint))
@@ -589,7 +589,7 @@ bool_t NedPointLineNext(sNedPoint_t *pPoint)
 {
   sNedPoint_t  sPoint;
 
-  NedAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(NedPointIsPoint(pPoint));
 
   sPoint = *pPoint;
   NedPointLineEnd(&sPoint);
@@ -610,7 +610,7 @@ bool_t NedPointLineNext(sNedPoint_t *pPoint)
 bool_t NedPointLinePrev(sNedPoint_t *pPoint)
 {
   sNedPoint_t   sPoint;
-  NedAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(NedPointIsPoint(pPoint));
 
   sPoint = *pPoint;
   NedPointLineBeg(&sPoint);
@@ -633,7 +633,7 @@ bool_t NedPointLineBeg(sNedPoint_t *pPoint)
 {
   bool_t  fMoved = FALSE;
 
-  NedAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(NedPointIsPoint(pPoint));
 
   while(NedPointCharPrev(pPoint))
   {
@@ -658,7 +658,7 @@ bool_t NedPointLineBeg(sNedPoint_t *pPoint)
 *///-----------------------------------------------------------------------------------------------
 bool_t NedPointLineEnd(sNedPoint_t *pPoint)
 {
-  NedAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(NedPointIsPoint(pPoint));
 
   // already at bottom or end of line.
   if(NedPointIsAtBottom(pPoint) || NedPointCharGet(pPoint) == '\n')
@@ -687,7 +687,7 @@ long NedPointLineGet(const sNedPoint_t *pPoint, long *pCol)
   long            posThisLine = 0;
   long            posNextLine = 0;
 
-  NedAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(NedPointIsPoint(pPoint));
 
   NedLogPrintfEx(NEDLOG_POINT, "NedPointLineGet(%s ", NedPointLogStr(pPoint));
 
@@ -737,8 +737,8 @@ long NedPointLineGoto(sNedPoint_t *pPoint, long line)
 {
   long    actualLine;
 
-  NedAssertDbg(NedPointIsPoint(pPoint));
-  NedAssertDbg(line > 0);
+  FlyAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(line > 0);
 
   NedPointFileTop(pPoint);
   for(actualLine=1; actualLine<line; ++actualLine)
@@ -780,7 +780,7 @@ void NedPointGotoLineCol(sNedPoint_t *pPoint, long line, long col)
 bool_t NedPointIsAtBottom(const sNedPoint_t *pPoint)
 {
   // validate parameters
-  NedAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(NedPointIsPoint(pPoint));
 
   return (NedBufIsLast(pPoint->pBuf) && (pPoint->offset == NedBufLen(pPoint->pBuf))) ? TRUE : FALSE;
 }
@@ -796,7 +796,7 @@ bool_t NedPointIsAtBottom(const sNedPoint_t *pPoint)
 bool_t NedPointIsAtTop(const sNedPoint_t *pPoint)
 {
   // validate parameters
-  NedAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(NedPointIsPoint(pPoint));
 
   return (NedBufIsFirst(pPoint->pBuf) && (pPoint->offset == 0)) ? TRUE : FALSE;
 }
@@ -811,7 +811,7 @@ bool_t NedPointIsAtTop(const sNedPoint_t *pPoint)
 *///-----------------------------------------------------------------------------------------------
 bool_t NedPointIsAtBegLine(const sNedPoint_t *pPoint)
 {
-  NedAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(NedPointIsPoint(pPoint));
   sNedPoint_t   sPoint;
 
   sPoint = *pPoint;
@@ -835,7 +835,7 @@ bool_t NedPointIsBetween(const sNedPoint_t *pThis, const sNedPoint_t *pThat, con
   long    posThat;
 
   // validate parameters
-  NedAssertDbg(NedPointIsSameChain(pThis, pThat));
+  FlyAssertDbg(NedPointIsSameChain(pThis, pThat));
 
   // get positions of points
   posThis = NedPointPos(pThis);
@@ -881,7 +881,7 @@ long NedPointDifference(const sNedPoint_t *pThis, const sNedPoint_t *pThat)
   long    posThat;
 
   // validate parameters
-  NedAssertDbg(NedPointIsSameChain(pThis, pThat));
+  FlyAssertDbg(NedPointIsSameChain(pThis, pThat));
 
   posThis = NedPointPos(pThis);
   posThat = NedPointPos(pThat);
@@ -904,7 +904,7 @@ long NedPointPos(const sNedPoint_t *pPoint)
   sNedBuffer_t *pBuf;
 
   // validate parameters
-  NedAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(NedPointIsPoint(pPoint));
 
   pBuf = NedBufHead(pPoint->pBuf);
   while(pBuf)
@@ -977,7 +977,7 @@ bool_t NedPointMemChr(sNedPoint_t *pPoint, nedChar_t c, long maxLen)
   unsigned        thisLen;
 
   // validate parameters
-  NedAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(NedPointIsPoint(pPoint));
 
   // can't search past end of file or for invalid characters
   if(NedPointIsAtBottom(pPoint))
@@ -1048,7 +1048,7 @@ bool_t NedPointStrChrRev(sNedPoint_t *pPoint, nedChar_t c)
   bool_t         fFound = FALSE;
 
   // validate parameters
-  NedAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(NedPointIsPoint(pPoint));
 
   // Not found if already at top. Searching backward for EOF makes no sense.
   if(c == NEDCHAR_EOF || NedPointIsAtTop(pPoint))
@@ -1060,12 +1060,12 @@ bool_t NedPointStrChrRev(sNedPoint_t *pPoint, nedChar_t c)
   // NedLogPrintfEx(NEDLOG_POINT, "NedPointStrChr(pPoint=%p,c=x%02x), pBuf=%p, offset=%u",pPoint,c,pBuf,offset);
   if(NedBufLen(pBuf) == 0)
   {
-    NedAssertDbg(NedPointIsAtBottom(pPoint));
+    FlyAssertDbg(NedPointIsAtBottom(pPoint));
     pBuf  = NedBufPrev(pBuf);
     if(pBuf)
     {
       offset = NedBufLen(pBuf);
-      NedAssertDbg(offset);
+      FlyAssertDbg(offset);
     }
   }
 
@@ -1082,7 +1082,7 @@ bool_t NedPointStrChrRev(sNedPoint_t *pPoint, nedChar_t c)
       if(pBuf == NULL)
         break;
       offset = NedBufLen(pBuf);
-      NedAssertDbg(offset);
+      FlyAssertDbg(offset);
     }
 
     // found it! move point
@@ -1117,9 +1117,9 @@ long NedPointMemGet(uint8_t *pTo, const sNedPoint_t *pFrom, long maxLen)
   long            foundLen = 0;
   sNedBuffer_t   *pBuf;
 
-  NedAssertDbg(pTo);
-  NedAssertDbg(maxLen);
-  NedAssertDbg(NedPointIsPoint(pFrom));
+  FlyAssertDbg(pTo);
+  FlyAssertDbg(maxLen);
+  FlyAssertDbg(NedPointIsPoint(pFrom));
 
   // leave room for '\0'
   offset = pFrom->offset;
@@ -1283,7 +1283,7 @@ const char * NedPointLogStr(const sNedPoint_t *pPoint)
 {
   static char szStr[32];   // max 1000123410001234, offset 4096
 
-  NedAssertDbg(NedPointIsPoint(pPoint));
+  FlyAssertDbg(NedPointIsPoint(pPoint));
   snprintf(szStr, sizeof(szStr)-1, "%p, offset %u", (void *)pPoint->pBuf, pPoint->offset);
   return (const char *)szStr;
 }

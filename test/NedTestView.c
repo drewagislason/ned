@@ -97,7 +97,7 @@ static bool_t TnvVerifySelected(const sSelectInfo_t *pSelectInfo)
 {
   sNedFile_t     *pFile;
   hNedView_t      hView;
-  nedKey_t        c;
+  flyKey_t        c;
 
   // given inputs, set up pFile. Adusts the pFile structure
   hView = pSelectInfo->hView;
@@ -157,7 +157,7 @@ void TcViewFiles(void)
   sNedFile_t     *pFile;
   nedTheme_t     *pTheme = NedThemeGet(NEDTHEME_NATURAL);
   unsigned        i;
-  nedKey_t        c;
+  flyKey_t        c;
 
   NedTestBegin();
 
@@ -221,7 +221,7 @@ void TcViewResize(void)
   sNedFile_t     *pFile;
   nedTheme_t     *pTheme = NedThemeGet(NEDTHEME_NATURAL);
   unsigned        i;
-  nedKey_t        c;
+  flyKey_t        c;
 
   NedTestBegin();
 
@@ -298,7 +298,7 @@ void TcViewTheme(void)
   sNedFile_t     *pFile;
   nedTheme_t     *pTheme = NedThemeGet(NEDTHEME_NATURAL);
   unsigned        i;
-  nedKey_t        c;
+  flyKey_t        c;
 
   NedTestBegin();
 

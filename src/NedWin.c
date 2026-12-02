@@ -252,8 +252,8 @@ bool_t NedWinAdjustScreen(winPos_t rows, winPos_t cols)
       free(pCanvas->pText);
     pCanvas->pText = malloc(sizeof(nedWinChar_t) * rows * cols);
     NwCanvasAllocDirty();
-    NedAssert(pCanvas->pText);
-    NedAssert(pCanvas->pDirty);
+    FlyAssert(pCanvas->pText);
+    FlyAssert(pCanvas->pDirty);
 
     // resize backdrop without changing picked window
     if(NwGetBackdrop())
@@ -347,7 +347,7 @@ void NedWinClearScreen(fflyAttr_t attr)
   // clear backdrop if system is initialized
   if(NwIsInitialized())
   {
-    NedAssertDbg((NwGetCanvas()->rows == NwGetBackdrop()->rows) && (NwGetCanvas()->cols == NwGetBackdrop()->cols));
+    FlyAssertDbg((NwGetCanvas()->rows == NwGetBackdrop()->rows) && (NwGetCanvas()->cols == NwGetBackdrop()->cols));
 
     // clear the backdrop (which will cause all windows to be redrawn at flush)
     pOldWin = NwGetPicked();
@@ -379,7 +379,7 @@ void NedWinFlush(void)
   sNedWin_t   *pDirtyWin = NULL;
 
   NedLogPrintfEx(NEDLOG_WIN, "NedWinFlush()\n");
-  NedAssert(NwIsInitialized());
+  FlyAssert(NwIsInitialized());
 
   // NedWinLogDumpCanvas();
 
@@ -388,7 +388,7 @@ void NedWinFlush(void)
   do
   {
     // can't do anything if backdrop not yet defined.
-    NedAssertDbg(NedWinIsWin(pWin));
+    FlyAssertDbg(NedWinIsWin(pWin));
 
     // if dirty, this is the bottom-most dirty
     if(pWin->fDirty || pWin->fDirtyFrame)
@@ -447,7 +447,7 @@ void NedWinFlushCursor(void)
   winPos_t      row;
   winPos_t      col;
 
-  NedAssert(NedWinIsWin(pWin));
+  FlyAssert(NedWinIsWin(pWin));
   row = pWin->top  + pWin->crow;
   col = pWin->left + pWin->ccol;
   NedLogPrintfEx(NEDLOG_WIN, "NedWinFlushCursor(pWin %p, row=%d, col=%d)\n", pWin, row, col);
@@ -514,7 +514,7 @@ void * NedWinNewEx(winPos_t top, winPos_t left, winPos_t rows, winPos_t cols,
     // initialze basic window structure
     memset(pWin, 0, sizeof(sNedWin_t));
     pWin->sanchk = WIN_SANCHK;
-    NedAssert(NedWinIsWin(pWin));
+    FlyAssert(NedWinIsWin(pWin));
 
     // allocate room for text
     pWin->pText = malloc(sizeof(nedWinChar_t) * rows * cols);
@@ -643,7 +643,7 @@ void * NedWinPick(void *pWin)
 *///-----------------------------------------------------------------------------------------------
 void * NedWinGetPicked(void)
 {
-  NedAssert(NedWinIsWin(NwGetPicked()));
+  FlyAssert(NedWinIsWin(NwGetPicked()));
   return NwGetPicked();
 }
 
@@ -1229,7 +1229,7 @@ void NedWinClearEol(void)
 void NedWinFillAll(char c)
 {
   sNedWin_t *pWin = NwGetPicked();
-  NedAssertDbg(NedWinIsWin(pWin));
+  FlyAssertDbg(NedWinIsWin(pWin));
   NedWinFillPart(0, 0, pWin->rows, pWin->cols, c);
 }
 
@@ -1246,7 +1246,7 @@ void NedWinFillStr(const char *sz)
   winPos_t  row;
   winPos_t  col;
 
-  NedAssertDbg(NedWinIsWin(pWin));
+  FlyAssertDbg(NedWinIsWin(pWin));
   // NedLogPrintfEx(NEDLOG_WIN, "NedWinFillStr(pWin=%p, top=%u, left=%u, sz='%s'\n", pWin, pWin->top, pWin->left, sz);
   for(row=0; row < pWin->rows; ++row)
   {
@@ -1278,7 +1278,7 @@ void NedWinFillPart(winPos_t top, winPos_t left, winPos_t rows, winPos_t cols, c
   winPos_t        i;
   winPos_t        j;
 
-  NedAssertDbg(NedWinIsWin(pWin));
+  FlyAssertDbg(NedWinIsWin(pWin));
 
   NedLogPrintfEx(NEDLOG_WIN, "NedWinFillPart(top=%u, left=%u, rows=%u, cols=%u, c='%c', attr=0x%02x)\n",
                    top,left,rows,cols,c,pWin->attr);
@@ -1444,7 +1444,7 @@ void NedWinScrollPart(winPos_t top, winPos_t left, winPos_t rows, winPos_t cols,
   nedWinChar_t   *pText;
   winPos_t        i;
 
-  NedAssertDbg(NedWinIsWin(pWin));
+  FlyAssertDbg(NedWinIsWin(pWin));
 
   // gets the intersection of the window with these coordinates
   if(NwIntersect(pWin, top, left, &rows, &cols))
@@ -1577,8 +1577,8 @@ static void NwCanvasDirtyUnion(winPos_t row, winPos_t thisLeft, winPos_t thisCol
   winPos_t    right;
 
   // NedLogPrintfEx(NEDLOG_WIN, "NwCanvasDirtyUnion(row=%d, thisLeft=%d, thisCols=%d)\n", row, thisLeft, thisCols);
-  NedAssertDbg(row < pCanvas->rows);
-  NedAssertDbg(thisLeft + thisCols <= pCanvas->cols);
+  FlyAssertDbg(row < pCanvas->rows);
+  FlyAssertDbg(thisLeft + thisCols <= pCanvas->cols);
 
   pCanvas->fDirty = TRUE;
   if(pCanvas->pDirty)
@@ -1607,7 +1607,7 @@ static void NwCanvasDirtyUnion(winPos_t row, winPos_t thisLeft, winPos_t thisCol
       {
         NedLogPrintfEx(NEDLOG_WIN, "  dirty left %u, dirty right %u, canvas cols %u\n",
           pCanvas->pDirty[row].left, pCanvas->pDirty[row].cols, pCanvas->cols);
-        NedAssertDbg(pCanvas->pDirty[row].left + pCanvas->pDirty[row].cols <= pCanvas->cols);
+        FlyAssertDbg(pCanvas->pDirty[row].left + pCanvas->pDirty[row].cols <= pCanvas->cols);
       }
     }
   }
@@ -1846,9 +1846,9 @@ static void NwCanvasDraw(void)
   bool_t          fNoScroll = FALSE;
 
   NedLogPrintfEx(NEDLOG_WIN, "NwCanvasDraw(rows %d, cols %d)\n", pCanvas->rows, pCanvas->cols);
-  NedAssertDbg(NwIsInitialized() && NedWinIsWin(pCanvas));
-  NedAssertDbg((pCanvas->rows >= 1) && (pCanvas->cols >= 1));
-  NedAssertDbg(pCanvas->pDirty != NULL);
+  FlyAssertDbg(NwIsInitialized() && NedWinIsWin(pCanvas));
+  FlyAssertDbg((pCanvas->rows >= 1) && (pCanvas->cols >= 1));
+  FlyAssertDbg(pCanvas->pDirty != NULL);
 
   AnsiGetRowsCols(&screenRows, &screenCols);
   if(pCanvas->rows == screenRows && pCanvas->cols == screenCols)
@@ -1862,7 +1862,7 @@ static void NwCanvasDraw(void)
     if(NwCanvasIsDirtyRow(row, &left, &cols))
     {
       NedLogPrintfEx(NEDLOG_WIN, "  drawing dirty row=%d, left=%d, cols=%d\n", row, left, cols);
-      NedAssertDbg(left >= 0 && left + cols <= pCanvas->cols);
+      FlyAssertDbg(left >= 0 && left + cols <= pCanvas->cols);
       pText = NwText(pCanvas, row, left);
       AnsiGoto(row, left);
       while(cols > 0)
@@ -1921,10 +1921,10 @@ static nedWinChar_t * NwText(const sNedWin_t *pWin, winPos_t row, winPos_t col)
 {
   nedWinChar_t  *pText;
   // NedLogPrintfEx(NEDLOG_WIN, "NwText(pWin=%p, row=%u, col=%u, ", pWin, row, col);
-  NedAssertDbg(NedWinIsWin(pWin));
-  NedAssertDbg(pWin->pText);
-  NedAssertDbg(row < pWin->rows);
-  NedAssertDbg(col < pWin->cols);
+  FlyAssertDbg(NedWinIsWin(pWin));
+  FlyAssertDbg(pWin->pText);
+  FlyAssertDbg(row < pWin->rows);
+  FlyAssertDbg(col < pWin->cols);
   pText = &pWin->pText[(row * pWin->cols) + col];
   // NedLogPrintfEx(NEDLOG_WIN, "pText %p)\n", pText);
   return pText;
@@ -1997,12 +1997,12 @@ static void NwDirtyPart(sNedWin_t *pWin, winPos_t top, winPos_t left,
   sNedWin_t          *pCanvas = NwGetCanvas();
 
   // debugging
-  NedAssertDbg(rows > 0);
-  NedAssertDbg(cols > 0);
+  FlyAssertDbg(rows > 0);
+  FlyAssertDbg(cols > 0);
   if(top < 0 || (top + rows > pWin->rows))
     NedLogPrintf("NwDirtyPart(pWin=%s, top=%d, left=%d, rows=%d, cols=%d\n", NedWinLogName(pWin), top, left, rows, cols);
-  NedAssertDbg((top  >= 0) && (top + rows <= pWin->rows));
-  NedAssertDbg((left >= 0) && (left + cols <= pWin->cols));
+  FlyAssertDbg((top  >= 0) && (top + rows <= pWin->rows));
+  FlyAssertDbg((left >= 0) && (left + cols <= pWin->cols));
 
   // convert region from window to canvas/screen coordinates
   top  += pWin->top;
@@ -2163,9 +2163,9 @@ static bool_t NwIntersect(sNedWin_t *pWin, winPos_t top, winPos_t left,
 {
   bool_t    fIntersects = FALSE;
 
-  NedAssertDbg(top >= 0 && left >=0);
-  NedAssertDbg(pRows && (*pRows >= 1));
-  NedAssertDbg(pCols && (*pCols >= 1));
+  FlyAssertDbg(top >= 0 && left >=0);
+  FlyAssertDbg(pRows && (*pRows >= 1));
+  FlyAssertDbg(pCols && (*pCols >= 1));
 
   // is any portion of window on screen? if not, no intersection
   if((top < pWin->rows) && (left < pWin->cols))
@@ -2326,7 +2326,7 @@ void NedWinLogShowChain(void)
     pWin = pWin->pNext;
   }
   NedLogPrintf("NULL\n");
-  NedAssertDbg(i < NEDWIN_MAX_WINDOWS);
+  FlyAssertDbg(i < NEDWIN_MAX_WINDOWS);
 }
 
 /*!------------------------------------------------------------------------------------------------
@@ -2378,7 +2378,7 @@ winPos_t NedWinScreenGets(char *pszDst, winPos_t row, winPos_t left, winPos_t co
   nedWinChar_t *pText; 
   winPos_t      i = 0;
 
-  NedAssert(NedWinIsWin(pCanvas));
+  FlyAssert(NedWinIsWin(pCanvas));
 
   // off screen, return empty string
   if((row >= pCanvas->rows) || (left >= pCanvas->cols))

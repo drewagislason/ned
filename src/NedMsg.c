@@ -80,7 +80,7 @@ winPos_t NMsgSetup(bool_t fStatusBar, unsigned col)
   winPos_t          cols;
 
   // make sure there is a theme (user should called NedStatusBarSetTheme())
-  NedAssert(m_sStatusBar.pTheme);
+  FlyAssert(m_sStatusBar.pTheme);
 
   // pick the backdrop and proper row/col
   NedWinPickBackdrop();
@@ -128,9 +128,9 @@ void NedStatusBarShow(void)
   // NedLogPrintfEx(NEDLOG_MSG, "NedStatusBarShow(opts=%u, szFilePath=%p, row=%u, col=%u, pTheme=%p\n",
   //     m_sStatusBar.opts, m_sStatusBar.szFilePath, m_sStatusBar.row, m_sStatusBar.col, m_sStatusBar.pTheme);
 
-  NedAssertDbg(m_sStatusBar.szFilePath);
-  NedAssertDbg(m_sStatusBar.row);
-  NedAssertDbg(m_sStatusBar.col);
+  FlyAssertDbg(m_sStatusBar.szFilePath);
+  FlyAssertDbg(m_sStatusBar.row);
+  FlyAssertDbg(m_sStatusBar.col);
 
   // prep for displaying message (
   cols = NMsgSetup(NMSG_STATUSBAR, 0);
@@ -242,8 +242,8 @@ void NedStatusBarSetFile(const char *szFilePath)
 *///-----------------------------------------------------------------------------------------------
 void NedStatusBarSetRowCol(long row, long col)
 {
-  NedAssertDbg(row >= 1);
-  NedAssertDbg(col >= 1);
+  FlyAssertDbg(row >= 1);
+  FlyAssertDbg(col >= 1);
   m_sStatusBar.row = row;
   m_sStatusBar.col = col;
 }
@@ -336,7 +336,7 @@ unsigned NedMsgPrintf(const char *szFormat, ...)
   // don't allow \n as it will scroll the screen (mess it up)
   if(strchr(szFormat, '\n') != NULL)
     NedLogPrintfEx(NEDLOG_MSG, "NedMsgPrintf: bad szFormat %s\n", szFormat);
-  NedAssert(strchr(szFormat, '\n') == NULL);
+  FlyAssert(strchr(szFormat, '\n') == NULL);
 
   // print, and clear to end of line
   va_start(arglist, szFormat);
@@ -458,9 +458,9 @@ unsigned NedMsgLineEditIndex(long ret)
 
   @returns  0-n=Enter (length of string), or -1 if Esc, -2-n = pAltExitKeys index
 *///-----------------------------------------------------------------------------------------------
-long NedMsgLineEdit(char *szLine, long maxLen, const char *szPrompt, const nedKey_t *pAltExitKeys, const char *szPasteStr)
+long NedMsgLineEdit(char *szLine, long maxLen, const char *szPrompt, const flyKey_t *pAltExitKeys, const char *szPasteStr)
 {
-  nedKey_t    c;
+  flyKey_t    c;
   long        len;            // current length of string
   unsigned    lenPaste = 0;
   winPos_t    row;
@@ -469,12 +469,12 @@ long NedMsgLineEdit(char *szLine, long maxLen, const char *szPrompt, const nedKe
   unsigned    maxCols;        // column on screen (max is cols - (startCol + 1))
   bool_t      fEdited;
   pfnNedCmd_t pfnCmd;
-  nedKey_t   *pAltExit;
+  flyKey_t   *pAltExit;
   bool_t      fFirstKey = TRUE;
 
-  NedAssertDbg(szLine);
-  NedAssertDbg(maxLen >= 1);
-  NedAssertDbg(szPrompt);
+  FlyAssertDbg(szLine);
+  FlyAssertDbg(maxLen >= 1);
+  FlyAssertDbg(szPrompt);
 
   // get length of paste string (won't change)
   if(szPasteStr)
@@ -519,7 +519,7 @@ long NedMsgLineEdit(char *szLine, long maxLen, const char *szPrompt, const nedKe
     NedWinGoto(row, startCol + cursorCol);
     NedWinFlushCursor();
 
-    c = NedKeyGetKey();
+    c = FlyKeyGetKey();
     pfnCmd = NedKeyMapGetCommand(c);
     if(pAltExitKeys)
     {
@@ -532,12 +532,12 @@ long NedMsgLineEdit(char *szLine, long maxLen, const char *szPrompt, const nedKe
     }
 
     // can't remap ESC and ENTER
-    if(c == NEDKEY_ESC)
+    if(c == FLY_KEY_ESC)
     {
       len = -1L;
       break;
     }
-    else if(c == NEDKEY_ENTER)
+    else if(c == FLY_KEY_ENTER)
     {
       break;
     }
@@ -658,19 +658,19 @@ long NedMsgLineEdit(char *szLine, long maxLen, const char *szPrompt, const nedKe
   @param    szPrompt2     Optional 2nd prompt (may be NULL)
   @param    pExitKeys     A list of ascii characters (e.g. "yna"). 
 
-  @returns  tolower() of exit key, or NEDKEY_ESC if quit
+  @returns  tolower() of exit key, or FLY_KEY_ESC if quit
 *///-----------------------------------------------------------------------------------------------
-nedKey_t NedMsgChoice(const char *szPrompt, const char *szPrompt2, const char *szExitKeys)
+flyKey_t NedMsgChoice(const char *szPrompt, const char *szPrompt2, const char *szExitKeys)
 {
   #define MAX_EXIT_KEYS   8
   char          szExitPrompt[MAX_EXIT_KEYS * 2 + 6];
-  nedKey_t      c;
+  flyKey_t      c;
   unsigned      i;
   char         *szChar;
   unsigned      width;
 
-  NedAssertDbg(szPrompt);
-  NedAssertDbg(szExitKeys && szExitKeys[0]);
+  FlyAssertDbg(szPrompt);
+  FlyAssertDbg(szExitKeys && szExitKeys[0]);
 
   // converts "yna" to " (y/n/a): "
   strcpy(szExitPrompt, " (");
@@ -698,13 +698,13 @@ nedKey_t NedMsgChoice(const char *szPrompt, const char *szPrompt2, const char *s
   NedWinFlushCursor();
   while(1)
   {
-    c = NedKeyGetKey();
-    if(c == NEDKEY_ENTER)
+    c = FlyKeyGetKey();
+    if(c == FLY_KEY_ENTER)
     {
       c = szExitKeys[0];
       break;
     }
-    if(c == NEDKEY_ESC)
+    if(c == FLY_KEY_ESC)
       break;
 
     szChar = NedStrIChr(szExitKeys, c);

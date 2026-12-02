@@ -60,7 +60,7 @@ static const char szYesNoAll[]              = "yna";
   Helper function to get a choice with special prompt. Similar to NedMsgChoice, but allows
   filename to be anywhere in string, not just after prompt.
 -------------------------------------------------------------------------------------------------*/
-static nedKey_t NcfMsgChoice(const char *szMsg, const char *szPath, const char *szExitKeys)
+static flyKey_t NcfMsgChoice(const char *szMsg, const char *szPath, const char *szExitKeys)
 {
   char  szPrompt[NEDCFG_MAX_WIDTH];
 
@@ -77,15 +77,15 @@ static nedKey_t NcfMsgChoice(const char *szMsg, const char *szPath, const char *
   3. Cannot save %s. Try another name?
   4. User ESCed, do nothing
 
-  Returns 'y' if saved, NEDKEY_ESC if escapped, 'n' if not saved
+  Returns 'y' if saved, FLY_KEY_ESC if escapped, 'n' if not saved
 -------------------------------------------------------------------------------------------------*/
-static nedKey_t NcfSave(sNedFile_t *pFile, bool_t fForceSave)
+static flyKey_t NcfSave(sNedFile_t *pFile, bool_t fForceSave)
 {
   char          szNewPath[PATH_MAX];
   char          szOldPath[PATH_MAX];
   const char   *szPrompt;
   bool_t        fSaved = TRUE;
-  nedKey_t      c = 'y';
+  flyKey_t      c = 'y';
   long          len;
 
   // cannot save if read-only
@@ -109,7 +109,7 @@ static nedKey_t NcfSave(sNedFile_t *pFile, bool_t fForceSave)
         len = NedMsgLineEdit(szNewPath, sizeof(szNewPath) - 1, szSaveAs, NULL, NedFilePath(pFile));
         if(len <= 0)
         {
-          c = NEDKEY_ESC;
+          c = FLY_KEY_ESC;
           break;
         }
 
@@ -122,7 +122,7 @@ static nedKey_t NcfSave(sNedFile_t *pFile, bool_t fForceSave)
             NedMsgPrintf(szNotSaved);
             return c;
           }
-          else if(c == NEDKEY_ESC)
+          else if(c == FLY_KEY_ESC)
             break;
         }
 
@@ -153,7 +153,7 @@ static nedKey_t NcfSave(sNedFile_t *pFile, bool_t fForceSave)
           fSaved = FALSE;
           break;
         }
-        else if(c == NEDKEY_ESC)
+        else if(c == FLY_KEY_ESC)
           break;
         pFile->fSaveAs = TRUE;
       }
@@ -161,7 +161,7 @@ static nedKey_t NcfSave(sNedFile_t *pFile, bool_t fForceSave)
   }
 
   // no message needed if user aborted
-  if(c == NEDKEY_ESC)
+  if(c == FLY_KEY_ESC)
   {
     NedMsgClear();
   }
@@ -185,17 +185,17 @@ static nedKey_t NcfSave(sNedFile_t *pFile, bool_t fForceSave)
 /*-------------------------------------------------------------------------------------------------
   Save all files silently (if possible). Only asks user for input if SaveAs or CannotSave.
 -------------------------------------------------------------------------------------------------*/
-static nedKey_t NcfSaveAll(void)
+static flyKey_t NcfSaveAll(void)
 {
   sNedEditor_t   *pEditor = NedEditor();
   sNedFile_t     *pFile;
-  nedKey_t        c = 'y';
+  flyKey_t        c = 'y';
 
   pFile = pEditor->pFileList;
   while(pFile)
   {
     c = NcfSave(pFile, FALSE);
-    if(c == NEDKEY_ESC)
+    if(c == FLY_KEY_ESC)
       break;
     pFile = pFile->pNext;
   }
@@ -212,9 +212,9 @@ static nedKey_t NcfSaveAll(void)
 
   Returns key: y,n,[a],ESC
 -------------------------------------------------------------------------------------------------*/
-static nedKey_t NcfClose(sNedFile_t *pFile, const char *szExitKeys)
+static flyKey_t NcfClose(sNedFile_t *pFile, const char *szExitKeys)
 {
-  nedKey_t  c       = 'y';
+  flyKey_t  c       = 'y';
   bool_t    fClose  = TRUE;
 
   // only ask if file is dirty
@@ -239,7 +239,7 @@ static nedKey_t NcfClose(sNedFile_t *pFile, const char *szExitKeys)
     }
 
     // user is giving up, quit
-    if(c == NEDKEY_ESC)
+    if(c == FLY_KEY_ESC)
       fClose = FALSE;
   }
 
@@ -285,13 +285,13 @@ void NedCmdFileClose(void)
 void NedCmdFileCloseAll(void)
 {
   const char   *szExitKeys = szYesNoAll;
-  nedKey_t      c;
+  flyKey_t      c;
   sNedFile_t   *pFile;
   sNedFile_t   *pFileNext;
   sNedFile_t   *pFileCur = NedEditorFileCur();
 
   // validate inputs
-  NedAssertDbg(NedEditor()->pFileList);
+  FlyAssertDbg(NedEditor()->pFileList);
 
   pFile = NedEditor()->pFileList;
   while(pFile)
@@ -305,7 +305,7 @@ void NedCmdFileCloseAll(void)
       c = NcfClose(pFile, szExitKeys);
       if(c == 'a')
         szExitKeys = NULL;
-      if(c == NEDKEY_ESC)
+      if(c == FLY_KEY_ESC)
         break;
     }
 
@@ -541,7 +541,7 @@ void NedCmdFileOpenWildcard(void)
   unsigned    numOpenedFiles  = 0;
   unsigned    numFiles;
   unsigned    i;
-  nedKey_t    aSpecialKeys[] = { '\t', '\0' };
+  flyKey_t    aSpecialKeys[] = { '\t', '\0' };
 
   // get the filemask string
   *szFileMask = '\0';
@@ -683,7 +683,7 @@ void NedCmdFileSaveAs(void)
   bool_t    fOldValue = pFile->fSaveAs;
 
   pFile->fSaveAs = TRUE;
-  if(NcfSave(pFile, TRUE) == NEDKEY_ESC)
+  if(NcfSave(pFile, TRUE) == FLY_KEY_ESC)
     pFile->fSaveAs = fOldValue;
 }
 
@@ -726,7 +726,7 @@ void NedCmdFileToggleRdOnly(void)
 *///-----------------------------------------------------------------------------------------------
 void NedCmdExitSaveAll(void)
 {
-  if(NcfSaveAll() != NEDKEY_ESC)
+  if(NcfSaveAll() != FLY_KEY_ESC)
   {
     if(NedEditor()->fSaveProj)
       NedSettingsSave(NedEditorProjPath(), NedEditor());
@@ -744,7 +744,7 @@ void NedCmdExitSaveAsk(void)
 {
   sNedEditor_t *pEditor = NedEditor();
   sNedFile_t   *pFile;
-  nedKey_t      c       = 'y';
+  flyKey_t      c       = 'y';
   bool_t        fAll    = FALSE;
 
   pFile = pEditor->pFileList;
@@ -761,7 +761,7 @@ void NedCmdExitSaveAsk(void)
       }
       if(c == 'y')
         NedFileSave(pFile);
-      if(c == NEDKEY_ESC)
+      if(c == FLY_KEY_ESC)
         return;
     }
     pFile = pFile->pNext;

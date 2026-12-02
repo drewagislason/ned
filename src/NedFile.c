@@ -168,7 +168,7 @@ sNedFile_t * NedFileNew(sNedFile_t *pFileList, const char *szPath)
 *///-----------------------------------------------------------------------------------------------
 const char *NedFileNameOnly(const sNedFile_t *pFile)
 {
-  NedAssert(NedFileIsFile(pFile));
+  FlyAssert(NedFileIsFile(pFile));
   return (const char *)NedStrNameOnly(pFile->sInfo.szFullPath);
 }
 
@@ -220,8 +220,8 @@ const char *NedFileNameNoDup(sNedFile_t *pFileList, sNedFile_t *pFile)
   const char   *pszNameEx;
   const char   *pszThisNameEx;
 
-  NedAssert(NedFileIsFile(pFileList));
-  NedAssert(NedFileIsFile(pFile));
+  FlyAssert(NedFileIsFile(pFileList));
+  FlyAssert(NedFileIsFile(pFile));
 
   // check fof duplicates, but give up after 5 dir levels (so window is not too wide)
   pathLevel = 0;
@@ -339,7 +339,7 @@ sNedFile_t *NedFileInList(const sNedFile_t *pFileList, const char *szPath)
 *///-----------------------------------------------------------------------------------------------
 sNedFile_t * NedFileNext(const sNedFile_t *pFile)
 {
-  NedAssertDbg(NedFileIsFile(pFile));
+  FlyAssertDbg(NedFileIsFile(pFile));
 
   if(pFile)
     return pFile->pNext;
@@ -357,8 +357,8 @@ sNedFile_t * NedFilePrev(const sNedFile_t *pFileList, const sNedFile_t *pFile)
 {
   sNedFile_t * pFilePrev = NULL;
 
-  NedAssert(NedFileIsFile(pFileList));
-  NedAssert(NedFileIsFile(pFile));
+  FlyAssert(NedFileIsFile(pFileList));
+  FlyAssert(NedFileIsFile(pFile));
 
   // if the list is not empty or the pFile is not the head of list, look for it
   if((pFileList != NULL) && (pFileList != pFile))
@@ -387,7 +387,7 @@ char * NedFilePath(const sNedFile_t *pFile)
 {
   if(pFile == NULL)
     NedLogPrintfEx(NEDLOG_FILE, "NedFilePath(%p)\n", pFile);
-  NedAssert(NedFileIsFile(pFile));
+  FlyAssert(NedFileIsFile(pFile));
 
   return (char *)pFile->sInfo.szFullPath;
 }
@@ -401,8 +401,8 @@ char * NedFilePath(const sNedFile_t *pFile)
 *///-----------------------------------------------------------------------------------------------
 void NedFilePathRename(sNedFile_t *pFile, const char *szNewPath)
 {
-  NedAssert(NedFileIsFile(pFile));
-  NedAssert(szNewPath && *szNewPath);
+  FlyAssert(NedFileIsFile(pFile));
+  FlyAssert(szNewPath && *szNewPath);
 
   strncpy(pFile->sInfo.szFullPath, szNewPath, PATH_MAX-1);
   pFile->sInfo.szFullPath[PATH_MAX-1] = '\0';
@@ -437,7 +437,7 @@ sNedFile_t * NedFileFree(sNedFile_t *pFileList, sNedFile_t *pFile)
 {
   sNedFile_t *pThisFile;
 
-  NedAssertDbg(NedFileIsFile(pFile));
+  FlyAssertDbg(NedFileIsFile(pFile));
 
   // NedLogPrintfEx(NEDLOG_FILE, "NedFileFree(pFileList %p, pFile %p\n", pFileList, pFile);
 
@@ -546,7 +546,7 @@ bool_t NedFileLoad(sNedFile_t *pFile)
   sNedPoint_t       sPointTo;
   sNedPoint_t       sPointFrom;
 
-  NedAssert(NedFileIsFile(pFile));
+  FlyAssert(NedFileIsFile(pFile));
 
   // NedLogPrintfEx(NEDLOG_FILE, "NedFileLoad(pFile %p, pBufHead %p, path %s)\n", pFile,
   //     pFile->pBufHead, pFile->sInfo.szFullPath);
@@ -633,10 +633,10 @@ bool_t NedFileSave(sNedFile_t *pFile)
   if(pFile->fCrLf)
   {
     pNewBufHead = NedBufNew(UINT_MAX - 5);
-    NedAssert(pNewBufHead);
+    FlyAssert(pNewBufHead);
     NedBufChainSize(pFile->pBufHead, &len);
     len2 = NedBufChainCopy(pNewBufHead, 0, pFile->pBufHead, 0, len);
-    NedAssert(len2 == len);
+    FlyAssert(len2 == len);
     NedBufLfToCrLf(pNewBufHead);
     NedBufChainSize(pNewBufHead, &len2);
     err = NedBufFileSave(NedFilePath(pFile), pNewBufHead);
@@ -661,7 +661,7 @@ bool_t NedFileSave(sNedFile_t *pFile)
 *///-----------------------------------------------------------------------------------------------
 void NedFileClear(sNedFile_t *pFile)
 {
-  NedAssertDbg(NedFileIsFile(pFile));
+  FlyAssertDbg(NedFileIsFile(pFile));
 
   if(pFile && pFile->pBufHead)
   {
@@ -782,7 +782,7 @@ long NedFileColSet(sNedFile_t *pFile, sNedPoint_t *pPoint, long prefCol)
   long          i;
 
   // make column 0 based for easier math
-  NedAssert(prefCol >= 1);
+  FlyAssert(prefCol >= 1);
   --prefCol;  
 
   // determine length of line the point is on, and start from the beginning of the line

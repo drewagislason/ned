@@ -67,7 +67,7 @@ sNedBuffer_t *NedBufAppend(sNedBuffer_t *pBuf)
 
   if(!NedBufIsBuf(pBuf))
   {
-    NedAssertFail();
+    FlyAssertFail("fail");
     return NULL;
   }
 
@@ -98,7 +98,7 @@ sNedBuffer_t *NedBufFree(sNedBuffer_t *pBuf)
   sNedBuffer_t *pBufNext;
 
   // validate paraemters
-  NedAssertDbg(NedBufIsBuf(pBuf));
+  FlyAssertDbg(NedBufIsBuf(pBuf));
 
   // remove from buffer chain
   pBufNext = pBuf->pNext;
@@ -131,7 +131,7 @@ void NedBufChainClear(sNedBuffer_t *pBufHead)
 
   if(!NedBufIsBuf(pBufHead))
   {
-    NedAssertFail();
+    FlyAssertFail("fail");
     return;
   }
 
@@ -157,7 +157,7 @@ void NedBufChainClear(sNedBuffer_t *pBufHead)
 *///-----------------------------------------------------------------------------------------------
 void NedBufChainFree(sNedBuffer_t *pBufHead)
 {
-  NedAssertDbg(NedBufIsBuf(pBufHead));
+  FlyAssertDbg(NedBufIsBuf(pBufHead));
   pBufHead = NedBufHead(pBufHead);
   NedBufChainClear(pBufHead);
   NedBufFree(pBufHead);
@@ -181,9 +181,9 @@ long NedBufInsert(sNedBuffer_t *pBuf, unsigned offset, const uint8_t *pData, lon
   // check for invalid parameters
   // NedLogPrintfEx(NEDLOG_BUF, "NedBufInsert(pBuf=%p, pBuf->len %u, offset=%u, pData=%p, len=%ld)\n",
   //   pBuf, pBuf->len, offset, pData, len);
-  NedAssertDbg(NedBufIsBuf(pBuf));
-  NedAssertDbg(offset < NedBufMaxLen());
-  NedAssertDbg(len > 0);
+  FlyAssertDbg(NedBufIsBuf(pBuf));
+  FlyAssertDbg(offset < NedBufMaxLen());
+  FlyAssertDbg(len > 0);
 
   // split the buffer as we're adding too much data to fit
   if(pBuf->len + len > NedBufMaxLen())
@@ -282,13 +282,13 @@ long NedBufChainCopy(sNedBuffer_t *pBufTo, unsigned toOffset,
     pBufTo, toOffset, pBufFrom, fromOffset, len);
 
   // should never happen
-  NedAssertDbg(NedBufIsBuf(pBufTo));
+  FlyAssertDbg(NedBufIsBuf(pBufTo));
   if(!(toOffset <= pBufTo->len))
     NedBufLogDumpChain(NedBufHead(pBufTo), 16);
-  NedAssertDbg(toOffset <= pBufTo->len);
-  NedAssertDbg(NedBufIsBuf(pBufFrom));
-  NedAssertDbg(fromOffset <= pBufFrom->len);
-  NedAssertDbg(len > 0);
+  FlyAssertDbg(toOffset <= pBufTo->len);
+  FlyAssertDbg(NedBufIsBuf(pBufFrom));
+  FlyAssertDbg(fromOffset <= pBufFrom->len);
+  FlyAssertDbg(len > 0);
 
   // pack data if possible, otherwise, new buffer
   while(len && pBufFrom)
@@ -378,7 +378,7 @@ bool_t NedBufSplit(sNedBuffer_t *pBuf, unsigned offset)
   sNedBuffer_t *pNewBuf;
 
   // NedLogPrintfEx(NEDLOG_BUF, "NedBufSplit(pBuf=%p, offset=%u)\n", pBuf, offset);
-  NedAssertDbg(NedBufIsBuf(pBuf) && (offset <= pBuf->len));
+  FlyAssertDbg(NedBufIsBuf(pBuf) && (offset <= pBuf->len));
 
   // add and link in a new buffer
   pNewBuf = NedBufAppend(pBuf);
@@ -419,7 +419,7 @@ bool_t NedBufGrow(sNedBuffer_t *pBuf, unsigned offset, long addLen)
 
   // validate parameters
   // NedLogPrintfEx(NEDLOG_BUF, "NedBufGrow(pBuf=%p, offset=%u, addlen=%ld)\n", pBuf, offset, addLen);
-  NedAssertDbg(NedBufIsBuf(pBuf) && (offset <= pBuf->len) && (addLen > 0));
+  FlyAssertDbg(NedBufIsBuf(pBuf) && (offset <= pBuf->len) && (addLen > 0));
 
   // splitLen is the data in the buffer AFTER the offset (may be 0)
   splitLen = pBuf->len - offset;
@@ -543,7 +543,7 @@ bool_t NedBufShrink(sNedBuffer_t *pBuf, unsigned offset, long removeLen)
   unsigned leftOver = 0;
 
   // NedLogPrintfEx(NEDLOG_BUF, "NedBufShrink(pBuf=%p, offset=%u, removeLen=%ld)\n", pBuf, offset, removeLen);
-  NedAssertDbg(NedBufIsBuf(pBuf) && (offset <= pBuf->len) && removeLen);
+  FlyAssertDbg(NedBufIsBuf(pBuf) && (offset <= pBuf->len) && removeLen);
 
   /*
     Example 1 (all in same buffer):
@@ -636,7 +636,7 @@ unsigned NedBufMaxLen(void)
 *///-----------------------------------------------------------------------------------------------
 unsigned NedBufId(const sNedBuffer_t *pBuf)
 {
-  NedAssertDbg(NedBufIsBuf(pBuf));
+  FlyAssertDbg(NedBufIsBuf(pBuf));
   if(!pBuf)
     return 0;
   return pBuf->id;
@@ -1111,7 +1111,7 @@ bool_t NedBufLfToCrLf(sNedBuffer_t *pBufHead)
           if( i >= NedBufLen(pBuf) )
           {
             pBuf = NedBufNext(pBuf);
-            NedAssertDbg(NedBufLen(pBuf) >= 1);
+            FlyAssertDbg(NedBufLen(pBuf) >= 1);
             i = 0;
           }
         }

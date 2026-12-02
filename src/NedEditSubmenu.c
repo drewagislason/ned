@@ -36,7 +36,7 @@ sNtmCsm_t    m_OptionProjectFolders = { NEDMENUINDEX_OPTION, NEDOPTION_PROJECT_F
   Does all the common submenu stuff. Assumes strings already initialized.
   Returns TRUE if still in submenu, FALSE if not.
 -------------------------------------------------------------------------------------------------*/
-bool_t NtmCommonSubMenu(sNtmCsm_t *pCsm, nedKey_t key, unsigned *pSubItem)
+bool_t NtmCommonSubMenu(sNtmCsm_t *pCsm, flyKey_t key, unsigned *pSubItem)
 {
   bool_t        fInSubMenu;
   unsigned      left;
@@ -47,7 +47,7 @@ bool_t NtmCommonSubMenu(sNtmCsm_t *pCsm, nedKey_t key, unsigned *pSubItem)
     // File  Edit  Search  Goto  Option 
     left = NedMenuSubMenuCol(NedEditorMenu(), pCsm->nMenu);
     pCsm->hPick = NedPickNew(2, left, pCsm->numItems, pCsm->ppStrings, 0);
-    NedAssert(pCsm->hPick);
+    FlyAssert(pCsm->hPick);
     NedPickSetColors(pCsm->hPick, NedEditorTheme()->menuText, NedEditorTheme()->menuDropText);
     NedPickLogShow(pCsm->hPick);
   }
@@ -59,8 +59,8 @@ bool_t NtmCommonSubMenu(sNtmCsm_t *pCsm, nedKey_t key, unsigned *pSubItem)
 
   // feed the key into the pick window state machine. Returns FALSE if out of state machine
   pCsm->key = key;
-  if(pCsm->fExitOnDel && (key == NEDKEY_DELETE || key == NEDKEY_BACKSPACE))
-    key = NEDKEY_ENTER;
+  if(pCsm->fExitOnDel && (key == FLY_KEY_DELETE || key == FLY_KEY_BACKSPACE))
+    key = FLY_KEY_ENTER;
   fInSubMenu = NedPickFeedKey(pCsm->hPick, key, pSubItem);
 
   // still in menu, just draw the pick window
@@ -84,14 +84,14 @@ bool_t NtmCommonSubMenu(sNtmCsm_t *pCsm, nedKey_t key, unsigned *pSubItem)
 -------------------------------------------------------------------------------------------------*/
 void NtmCommonSubMenuFeedKeys(pfnSubMenu_t pfnSubMenu, sNtmCsm_t *pCsm)
 {
-  nedKey_t    key;
+  flyKey_t    key;
 
   if(!pCsm->fEnteredViaMenu)
   {
-    (pfnSubMenu)(NEDKEY_MENU_ENTER, &pCsm->pickedSubItem);
+    (pfnSubMenu)(FLY_KEY_MENU_ENTER, &pCsm->pickedSubItem);
     while(1)
     {
-      key = NedKeyMapTranslateKey(NedKeyGetKey());
+      key = NedKeyMapTranslateKey(FlyKeyGetKey());
       if(!(pfnSubMenu)(key, &pCsm->pickedSubItem))
         break;
     }
@@ -109,13 +109,13 @@ void NtmCommonSubMenuFeedKeys(pfnSubMenu_t pfnSubMenu, sNtmCsm_t *pCsm)
   Helps to open a file. Gets fed keys from menu system
   Returns TRUE if still in submenu, FALSE if not
 -------------------------------------------------------------------------------------------------*/
-bool_t NtmFileOpenSubMenu(nedKey_t key, unsigned *pSubItem)
+bool_t NtmFileOpenSubMenu(flyKey_t key, unsigned *pSubItem)
 {
   static char   szFullPath[PATH_MAX];
   unsigned      i;
   sNedFile_t   *pFileCur = NedEditorFileCur();
 
-  NedLogPrintfEx(NEDLOG_MENU, "NtmFileOpenSubMenu(key %s, hList %p\n", NedKeyName(key), m_FileOpen.hList);
+  NedLogPrintfEx(NEDLOG_MENU, "NtmFileOpenSubMenu(key %s, hList %p\n", FlyKeyName(key), m_FileOpen.hList);
 
   // intializing picker
   if(m_FileOpen.hList == NULL)
@@ -130,10 +130,10 @@ bool_t NtmFileOpenSubMenu(nedKey_t key, unsigned *pSubItem)
     // allocate/set up list and other variables
     m_FileOpen.pData      = szFullPath;
     m_FileOpen.hList      = NedFileListNew(szFullPath);
-    NedAssert(m_FileOpen.hList);
+    FlyAssert(m_FileOpen.hList);
     m_FileOpen.numItems   = NedFileListLenEx(m_FileOpen.hList);
     m_FileOpen.ppStrings  = malloc(m_FileOpen.numItems * sizeof(char *));
-    NedAssert(m_FileOpen.ppStrings);
+    FlyAssert(m_FileOpen.ppStrings);
     for(i=0; i<m_FileOpen.numItems; ++i)
       m_FileOpen.ppStrings[i] = NedStrNameDirOk(NedFileListGetNameEx(m_FileOpen.hList, i));
   }
@@ -154,19 +154,19 @@ void NtmFileOpenReset(void)
   Shows recent files
   Returns TRUE if still in submenu, FALSE if not
 -------------------------------------------------------------------------------------------------*/
-bool_t NtmFileOpenRecentSubMenu(nedKey_t key, unsigned *pSubItem)
+bool_t NtmFileOpenRecentSubMenu(flyKey_t key, unsigned *pSubItem)
 {
   // static const char *aszRecentFiles[] = { "Ned.h", "../docs/NedManual.md", "../test/NedTestMenu.c" };
 
   unsigned      i;
 
-  NedLogPrintfEx(NEDLOG_MENU, "NtmFileOpenRecentSubMenu(key %s, ppStrings %p\n", NedKeyName(key), m_FileOpenRecent.ppStrings);
+  NedLogPrintfEx(NEDLOG_MENU, "NtmFileOpenRecentSubMenu(key %s, ppStrings %p\n", FlyKeyName(key), m_FileOpenRecent.ppStrings);
 
   if(m_FileOpenRecent.ppStrings == NULL)
   {
     m_FileOpenRecent.numItems = NedListNumItems(NedEditor()->hRecentFiles);
     m_FileOpenRecent.ppStrings  = malloc(m_FileOpenRecent.numItems * sizeof(char *));
-    NedAssert(m_FileOpenRecent.ppStrings);
+    FlyAssert(m_FileOpenRecent.ppStrings);
     NedListIterStart(NedEditor()->hRecentFiles);
     for(i=0; i<m_FileOpenRecent.numItems; ++i)
       m_FileOpenRecent.ppStrings[i] = NedListNext(NedEditor()->hRecentFiles);
@@ -178,11 +178,11 @@ bool_t NtmFileOpenRecentSubMenu(nedKey_t key, unsigned *pSubItem)
 /*-------------------------------------------------------------------------------------------------
   Handle the MapKeys Submenu pick window
 -------------------------------------------------------------------------------------------------*/
-bool_t NtmOptionMapKeysSubMenu(nedKey_t key, unsigned *pSubItem)
+bool_t NtmOptionMapKeysSubMenu(flyKey_t key, unsigned *pSubItem)
 {
   static bool_t   fNeedMsg = TRUE;
 
-  NedLogPrintfEx(NEDLOG_MENU, "NtmOptionMapKeysSubMenu(key %s, ppStrings %p\n", NedKeyName(key), m_OptionMapKeys.ppStrings);
+  NedLogPrintfEx(NEDLOG_MENU, "NtmOptionMapKeysSubMenu(key %s, ppStrings %p\n", FlyKeyName(key), m_OptionMapKeys.ppStrings);
 
   if(m_OptionMapKeys.ppStrings == NULL)
   {
@@ -202,7 +202,7 @@ bool_t NtmOptionMapKeysSubMenu(nedKey_t key, unsigned *pSubItem)
 /*-------------------------------------------------------------------------------------------------
   Handle the ProjectFolders Submenu pick window
 -------------------------------------------------------------------------------------------------*/
-bool_t NtmOptionProjectFoldersSubMenu(nedKey_t key, unsigned *pSubItem)
+bool_t NtmOptionProjectFoldersSubMenu(flyKey_t key, unsigned *pSubItem)
 {
   static const char szAddFolder[] = "<Add Folder>";
   hNedList_t        hList = NedEditor()->hProjectFolders;

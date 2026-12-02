@@ -31,7 +31,7 @@ OUT=out
 CC ?= gcc
 FLYLIBC ?= ../../flylibc
 INCLUDE=-I. -I ../src -I$(FLYLIBC)/inc
-DEFINES=-DNEDDBG_LEVEL=1
+DEFINES=-DNEDDBG_LEVEL=1 -DDEBUG=1
 CCFLAGS=-Wall -Werror $(HOSTFLAGS) $(INCLUDE) -o
 CFLAGS=-c $(DEFINES) $(CCFLAGS)
 LFLAGS=$(HOST_LFLAGS) -o
@@ -41,6 +41,7 @@ $(OUT)/%.o: ../src/%.c $(DEPS)
 
 OBJS_TEST2_BASE = \
 	$(OUT)/FlyAnsi.o \
+	$(OUT)/FlySignal.o \
 	$(OUT)/NedTestAssert.o \
 	$(OUT)/NedLog.o \
 	$(OUT)/NedUtilFile.o \
@@ -53,7 +54,7 @@ OBJ_TEST_NEDALL = \
 
 OBJ_TEST_NEDANSI = \
 	$(OBJS_TEST2_BASE) \
-	$(OUT)/NedKey.o \
+	$(OUT)/FlyKey.o \
 	$(OUT)/NedTestAnsi.o
 
 OBJS_TEST_NEDBUF = \
@@ -84,18 +85,17 @@ OBJS_TEST_NEDJSON = \
 OBJS_TEST_NEDJSON2 = \
 	$(OBJS_TEST2_BASE) \
 	$(OUT)/NedJson2.o \
-	$(OUT)/NedSignal.o \
 	$(OUT)/NedTestJson2.o
 
 OBJ_TEST_NEDKEY = \
 	$(OBJS_TEST2_BASE) \
-	$(OUT)/NedKey.o \
+	$(OUT)/FlyKey.o \
 	$(OUT)/NedTestKey.o
 
 OBJ_TEST_NEDKEYMAP = \
 	$(OBJS_TEST2_BASE) \
 	$(OUT)/NedCmd.o \
-	$(OUT)/NedKey.o \
+	$(OUT)/FlyKey.o \
 	$(OUT)/NedKeyMap.o \
 	$(OUT)/NedMenu.o \
 	$(OUT)/NedWin.o \
@@ -125,7 +125,7 @@ OBJ_TEST_NEDMEM = \
 OBJ_TEST_NEDMENU = \
 	$(OBJS_TEST2_BASE) \
 	$(OUT)/NedCmd.o \
-	$(OUT)/NedKey.o \
+	$(OUT)/FlyKey.o \
 	$(OUT)/NedKeyMap.o \
 	$(OUT)/NedMenu.o \
 	$(OUT)/NedTestCmdEmpty.o \
@@ -136,7 +136,7 @@ OBJ_TEST_NEDMENU = \
 OBJ_TEST_NEDMSG = \
 	$(OBJS_TEST2_BASE) \
 	$(OUT)/NedWin.o \
-	$(OUT)/NedKey.o \
+	$(OUT)/FlyKey.o \
 	$(OUT)/NedKeyMap.o \
 	$(OUT)/NedTheme.o \
 	$(OUT)/NedTestCmdEmpty.o \
@@ -168,7 +168,7 @@ OBJ_TEST_NEDSETTINGS = \
 	$(OUT)/NedBuffer.o \
 	$(OUT)/NedCmd.o \
 	$(OUT)/NedJson2.o \
-	$(OUT)/NedKey.o \
+	$(OUT)/FlyKey.o \
 	$(OUT)/NedKeyMap.o \
 	$(OUT)/NedLanguage.o \
 	$(OUT)/NedList.o \
@@ -184,7 +184,6 @@ OBJ_TEST_NEDSETTINGS = \
 
 OBJS_TEST_NEDSIG = \
 	$(OBJS_TEST2_BASE) \
-	$(OUT)/NedSignal.o \
 	$(OUT)/NedTestSig.o
 
 OBJ_TEST_SIMPLE = \
@@ -193,7 +192,7 @@ OBJ_TEST_SIMPLE = \
 
 OBJ_TEST_NEDTHEME = \
 	$(OBJS_TEST2_BASE) \
-	$(OUT)/NedKey.o \
+	$(OUT)/FlyKey.o \
 	$(OUT)/NedTheme.o \
 	$(OUT)/NedTestTheme.o
 
@@ -216,7 +215,7 @@ OBJ_TEST_NEDVIEW = \
 	$(OUT)/NedBuffer.o \
 	$(OUT)/NedCmd.o \
 	$(OUT)/NedFile.o \
-	$(OUT)/NedKey.o \
+	$(OUT)/FlyKey.o \
 	$(OUT)/NedKeyMap.o \
 	$(OUT)/NedLanguage.o \
 	$(OUT)/NedMsg.o \
@@ -231,12 +230,12 @@ OBJ_TEST_NEDVIEW = \
 
 OBJ_TEST_NEDWIN = \
 	$(OBJS_TEST2_BASE) \
-	$(OUT)/NedKey.o \
+	$(OUT)/FlyKey.o \
 	$(OUT)/NedWin.o \
 	$(OUT)/NedTestWin.o
 
 
-HELLO_WIN = hello_win.c ../src/NedAssert.c $(FLYLIBC)/lib/FlyAnsi.c ../src/NedWin.c
+HELLO_WIN = hello_win.c $(FLYLIBC)/lib/FlyAssert.c $(FLYLIBC)/lib/FlyAnsi.c ../src/NedWin.c
 
 HELLO_JSON = hello_json.c ../src/NedJson.c
 
@@ -378,6 +377,12 @@ mkout:
 $(OUT)/FlyAnsi.o: $(FLYLIBC)/lib/FlyAnsi.c $(FLYLIBC)/inc/FlyAnsi.h $(FLYLIBC)/inc/Fly.h
 	$(CC) $< $(CFLAGS) $@
 
+$(OUT)/FlySignal.o: $(FLYLIBC)/lib/FlySignal.c $(FLYLIBC)/inc/FlySignal.h $(FLYLIBC)/inc/Fly.h
+	$(CC) $< $(CFLAGS) $@
+
+$(OUT)/FlyKey.o: $(FLYLIBC)/lib/FlyKey.c $(FLYLIBC)/inc/FlyKey.h $(FLYLIBC)/inc/FlySignal.h $(FLYLIBC)/inc/Fly.h
+	$(CC) $< $(CFLAGS) $@
+
 # Local files to compile
 $(OUT)/NedTest2.o: NedTest2.c NedTest2.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
@@ -406,7 +411,7 @@ $(OUT)/NedTestFile.o: NedTestFile.c ../src/NedFile.h $(DEPS)
 $(OUT)/NedTestJson2.o: NedTestJson2.c ../src/NedJson2.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestKey.o: NedTestKey.c ../src/NedKey.h $(DEPS)
+$(OUT)/NedTestKey.o: NedTestKey.c NedTest2.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
 $(OUT)/NedTestKeyMap.o: NedTestKeyMap.c ../src/NedKeyMap.h $(DEPS)
@@ -439,7 +444,7 @@ $(OUT)/NedTestPosList.o: NedTestPosList.c ../src/NedPosList.h $(DEPS)
 $(OUT)/NedTestSettings.o: NedTestSettings.c ../src/NedEditor.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestSig.o: NedTestSig.c ../src/NedSignal.h $(DEPS)
+$(OUT)/NedTestSig.o: NedTestSig.c NedTest2.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
 $(OUT)/NedTestSimple.o: NedTestSimple.c $(DEPS)

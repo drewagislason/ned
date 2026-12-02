@@ -44,7 +44,7 @@ void NedCmdProjectFolders(void)
   char              szPath[PATH_MAX];
   const char       *szPicked;
   long              len;
-  nedKey_t          key;
+  flyKey_t          key;
 
   // get choice from pick window/submenu
   while(1)
@@ -59,7 +59,7 @@ void NedCmdProjectFolders(void)
       // adding a folder
       if(m_OptionProjectFolders.pickedSubItem == m_OptionProjectFolders.numItems - 1)
       {
-        if(key == NEDKEY_ENTER)
+        if(key == FLY_KEY_ENTER)
         {
           strcpy(szPath, NedStrDirOnly(NedEditorProjPath()));
           len = NedMsgLineEdit(szPath, sizeof(szPath)-1, szAddFolder, NULL, NULL);
@@ -74,7 +74,7 @@ void NedCmdProjectFolders(void)
       }
 
       // deleting folder
-      else if(key == NEDKEY_DELETE || key == NEDKEY_BACKSPACE)
+      else if(key == FLY_KEY_DELETE || key == FLY_KEY_BACKSPACE)
       {
         NedMsgPrintf("Removed %s", szPicked);
         NedListRemove(hList, szPicked);
@@ -162,16 +162,16 @@ void NedCmdMacroRecord(void)
 
   NedEditorBeep();
   opts = NedStatusBarGetOpts();
-  if(NedKeyMacroRecording())
+  if(FlyKeyMacroRecording())
   {
     opts = opts & (~NEDSTAT_OPT_MACRO);
-    NedKeyMacroEndRecord();
+    FlyKeyMacroEndRecord();
     NedMsgPrintf("Stopped recording macro");
   }
   else
   {
     opts = opts | NEDSTAT_OPT_MACRO;
-    NedKeyMacroRecord();
+    FlyKeyMacroRecord();
     NedMsgPrintf("Recording macro...");
   }
   NedStatusBarSetOpts(opts);
@@ -184,7 +184,7 @@ void NedCmdMacroRecord(void)
 *///-----------------------------------------------------------------------------------------------
 void NedCmdMacroPlay(void)
 {
-  NedKeyMacroPlay();
+  FlyKeyMacroPlay();
   NedMsgPrintf("Playback macro...");
 }
 
@@ -418,7 +418,7 @@ void NedCmdSettingsFactory(void)
 *///-----------------------------------------------------------------------------------------------
 void NedCmdSettingsMapKeys(void)
 {
-  nedKey_t    c;
+  flyKey_t    c;
   const char *szCmdName;
 
   while(1)
@@ -433,9 +433,9 @@ void NedCmdSettingsMapKeys(void)
     {
       szCmdName = m_OptionMapKeys.ppStrings[m_OptionMapKeys.pickedSubItem];
       NedMsgPrintf("Map %s to which key: ", szCmdName);
-      c = NedKeyGetKey();
-      if(NedKeyMapSetCommand(NedKeyName(c), szCmdName))
-        NedMsgPrintf("Mapped %s to %s", szCmdName, NedKeyName(c));
+      c = FlyKeyGetKey();
+      if(NedKeyMapSetCommand(FlyKeyName(c), szCmdName))
+        NedMsgPrintf("Mapped %s to %s", szCmdName, FlyKeyName(c));
       else
         NedMsgPrintf("Couldn't map key");
     }
@@ -455,11 +455,11 @@ typedef struct
 -------------------------------------------------------------------------------------------------*/
 keyCmd_t * NcsBindingsAlloc(unsigned *pMax)
 {
-  keyCmd_t * pKeyCmds = malloc(sizeof(keyCmd_t) * NEDKEY_NONE);
+  keyCmd_t * pKeyCmds = malloc(sizeof(keyCmd_t) * FLY_KEY_NONE);
   if(pKeyCmds)
   {
-    memset(pKeyCmds, 0, sizeof(keyCmd_t) * NEDKEY_NONE);
-    *pMax = NEDKEY_NONE;
+    memset(pKeyCmds, 0, sizeof(keyCmd_t) * FLY_KEY_NONE);
+    *pMax = FLY_KEY_NONE;
   }
   else
   {
@@ -469,7 +469,7 @@ keyCmd_t * NcsBindingsAlloc(unsigned *pMax)
 }
 
 /*!------------------------------------------------------------------------------------------------
-  Get memory for the keyname, as NedKeyName() builds the name on the fly (not persistent)
+  Get memory for the keyname, as FlyKeyName() builds the name on the fly (not persistent)
 -------------------------------------------------------------------------------------------------*/
 char * NcsBindingsCopyKey(const char *szKey)
 {
@@ -522,7 +522,7 @@ void NedCmdViewKeyBindings(void)
   unsigned      len;
   unsigned      i;
   pfnNedCmd_t   pfnCmd;
-  nedKey_t      key;
+  flyKey_t      key;
   const char    szSep[] = " | ";
   const char    szKey[] = "Key";
   const char    szCmd[] = "Command";
@@ -535,12 +535,12 @@ void NedCmdViewKeyBindings(void)
     NedFileClear(pFile);
   else
     pFile = NedEditorFileNew(szLine, 0);
-  NedAssert(pFile);
+  FlyAssert(pFile);
   pFile->fRdOnly = TRUE;
 
   // allocate space for key/command pairs
   pKeyCmds = NcsBindingsAlloc(&maxKeys);
-  NedAssert(pKeyCmds);
+  FlyAssert(pKeyCmds);
 
   // create a separator line to use in making table
   memset(szSepLine, '-', sizeof(szSepLine));
@@ -557,12 +557,12 @@ void NedCmdViewKeyBindings(void)
   numKeys = 0;
   for(i = 0; i < maxKeys; ++i)
   {
-    key = (nedKey_t)i;
+    key = (flyKey_t)i;
     pfnCmd = NedKeyMapGetCommand(key);
     if(pfnCmd && pfnCmd != NedCmdDoNothing && pfnCmd != NedCmdEditInsertSelf)
     {
-      // keynames must be copied as they are built on the fly by NedKeyName()
-      pKeyCmds[numKeys].szKey = NcsBindingsCopyKey(NedKeyName(key));
+      // keynames must be copied as they are built on the fly by FlyKeyName()
+      pKeyCmds[numKeys].szKey = NcsBindingsCopyKey(FlyKeyName(key));
       pKeyCmds[numKeys].szCmd = NedCmdGetName(pfnCmd);
 
       // calculate maximm column width for key/commmands
@@ -631,7 +631,7 @@ void NedCmdSettingsCrLf(void)
   sNedFile_t       *pFile = NedEditorFileCur();
   sNedLanguage_t   *pLang;
   bool_t            fCrLf;
-  nedKey_t          c;
+  flyKey_t          c;
 
   if(pFile->fRdOnly)
   {
@@ -644,7 +644,7 @@ void NedCmdSettingsCrLf(void)
   if(pLang)
   {
     c = NedMsgChoice("Set for all files of this type? ", NULL, "ny");
-    if(c == NEDKEY_ESC)
+    if(c == FLY_KEY_ESC)
       return;
     if(c == 'y')
       pLang->fCrLf = fCrLf;
@@ -697,7 +697,7 @@ void NedCmdSettingsTab(void)
   unsigned          tabSize = pFile->tabSize;
   bool_t            fHardTabs;
   long              ret;
-  nedKey_t          c;
+  flyKey_t          c;
 
   snprintf(szTabSize, sizeof(szTabSize)-1, "%u", tabSize);
   ret = NedMsgLineEdit(szTabSize, sizeof(szTabSize)-1, "Tab Size (2-8): ", NULL, NULL);
@@ -710,7 +710,7 @@ void NedCmdSettingsTab(void)
     tabSize = NEDCFG_MAX_INDENT;
 
   c = NedMsgChoice("Hard Tabs? ", NULL, "ny");
-  if(c == NEDKEY_ESC)
+  if(c == FLY_KEY_ESC)
     return;
   fHardTabs = (c == 'y') ? TRUE : FALSE;
 
@@ -718,7 +718,7 @@ void NedCmdSettingsTab(void)
   if(pLang)
   {
     c = NedMsgChoice("Set for all files of this type? ", NULL, "ny");
-    if(c == NEDKEY_ESC)
+    if(c == FLY_KEY_ESC)
       return;
     if(c == 'y')
     {
@@ -743,7 +743,7 @@ void NedCmdSettingsTab(void)
 void NedCmdSettingsTheme(void)
 {
   static const char szPrompt[]  = "Set Theme: ";
-  nedKey_t      key;
+  flyKey_t      key;
   unsigned      i;
   char          szPrompt2[NEDCFG_MAX_WIDTH];
   char          szChoices[NEDCFG_THEME_MAX + 1];

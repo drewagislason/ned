@@ -57,7 +57,7 @@ void NedExit(void)
 *///-----------------------------------------------------------------------------------------------
 int main(int argc, const char *argv[])
 {
-  nedKey_t    key;
+  flyKey_t    key;
 
   // get info about the CPU, machine
   uname(&m_uname);

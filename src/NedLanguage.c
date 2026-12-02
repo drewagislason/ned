@@ -409,7 +409,7 @@ void NedLangInit(void)
   unsigned    nDefLangs = NumElements(apDefLangs);
   unsigned    nMaxLangs = NumElements(aLangs);
 
-  NedAssert(nMaxLangs >= nDefLangs);
+  FlyAssert(nMaxLangs >= nDefLangs);
 
   memset(aLangs, 0, sizeof(aLangs));
   for(i = 0; i < nDefLangs; ++i)
@@ -440,7 +440,7 @@ const sNedLanguage_t * NedLangGet(const char *szFilename)
   pLang = NedLangGetNoDef(szFilename);
   if(pLang == NULL)
     pLang = NedLangGetNoDef(szDefName);
-  NedAssert(pLang);
+  FlyAssert(pLang);
 
   return pLang;
 }

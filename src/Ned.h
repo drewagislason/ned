@@ -68,9 +68,10 @@ EXTERN_C
 #include <stdlib.h>   // for malloc(), etc..
 #include <string.h>   // for memcpy(), etc..
 #include "FlyAnsi.h"  // also Fly.h: bool_t, TRUE, FALSE, NumElements
+#include "FlyKey.h"
 #include "NedCfg.h"
 #include "NedErr.h"
-#include "NedAssert.h"
+#include "FlyAssert.h"
 
 #define NEDVER        "Ned v2.0"
 #define NEDVER_NUM    200

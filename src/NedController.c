@@ -27,7 +27,6 @@
 *///***********************************************************************************************
 #include "Ned.h"
 #include "NedLog.h"
-#include "NedKey.h"
 #include "NedBuffer.h"
 #include "NedFile.h"
 #include "NedKeyMap.h"
@@ -37,11 +36,11 @@
 #include "NedSettings.h"
 #include "NedEditor.h"
 #include "NedUtilStr.h"
-#include "NedSignal.h"
+#include "FlySignal.h"
 #include "NedController.h"
 
 
-static void   ControllerIdle        (void);
+static bool_t ControllerIdle        (void *pData);
 
 const static char   m_szHelp[]    = \
   "ned [-e errfile] [-p project_file] [-l[logfile][,opts]] [file list]\n"
@@ -268,8 +267,8 @@ bool_t NedControllerStartup(int argc, const char **argv)
 
   // set up signal support
   memset(pEditor, 0, sizeof(*pEditor));
-  NedAssertSetExit(NedEditorError);
-  NedSigSetExit(argv[0], NedEditorSignal);
+  FlyAssertSetExit(NedEditorError);
+  FlySigSetExit(argv[0], NedEditorSignal);
 
   // parse cmdline options
   for(i=1; i<argc; ++i)
@@ -429,7 +428,7 @@ bool_t NedControllerStartup(int argc, const char **argv)
   NedEditorSetTheme(pEditor->themeIndex);
 
   // setup keyboard idle for things like changing screen size, and files changed outside editor
-  NedKeySetIdle(ControllerIdle);
+  FlyKeySetIdle(ControllerIdle, NULL);
 
   // draw everything screen (including cls)
   NedEditorRedrawScreen();
@@ -470,9 +469,9 @@ void NedControllerShutdown(void)
 
   @return   TRUE if successful
 *///-----------------------------------------------------------------------------------------------
-nedKey_t NedControllerGetKey(void)
+flyKey_t NedControllerGetKey(void)
 {
-  NedEditor()->c = NedKeyMapTranslateKey(NedKeyGetKey());
+  NedEditor()->c = NedKeyMapTranslateKey(FlyKeyGetKey());
   return NedEditor()->c;
 }
 
@@ -485,7 +484,7 @@ nedKey_t NedControllerGetKey(void)
 
   @return   TRUE if successful
 *///-----------------------------------------------------------------------------------------------
-void NedControllerFeedKey(nedKey_t key)
+void NedControllerFeedKey(flyKey_t key)
 {
   sMenuPicked_t     sPicked;
   pfnNedCmd_t       pfnCmd = NULL;
@@ -495,7 +494,7 @@ void NedControllerFeedKey(nedKey_t key)
   if(NedMenuInMenu(NedEditor()->hMenu))
   {
     NedEditor()->fInMenu = TRUE;
-    NedLogPrintfEx(NEDLOG_MENU, "  feed menu key %s\n", NedKeyName(key));
+    NedLogPrintfEx(NEDLOG_MENU, "  feed menu key %s\n", FlyKeyName(key));
     if(NedMenuFeedKey(NedEditor()->hMenu, key, &sPicked))
     {
       NedLogPrintfEx(NEDLOG_MENU, "picked=%u,menu=%u,item=%u\n", sPicked.fPicked, sPicked.pickedMenu,
@@ -529,7 +528,7 @@ void NedControllerFeedKey(nedKey_t key)
   {
     pfnCmd = NedKeyMapGetCommand(key);
     if((pfnCmd == NULL) || (pfnCmd == NedCmdDoNothing))
-      NedMsgPrintf("key %s not mapped", NedKeyName(key));
+      NedMsgPrintf("key %s not mapped", FlyKeyName(key));
   }
 
   // command could have come from menus or key in editor
@@ -544,8 +543,10 @@ void NedControllerFeedKey(nedKey_t key)
 /*-------------------------------------------------------------------------------------------------
   When keyboard is idle, check for various tasks
 -------------------------------------------------------------------------------------------------*/
-static void ControllerIdle(void)
+static bool_t ControllerIdle(void *pData)
 {
+  (void)pData;
   if(NedViewCheckScreenSize(NedEditorView()))
     NedEditorRedrawScreen();
+  return FALSE;   // keep waiting for a real key (same as old NedKeyGetKey)
 }

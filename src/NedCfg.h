@@ -24,7 +24,7 @@
 #ifndef NED_CFG_H
 #define NED_CFG_H
 
-// 0=minimal like NedAssert(), 1=some like NedAssertDbg(), 2=lots
+// 0=minimal like FlyAssert(), 1=some like FlyAssertDbg(), 2=lots
 #define NEDDBG_LEVEL_OFF    0
 #define NEDDBG_LEVEL_MIN    1
 #define NEDDBG_LEVEL_MAX    2

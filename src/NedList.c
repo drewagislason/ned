@@ -183,8 +183,8 @@ hNedList_t NedListNew(unsigned maxItems, unsigned size, pfnListIsSame_t pfnIsSam
   NedLogPrintfEx(NEDLOG_LIST, "NedListNew(maxItems %u, size %u, isSame %p, show %p\n", maxItems, size, pfnIsSame, pfnShow);
 
   // validate parameters
-  NedAssertDbg(maxItems);
-  NedAssertDbg(size);
+  FlyAssertDbg(maxItems);
+  FlyAssertDbg(size);
 
   // allocate list
   pItems = malloc(maxItems * size);

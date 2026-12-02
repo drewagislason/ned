@@ -1,11 +1,11 @@
-Ned 2.0 Manual
+Ned 2.0.1 Manual
 
 April 14, 2022
 
 Why yet another editor? Sometimes it's nice to have a modern editor in a text only terminal.
 
-If you are familiar with editors such as Sublime Text, Atom or Visual Studio Code, you'll be
-instantly familiar with Ned.
+If you are familiar with editors such as Sublime Text, Visual Studio Code, you'll be instantly
+familiar with Ned.
 
 Ned works cross platform on macOs X, Linux, and Windows (WSL).
 

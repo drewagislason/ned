@@ -271,7 +271,7 @@ void TcSettingsKeyMap(void)
 {
   const sTestKeyMap_t  *pKeyMap = m_aKeyMap;
   pfnNedCmd_t           pfnCmd;
-  nedKey_t              key;
+  flyKey_t              key;
   unsigned              numExpected = 0;
   unsigned              i;
 
@@ -294,7 +294,7 @@ void TcSettingsKeyMap(void)
     pfnCmd = NedKeyMapGetMapped(i, &key);
     if(pfnCmd == NULL)
       break;
-    NedLogPrintf("  found non-default key %s cmd %s\n", NedKeyName(key), NedCmdGetName(pfnCmd));
+    NedLogPrintf("  found non-default key %s cmd %s\n", FlyKeyName(key), NedCmdGetName(pfnCmd));
   }
   if(i != numExpected)
   {

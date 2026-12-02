@@ -108,7 +108,7 @@ hUndoList_t NedUndoListNew(pfnGetFileByPoint_t pfnGetFileByPoint)
 {
   sNedUndoList_t  *pUndoList;
 
-  NedAssert(pfnGetFileByPoint);
+  FlyAssert(pfnGetFileByPoint);
 
   pUndoList = malloc(sizeof(sNedUndoList_t));
   if(pUndoList)
@@ -494,7 +494,7 @@ void NedUndoFileRemove(hUndoList_t hUndoList, const sNedFile_t *pFile)
   sNedUndo_t         *pUndo;
   sNedUndo_t         *pUndoNext;
 
-  NedAssert(pFile);
+  FlyAssert(pFile);
 
   if(NedUndoIsUndoList(hUndoList) && pFile)
   {
@@ -720,7 +720,7 @@ static sNedUndo_t *UndoEditPrep(sNedUndoList_t *pUndoList, sNedPoint_t *pPoint)
   {
     pUndo = pUndoList->pCur;
   }
-  NedAssert(pUndoList->pCur != NULL);
+  FlyAssert(pUndoList->pCur != NULL);
 
   // 2. If pCur not at end of list, then prunes the list so no branches
   if(pUndoList->fTop)
@@ -732,13 +732,13 @@ static sNedUndo_t *UndoEditPrep(sNedUndoList_t *pUndoList, sNedPoint_t *pPoint)
   else if(pUndo->pNext != NULL)
   {
     pUndoList->nUndos -= UndoFreeList(pUndo->pNext);
-    NedAssert(pUndoList->nUndos > 0);
+    FlyAssert(pUndoList->nUndos > 0);
     pUndo->pNext = NULL;
   }
 
   // 3. If this file is different than the current Undo, then create a new Undo
   pFile = (pUndoList->pfnGetFileByPoint)(pPoint);
-  NedAssert(pFile);
+  FlyAssert(pFile);
   if(pUndo->pFile != NULL && pUndo->pFile != pFile)
     fNeedNew = TRUE;
 
@@ -796,7 +796,7 @@ static sNedUndoEdit_t * UndoGetNewEdit(sNedUndo_t *pUndo)
   else
   {
     pUndo->pEdits = realloc(pUndo->pEdits, pUndo->nEdits * sizeof(sNedUndoEdit_t));
-    NedAssert(pUndo->pEdits);
+    FlyAssert(pUndo->pEdits);
     pEdit = UndoGetLastEdit(pUndo);
   }
   if(pEdit)
@@ -816,7 +816,7 @@ void UndoIns(hUndoList_t hUndoList, sNedPoint_t *pPoint, long len, const uint8_t
   sNedUndoEdit_t   *pEdit;
   long              pos;
 
-  NedAssert(NedUndoIsUndoList(hUndoList));
+  FlyAssert(NedUndoIsUndoList(hUndoList));
 
   pUndo = UndoEditPrep(pUndoList, pPoint);
   pEdit = UndoGetLastEdit(pUndo);
@@ -858,7 +858,7 @@ void UndoDel(hUndoList_t hUndoList, sNedPoint_t *pPoint, long len)
   long              editLen;
   bool_t            fDeleted = FALSE;
 
-  NedAssert(NedUndoIsUndoList(hUndoList));
+  FlyAssert(NedUndoIsUndoList(hUndoList));
 
   pUndo = UndoEditPrep(pUndoList, pPoint);
   pEdit = UndoGetLastEdit(pUndo);
@@ -916,7 +916,7 @@ static void UndoApplyEdit(sNedFile_t *pFile, sNedUndoEdit_t *pEdit, undoFlag_t f
   long          editLen;
 
   NedPointFileGotoPos(&pFile->sCursor, pEdit->pos);
-  NedAssert(pEdit->len != 0);
+  FlyAssert(pEdit->len != 0);
 
   editLen = pEdit->len < 0 ? -1L * pEdit->len : pEdit->len;
   if(flag == FLAG_UNDO)

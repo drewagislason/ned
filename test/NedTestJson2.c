@@ -25,7 +25,7 @@
 #include "NedLog.h"
 #include "NedTest2.h"
 #include "NedJson2.h"
-#include "NedSignal.h"
+#include "FlySignal.h"
 
 typedef struct
 {
@@ -618,7 +618,7 @@ int main(int argc, char *argv[])
   int                 ret;
 
   // set up signal handling and logging
-  NedSigSetExit(argv[0], NULL);
+  FlySigSetExit(argv[0], NULL);
   NedLogMaskSet(NEDLOG_JSON);
 
   NedTestInit(argc, argv);

@@ -26,7 +26,6 @@
 #include <string.h>
 
 #include "Ned.h"
-#include "NedKey.h"
 #include "NedTest2.h"
 
 /*!------------------------------------------------------------------------------------------------
@@ -37,17 +36,17 @@
 *///-----------------------------------------------------------------------------------------------
 static void NedTestKeyRaw(void)
 {
-  nedKey_t    c = 0;
+  flyKey_t    c = 0;
   bool_t      fInNone = 0;
 
   // get a key, no echo
   printf("Press '.' to exit return for newline, Otherwise, will display raw key sequences\n");
   while(c != '.')
   {
-    c = NedKeyRawGetKey();
-    if(c != NEDKEY_NONE)
+    c = FlyKeyRawGetKey();
+    if(c != FLY_KEY_NONE)
     {
-      if(c == NEDKEY_ENTER)
+      if(c == FLY_KEY_ENTER)
         printf("\r\n");
       printf("%d ",c);
       fflush(stdout);
@@ -61,7 +60,7 @@ static void NedTestKeyRaw(void)
     }
   }
   printf("\r\n");
-  NedKeyRawDisable();
+  FlyKeyRawDisable();
 }
 
 /*-------------------------------------------------------------------------
@@ -69,124 +68,124 @@ static void NedTestKeyRaw(void)
 -------------------------------------------------------------------------*/
 static void NedTestKeyPrintNames(void)
 {
-  static nedKey_t aKeys[] =
+  static flyKey_t aKeys[] =
   {
-    NEDKEY_CTRL_SPACE,
-    NEDKEY_CTRL_A,
-    NEDKEY_CTRL_B,
-    NEDKEY_CTRL_C,
-    NEDKEY_CTRL_D,
-    NEDKEY_CTRL_E,
-    NEDKEY_CTRL_F,
-    NEDKEY_CTRL_G,
-    NEDKEY_CTRL_H,
-    NEDKEY_TAB,
-    NEDKEY_CTRL_J,
-    NEDKEY_CTRL_K,
-    NEDKEY_CTRL_L,
-    NEDKEY_ENTER,
-    NEDKEY_CTRL_N,
-    NEDKEY_CTRL_O,
-    NEDKEY_CTRL_P,
-    NEDKEY_CTRL_Q,
-    NEDKEY_CTRL_R,
-    NEDKEY_CTRL_S,
-    NEDKEY_CTRL_T,
-    NEDKEY_CTRL_U,
-    NEDKEY_CTRL_V,
-    NEDKEY_CTRL_W,
-    NEDKEY_CTRL_X,
-    NEDKEY_CTRL_Y,
-    NEDKEY_CTRL_Z,
-    NEDKEY_ESC,
-    NEDKEY_CTRL_BACKSLASH,
-    NEDKEY_CTRL_RIGHT_BRACE,
-    NEDKEY_CTRL_CAROT,
-    NEDKEY_CTRL_MINUS,
-    NEDKEY_BACKSPACE,
-    NEDKEY_UP,
-    NEDKEY_DOWN,
-    NEDKEY_LEFT,
-    NEDKEY_RIGHT,
-    NEDKEY_HOME,
-    NEDKEY_END,
-    NEDKEY_PGUP,
-    NEDKEY_PGDN,
-    NEDKEY_CTRL_UP,
-    NEDKEY_CTRL_DOWN,
-    NEDKEY_CTRL_LEFT,
-    NEDKEY_CTRL_RIGHT,
-    NEDKEY_CTRL_HOME,
-    NEDKEY_CTRL_END,
-    NEDKEY_CTRL_PGUP,
-    NEDKEY_CTRL_PGDN,
-    NEDKEY_ALT_UP,
-    NEDKEY_ALT_DOWN,
-    NEDKEY_ALT_LEFT,
-    NEDKEY_ALT_RIGHT,
-    NEDKEY_ALT_HOME,
-    NEDKEY_ALT_END,
-    NEDKEY_ALT_PGUP,
-    NEDKEY_ALT_PGDN,
-    NEDKEY_FN1,
-    NEDKEY_FN2,
-    NEDKEY_FN3,
-    NEDKEY_FN4,
-    NEDKEY_FN5,
-    NEDKEY_FN6,
-    NEDKEY_FN7,
-    NEDKEY_FN8,
-    NEDKEY_FN9,
-    NEDKEY_FN10,
-    NEDKEY_FN11,
-    NEDKEY_FN12,
-    NEDKEY_ALT_A,
-    NEDKEY_ALT_B,
-    NEDKEY_ALT_C,
-    NEDKEY_ALT_D,
-    NEDKEY_ALT_E,
-    NEDKEY_ALT_F,
-    NEDKEY_ALT_G,
-    NEDKEY_ALT_H,
-    NEDKEY_ALT_I,
-    NEDKEY_ALT_J,
-    NEDKEY_ALT_K,
-    NEDKEY_ALT_L,
-    NEDKEY_ALT_M,
-    NEDKEY_ALT_N,
-    NEDKEY_ALT_O,
-    NEDKEY_ALT_P,
-    NEDKEY_ALT_Q,
-    NEDKEY_ALT_R,
-    NEDKEY_ALT_S,
-    NEDKEY_ALT_T,
-    NEDKEY_ALT_U,
-    NEDKEY_ALT_V,
-    NEDKEY_ALT_W,
-    NEDKEY_ALT_X,
-    NEDKEY_ALT_Y,
-    NEDKEY_ALT_Z,
-    NEDKEY_BACK_TAB,
-    NEDKEY_DELETE,
-    NEDKEY_ALT_DASH,
-    NEDKEY_ALT_EQUAL,
-    NEDKEY_ALT_LEFT_BRACE,
-    NEDKEY_ALT_RIGHT_BRACE,
-    NEDKEY_ALT_BACKSLASH,
-    NEDKEY_ALT_SPACE,
-    NEDKEY_ALT_COLON,
-    NEDKEY_ALT_QUOTE,
-    NEDKEY_ALT_COMMA,
-    NEDKEY_ALT_PERIOD,
-    NEDKEY_ALT_SLASH,
-    NEDKEY_NONE
+    FLY_KEY_CTRL_SPACE,
+    FLY_KEY_CTRL_A,
+    FLY_KEY_CTRL_B,
+    FLY_KEY_CTRL_C,
+    FLY_KEY_CTRL_D,
+    FLY_KEY_CTRL_E,
+    FLY_KEY_CTRL_F,
+    FLY_KEY_CTRL_G,
+    FLY_KEY_CTRL_H,
+    FLY_KEY_TAB,
+    FLY_KEY_CTRL_J,
+    FLY_KEY_CTRL_K,
+    FLY_KEY_CTRL_L,
+    FLY_KEY_ENTER,
+    FLY_KEY_CTRL_N,
+    FLY_KEY_CTRL_O,
+    FLY_KEY_CTRL_P,
+    FLY_KEY_CTRL_Q,
+    FLY_KEY_CTRL_R,
+    FLY_KEY_CTRL_S,
+    FLY_KEY_CTRL_T,
+    FLY_KEY_CTRL_U,
+    FLY_KEY_CTRL_V,
+    FLY_KEY_CTRL_W,
+    FLY_KEY_CTRL_X,
+    FLY_KEY_CTRL_Y,
+    FLY_KEY_CTRL_Z,
+    FLY_KEY_ESC,
+    FLY_KEY_CTRL_BACKSLASH,
+    FLY_KEY_CTRL_RIGHT_BRACE,
+    FLY_KEY_CTRL_CAROT,
+    FLY_KEY_CTRL_MINUS,
+    FLY_KEY_BACKSPACE,
+    FLY_KEY_UP,
+    FLY_KEY_DOWN,
+    FLY_KEY_LEFT,
+    FLY_KEY_RIGHT,
+    FLY_KEY_HOME,
+    FLY_KEY_END,
+    FLY_KEY_PGUP,
+    FLY_KEY_PGDN,
+    FLY_KEY_CTRL_UP,
+    FLY_KEY_CTRL_DOWN,
+    FLY_KEY_CTRL_LEFT,
+    FLY_KEY_CTRL_RIGHT,
+    FLY_KEY_CTRL_HOME,
+    FLY_KEY_CTRL_END,
+    FLY_KEY_CTRL_PGUP,
+    FLY_KEY_CTRL_PGDN,
+    FLY_KEY_ALT_UP,
+    FLY_KEY_ALT_DOWN,
+    FLY_KEY_ALT_LEFT,
+    FLY_KEY_ALT_RIGHT,
+    FLY_KEY_ALT_HOME,
+    FLY_KEY_ALT_END,
+    FLY_KEY_ALT_PGUP,
+    FLY_KEY_ALT_PGDN,
+    FLY_KEY_FN1,
+    FLY_KEY_FN2,
+    FLY_KEY_FN3,
+    FLY_KEY_FN4,
+    FLY_KEY_FN5,
+    FLY_KEY_FN6,
+    FLY_KEY_FN7,
+    FLY_KEY_FN8,
+    FLY_KEY_FN9,
+    FLY_KEY_FN10,
+    FLY_KEY_FN11,
+    FLY_KEY_FN12,
+    FLY_KEY_ALT_A,
+    FLY_KEY_ALT_B,
+    FLY_KEY_ALT_C,
+    FLY_KEY_ALT_D,
+    FLY_KEY_ALT_E,
+    FLY_KEY_ALT_F,
+    FLY_KEY_ALT_G,
+    FLY_KEY_ALT_H,
+    FLY_KEY_ALT_I,
+    FLY_KEY_ALT_J,
+    FLY_KEY_ALT_K,
+    FLY_KEY_ALT_L,
+    FLY_KEY_ALT_M,
+    FLY_KEY_ALT_N,
+    FLY_KEY_ALT_O,
+    FLY_KEY_ALT_P,
+    FLY_KEY_ALT_Q,
+    FLY_KEY_ALT_R,
+    FLY_KEY_ALT_S,
+    FLY_KEY_ALT_T,
+    FLY_KEY_ALT_U,
+    FLY_KEY_ALT_V,
+    FLY_KEY_ALT_W,
+    FLY_KEY_ALT_X,
+    FLY_KEY_ALT_Y,
+    FLY_KEY_ALT_Z,
+    FLY_KEY_BACK_TAB,
+    FLY_KEY_DELETE,
+    FLY_KEY_ALT_DASH,
+    FLY_KEY_ALT_EQUAL,
+    FLY_KEY_ALT_LEFT_BRACE,
+    FLY_KEY_ALT_RIGHT_BRACE,
+    FLY_KEY_ALT_BACKSLASH,
+    FLY_KEY_ALT_SPACE,
+    FLY_KEY_ALT_COLON,
+    FLY_KEY_ALT_QUOTE,
+    FLY_KEY_ALT_COMMA,
+    FLY_KEY_ALT_PERIOD,
+    FLY_KEY_ALT_SLASH,
+    FLY_KEY_NONE
   };
   const char *szName;
 
   printf("{\r\n  \"nedKeys\": {\r\n");
   for(unsigned i=0; i<NumElements(aKeys); ++i)
   {
-    szName = NedKeyName(aKeys[i]);
+    szName = FlyKeyName(aKeys[i]);
     if( strcmp(szName,"Ctrl-\\") == 0 )
       szName = "Ctrl-\\\\";
     if( strcmp(szName,"Alt-\\") == 0 )
@@ -330,7 +329,7 @@ void TcCheckKeyNames(void)
     "Blah"
   };
   unsigned    i;
-  nedKey_t    key;
+  flyKey_t    key;
   unsigned    cols = 4;
 
   NedTestBegin();
@@ -340,7 +339,7 @@ void TcCheckKeyNames(void)
   {
     if(i && ((i % cols) == 0))
       printf("\n");
-    printf("%*s = key %3u  ", 14, aszNames[i], NedKeyFromName(aszNames[i]));
+    printf("%*s = key %3u  ", 14, aszNames[i], FlyKeyFromName(aszNames[i]));
   }
   printf("\n");
 
@@ -349,7 +348,7 @@ void TcCheckKeyNames(void)
 
   while(1)
   {
-    key = NedKeyGetKey();
+    key = FlyKeyGetKey();
     if(key == 'p')
       break;
     else if(key == 'f')
@@ -358,18 +357,20 @@ void TcCheckKeyNames(void)
 
   NedTestEnd();
 
-  NedKeyRawDisable();
+  FlyKeyRawDisable();
   printf("%c\r\n", key);
 }
 
 static bool_t fInIdle = FALSE;
-void NtkIdle(void)
+bool_t NtkIdle(void *pData)
 {
+  (void)pData;
   if(!fInIdle)
   {
     fInIdle = TRUE;
     printf("idle\n");
   }
+  return FALSE;   // keep waiting for a real key
 }
 
 /*!------------------------------------------------------------------------------------------------
@@ -380,17 +381,17 @@ void NtkIdle(void)
 *///-----------------------------------------------------------------------------------------------
 void TcKeys(void)
 {
-  nedKey_t    key;
+  flyKey_t    key;
 
   NedTestBegin();
 
-  NedKeySetIdle(NtkIdle);
+  FlyKeySetIdle(NtkIdle, NULL);
   printf("\n\nTry various keys. When done, press 'p' for pass, 'f' for fail\n");
   while(1)
   {
-    key = NedKeyGetKey();
+    key = FlyKeyGetKey();
     fInIdle = FALSE;
-    printf("%d - %s\n", key, NedKeyName(key));
+    printf("%d - %s\n", key, FlyKeyName(key));
     if(key == 'p')
       break;
     else if(key == 'f')
@@ -398,7 +399,7 @@ void TcKeys(void)
   }
 
   NedTestEnd();
-  NedKeyRawDisable();
+  FlyKeyRawDisable();
 }
 
 int main(int argc, char *argv[])

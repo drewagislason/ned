@@ -24,7 +24,6 @@
 #include "Ned.h"
 #include "NedWin.h"
 #include "NedLog.h"
-#include "NedKey.h"
 
 #define UT_NEDWIN_ROWS    16
 #define UT_NEDWIN_COLS    20
@@ -39,7 +38,7 @@ typedef struct
 
 static char m_szPassFail[] = "Press Enter if passed, 'f' if failed";
 
-static nedKey_t NtwGetKey(const char *szName, const char *szParm);
+static flyKey_t NtwGetKey(const char *szName, const char *szParm);
 
 /*-------------------------------------------------------------------------------------------------
   Intializes windowing system for basic tests. Called at start of each other test.
@@ -191,7 +190,7 @@ bool_t TestNedWinClose(void)
   NedWinFlush();
   NedWinLogDumpAll();
 
-  if(NtwGetKey("See Christmas Window in Red?", m_szPassFail) != NEDKEY_ENTER)
+  if(NtwGetKey("See Christmas Window in Red?", m_szPassFail) != FLY_KEY_ENTER)
     return FALSE;
 
   NedWinClose(pWin);
@@ -273,7 +272,7 @@ bool_t TestNedWinOverlap(void)
   }
   NedWinFlush();
 
-  if(NtwGetKey("Do all 5 windows appear, with 5 cut-off?", m_szPassFail) != NEDKEY_ENTER)
+  if(NtwGetKey("Do all 5 windows appear, with 5 cut-off?", m_szPassFail) != FLY_KEY_ENTER)
     return FALSE;
 
   NedWinPick(apWin[3]);
@@ -281,32 +280,32 @@ bool_t TestNedWinOverlap(void)
   NedLogPrintf("\nOverlap: After Frame\n");
   NedWinFlush();
 
-  if(NtwGetKey("Do you see the frame on 4?", m_szPassFail) != NEDKEY_ENTER)
+  if(NtwGetKey("Do you see the frame on 4?", m_szPassFail) != FLY_KEY_ENTER)
     return FALSE;
 
   NedWinFrameLinePick(2);
   NedWinFlush();
 
-  if(NtwGetKey("Do you see line 2 picked on frame of 4?", m_szPassFail) != NEDKEY_ENTER)
+  if(NtwGetKey("Do you see line 2 picked on frame of 4?", m_szPassFail) != FLY_KEY_ENTER)
     return FALSE;
 
   NedWinFrameLinePick(4);
   NedWinFlush();
 
-  if(NtwGetKey("Do you see line 4 picked on frame of 4?", m_szPassFail) != NEDKEY_ENTER)
+  if(NtwGetKey("Do you see line 4 picked on frame of 4?", m_szPassFail) != FLY_KEY_ENTER)
     return FALSE;
 
   NedWinFrameLinePick(NEDWIN_LINE_NOPICK);
   NedWinFlush();
 
-  if(NtwGetKey("Do you see line nothing picked on frame of 4?", m_szPassFail) != NEDKEY_ENTER)
+  if(NtwGetKey("Do you see line nothing picked on frame of 4?", m_szPassFail) != FLY_KEY_ENTER)
     return FALSE;
 
   NedWinFrameSet(FALSE);
   NedLogPrintf("\nOverlap: Frame Removed\n");
   NedWinFlush();
 
-  if(NtwGetKey("Do you see the frame removed on 4?", m_szPassFail) != NEDKEY_ENTER)
+  if(NtwGetKey("Do you see the frame removed on 4?", m_szPassFail) != FLY_KEY_ENTER)
     return FALSE;
 
   return TRUE;
@@ -323,15 +322,15 @@ bool_t TestNedWinClearScreen(void)
 
   NedWinInitEx(UT_NEDWIN_ROWS, UT_NEDWIN_COLS);
   NedWinClearScreen(FLYBACK_BLUE);
-  if(NtwGetKey("Is screen blue?", m_szPassFail) != NEDKEY_ENTER)
+  if(NtwGetKey("Is screen blue?", m_szPassFail) != FLY_KEY_ENTER)
     fPassed = FALSE;
 
   NedWinClearScreen(FLYBACK_GREEN);
-  if(NtwGetKey("Is screen green?", m_szPassFail) != NEDKEY_ENTER)
+  if(NtwGetKey("Is screen green?", m_szPassFail) != FLY_KEY_ENTER)
     fPassed = FALSE;
 
   NedWinClearScreen(FLYBACK_BLACK);
-  if(NtwGetKey("Is screen black?", m_szPassFail) != NEDKEY_ENTER)
+  if(NtwGetKey("Is screen black?", m_szPassFail) != FLY_KEY_ENTER)
     fPassed = FALSE;
 
   NedWinClearScreen(FLYATTR_RESET);
@@ -351,7 +350,7 @@ bool_t TestNedWinDirty(void)
   bool_t        fPassed   = TRUE;
   static char   szDirty1[] = "dd";
   static char   szDirty2[] = "DD";
-  nedKey_t      c;
+  flyKey_t      c;
   void         *pWin;
 
   // Create a small 1x2 window
@@ -465,7 +464,7 @@ bool_t TestNedWinInteractive(void)
   winPos_t           left;
   winPos_t           rows;
   winPos_t           cols;
-  nedKey_t           c;
+  flyKey_t           c;
   void              *apWin[5];
   static unsigned    strIndex = 0;
   static char       *aszString[] = { "Hello", "World", " Ned " };
@@ -516,25 +515,25 @@ bool_t TestNedWinInteractive(void)
 
     if(c >= '1' && c <= '5')
       NedWinPick(apWin[c-'1']);
-    else if(c == NEDKEY_UP)
+    else if(c == FLY_KEY_UP)
     {
       NedWinGetPos(&top,&left);
       --top;
       NedWinMove(top,left);
     }
-    else if(c == NEDKEY_DOWN)
+    else if(c == FLY_KEY_DOWN)
     {
       NedWinGetPos(&top, &left);
       ++top;
       NedWinMove(top,left);
     }
-    else if(c == NEDKEY_LEFT)
+    else if(c == FLY_KEY_LEFT)
     {
       NedWinGetPos(&top,&left);
       --left;
       NedWinMove(top,left);
     }
-    else if(c == NEDKEY_RIGHT)
+    else if(c == FLY_KEY_RIGHT)
     {
       NedWinGetPos(&top,&left);
       ++left;
@@ -587,14 +586,14 @@ bool_t TestNedWinInteractive(void)
         NedWinFrameSet(TRUE);
     }
 
-  } while( (c != NEDKEY_ENTER) && (c != 'f'));
+  } while( (c != FLY_KEY_ENTER) && (c != 'f'));
 
 
   // done, close the windows
   for(i=0; i<NumElements(apWin); ++i)
     NedWinClose(apWin[i]);
 
-  return (c == NEDKEY_ENTER ? TRUE : FALSE);
+  return (c == FLY_KEY_ENTER ? TRUE : FALSE);
 }
 
 typedef struct
@@ -621,16 +620,16 @@ sUtNedWinTest_t aUtNedWinTests[] =
 /*
   Gets a key while not using NedWin() system (ANSI only).
 */
-static nedKey_t NtwGetKey(const char *szName, const char *szParm)
+static flyKey_t NtwGetKey(const char *szName, const char *szParm)
 {
-  nedKey_t  c;
+  flyKey_t  c;
 
   AnsiSetAttr(FLYATTR_RESET);
   AnsiGoto(UT_NEDWIN_ROWS + 2, 0);
   printf("%s %s: ",szName, szParm);
   AnsiClearEol();
 
-  c = NedKeyGetKey();
+  c = FlyKeyGetKey();
 
   return c;
 }

@@ -57,7 +57,7 @@ void NtmPrompt(const char *szPrompt)
 
 bool_t NtmPassFail(const char *szPrompt)
 {
-  nedKey_t  c;
+  flyKey_t  c;
   bool_t    fPassed = TRUE;
   winPos_t  row;
   winPos_t  col;
@@ -74,8 +74,8 @@ bool_t NtmPassFail(const char *szPrompt)
 
   while(1)
   {
-    c = NedKeyGetKey();
-    if(c == NEDKEY_ENTER)
+    c = FlyKeyGetKey();
+    if(c == FLY_KEY_ENTER)
       break;
     if(c == 'f' || c == 'F')
     {
@@ -156,7 +156,7 @@ void TcStatusBar(void)
 *///-----------------------------------------------------------------------------------------------
 void TcMsgLine(void)
 {
-  nedKey_t    c;
+  flyKey_t    c;
   unsigned    i;
   const char  szYna[] = "yna";
   const char *aszFiles[] = { "file1.c", "untitled", "~/Work/a.txt" };
@@ -190,7 +190,7 @@ void TcMsgLine(void)
 
   NtmPrompt("Choose Esc");
   c = NedMsgChoice("Save: ", aszFiles[0], szYna);
-  if(c != NEDKEY_ESC)
+  if(c != FLY_KEY_ESC)
     NedTestFailed();
 
   NtmPrompt("Choose Enter");
@@ -247,7 +247,7 @@ void TcMsgWidth(void)
                               "The quick brown fox jumped over the lazy dog's back "
                               "The quick brown fox jumped over the lazy dog's back "
                               "The quick brown fox jumped over the lazy dog's back ";
-  nedKey_t    key;
+  flyKey_t    key;
 
   NedTestBegin();
 
