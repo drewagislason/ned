@@ -22,7 +22,7 @@ else
 endif
 
 # common dependancies
-DEPS=../src/Ned.h ../src/NedEditor.h
+DEPS=../inc/Ned.h ../inc/NedEditor.h
 
 # output folder
 OUT=out
@@ -30,7 +30,7 @@ OUT=out
 # -std=c11 -pedantic-errors 
 CC ?= gcc
 FLYLIBC ?= ../../flylibc
-INCLUDE=-I. -I ../src -I$(FLYLIBC)/inc
+INCLUDE=-I. -I../inc -I$(FLYLIBC)/inc
 DEFINES=-DNEDDBG_LEVEL=1 -DDEBUG=1
 CCFLAGS =-Wall -Werror $(HOSTFLAGS) $(INCLUDE)
 CFLAGS=$(CCFLAGS) $(DEFINES) -c -o
@@ -137,5 +137,5 @@ $(OUT)/FlyKey.o: $(FLYLIBC)/lib/FlyKey.c $(FLYLIBC)/inc/FlyKey.h $(FLYLIBC)/inc/
 $(OUT)/NedCmdHelp.o : NedCmdHelp.c NedSha.h
 	$(CC) $< $(CFLAGS) $@
 
-$(OUT)/NedSettings.o : NedSettings.c NedManual.h NedSettings.h
+$(OUT)/NedSettings.o : NedSettings.c NedManual.h ../inc/NedSettings.h
 	$(CC) $< $(CFLAGS) $@

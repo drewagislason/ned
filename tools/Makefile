@@ -18,7 +18,7 @@ endif
 CC ?= gcc
 CFLAGS = -Wall -Werror -o
 FLYLIBC ?= ../../flylibc
-INCLUDE=-I. -I ../src -I$(FLYLIBC)/inc
+INCLUDE=-I. -I../inc -I$(FLYLIBC)/inc
 
 .PHONY: clean 
 

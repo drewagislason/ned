@@ -41,8 +41,8 @@
 *///***********************************************************************************************
 #ifndef NED_TEST2_H
 #define NED_TEST2_H
-#include "../src/Ned.h"
-#include "../src/NedLog.h"
+#include "Ned.h"
+#include "NedLog.h"
 
 #define TESTATTR_PASSED  FLYATTR_GREEN
 #define TESTATTR_FAILED  FLYATTR_RED

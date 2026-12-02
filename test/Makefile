@@ -21,7 +21,7 @@ else
 endif
 
 # common dependancies
-DEPS=../src/Ned.h
+DEPS=../inc/Ned.h
 
 # output folder
 OUT=out
@@ -30,7 +30,7 @@ OUT=out
 
 CC ?= gcc
 FLYLIBC ?= ../../flylibc
-INCLUDE=-I. -I ../src -I$(FLYLIBC)/inc
+INCLUDE=-I. -I../inc -I ../src -I$(FLYLIBC)/inc
 DEFINES=-DNEDDBG_LEVEL=1 -DDEBUG=1
 CCFLAGS=-Wall -Werror $(HOSTFLAGS) $(INCLUDE) -o
 CFLAGS=-c $(DEFINES) $(CCFLAGS)
@@ -396,52 +396,52 @@ $(OUT)/NedTestAnsi.o: NedTestAnsi.c NedTest2.h $(DEPS)
 $(OUT)/NedTestAssert.o: NedTestAssert.c NedTest2.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestBuffer.o: NedTestBuffer.c ../src/NedBuffer.h $(DEPS)
+$(OUT)/NedTestBuffer.o: NedTestBuffer.c ../inc/NedBuffer.h $(DEPS)
 	$(CC) -DUNIT_TEST=1 $(CFLAGS) $@ $<
 
-$(OUT)/NedTestCmd.o: NedTestCmd.c ../src/NedCmd.h $(DEPS)
+$(OUT)/NedTestCmd.o: NedTestCmd.c ../inc/NedCmd.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
 $(OUT)/NedTestCmdEmpty.o: NedTestCmdEmpty.c $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestFile.o: NedTestFile.c ../src/NedFile.h $(DEPS)
+$(OUT)/NedTestFile.o: NedTestFile.c ../inc/NedFile.h $(DEPS)
 	$(CC) -DUNIT_TEST=1 $(CFLAGS) $@ $<
 
-$(OUT)/NedTestJson2.o: NedTestJson2.c ../src/NedJson2.h $(DEPS)
+$(OUT)/NedTestJson2.o: NedTestJson2.c ../inc/NedJson2.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
 $(OUT)/NedTestKey.o: NedTestKey.c NedTest2.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestKeyMap.o: NedTestKeyMap.c ../src/NedKeyMap.h $(DEPS)
+$(OUT)/NedTestKeyMap.o: NedTestKeyMap.c ../inc/NedKeyMap.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestLang.o: NedTestLang.c ../src/NedLanguage.h $(DEPS)
+$(OUT)/NedTestLang.o: NedTestLang.c ../inc/NedLanguage.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestList.o: NedTestList.c ../src/NedList.h $(DEPS)
+$(OUT)/NedTestList.o: NedTestList.c ../inc/NedList.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestLog.o: NedTestLog.c ../src/NedLog.h $(DEPS)
+$(OUT)/NedTestLog.o: NedTestLog.c ../inc/NedLog.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestMem.o: NedTestMem.c ../src/NedMem.h $(DEPS)
+$(OUT)/NedTestMem.o: NedTestMem.c ../inc/NedMem.h $(DEPS)
 	$(CC) -DUNIT_TEST=1 $(CFLAGS) $@ $<
 
-$(OUT)/NedTestMenu.o: NedTestMenu.c ../src/NedMenu.h $(DEPS)
+$(OUT)/NedTestMenu.o: NedTestMenu.c ../inc/NedMenu.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestMsg.o: NedTestMsg.c ../src/NedMsg.h $(DEPS)
+$(OUT)/NedTestMsg.o: NedTestMsg.c ../inc/NedMsg.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestPoint.o: NedTestPoint.c ../src/NedPoint.h $(DEPS)
+$(OUT)/NedTestPoint.o: NedTestPoint.c ../inc/NedPoint.h $(DEPS)
 	$(CC) -DUNIT_TEST=1 $(CFLAGS) $@ $<
 
-$(OUT)/NedTestPosList.o: NedTestPosList.c ../src/NedPosList.h $(DEPS)
+$(OUT)/NedTestPosList.o: NedTestPosList.c ../inc/NedPosList.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestSettings.o: NedTestSettings.c ../src/NedEditor.h $(DEPS)
+$(OUT)/NedTestSettings.o: NedTestSettings.c ../inc/NedEditor.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
 $(OUT)/NedTestSig.o: NedTestSig.c NedTest2.h $(DEPS)
@@ -450,22 +450,22 @@ $(OUT)/NedTestSig.o: NedTestSig.c NedTest2.h $(DEPS)
 $(OUT)/NedTestSimple.o: NedTestSimple.c $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestTheme.o: NedTestTheme.c ../src/NedTheme.h $(DEPS)
+$(OUT)/NedTestTheme.o: NedTestTheme.c ../inc/NedTheme.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestView.o: NedTestView.c ../src/NedView.h $(DEPS)
+$(OUT)/NedTestView.o: NedTestView.c ../inc/NedView.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestUndo.o: NedTestUndo.c ../src/NedUndo.h $(DEPS)
+$(OUT)/NedTestUndo.o: NedTestUndo.c ../inc/NedUndo.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestUtils.o: NedTestUtils.c ../src/NedUtilFile.h ../src/NedUtilStr.h $(DEPS)
+$(OUT)/NedTestUtils.o: NedTestUtils.c ../inc/NedUtilFile.h ../inc/NedUtilStr.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestWin.o: NedTestWin.c ../src/NedWin.h $(DEPS)
+$(OUT)/NedTestWin.o: NedTestWin.c ../inc/NedWin.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/json_hello.o: json_hello.c ../src/NedJson.h $(DEPS)
+$(OUT)/json_hello.o: json_hello.c ../inc/NedJson.h $(DEPS)
 	$(CC) -DUNIT_TEST=1 $(CFLAGS) $@ $<
 
 ../src/NedManual.h: ../docs/NedManual.md

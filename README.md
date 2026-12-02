@@ -34,6 +34,7 @@ folder      | description
 ----------- | -----------
 /docs       | documentation
 /downloads  | downloads
+/inc        | header files for the source (flylibc style)
 /src        | source files
 /test       | unit tests
 /tools      | extra tools to build source
