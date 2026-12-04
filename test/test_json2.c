@@ -330,6 +330,7 @@ void TcJsonPutComplex(void)
     NedTestFailed();
   }
   free(szJson);
+  szJson = NULL;      // not used after free (gcc -Wuse-after-free in the log call below)
 
   // test pretty version
   len = TjPutComplex(NULL, sizeof(szJson), TRUE);

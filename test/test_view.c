@@ -152,7 +152,7 @@ sNedFile_t * TnvLoadFiles(const char *aszFilenames[], unsigned count)
 void TcViewFiles(void)
 {
   hNedView_t      hView;
-  const char     *aszFilenames[] = { "tcdata_view.c", "tcdata_view.py", "tcdata_view.rs" };
+  const char     *aszFilenames[] = { "files/tcdata_view.c", "files/tcdata_view.py", "files/tcdata_view.rs" };
   sNedFile_t     *pFileList = NULL;
   sNedFile_t     *pFile;
   nedTheme_t     *pTheme = NedThemeGet(NEDTHEME_NATURAL);

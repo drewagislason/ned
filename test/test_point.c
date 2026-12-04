@@ -527,7 +527,7 @@ void TcPointPos(void)
 -------------------------------------------------------------------------------------------------*/
 void TcPointPosFile(void)
 {
-  static char    *szFilename    = "tcdata_1.c";
+  static char    *szFilename    = "files/tcdata_1.c";
   static uint8_t  szLine[50];   // temporary line for printing
   sNedPoint_t     sLineBeg;
   sNedPoint_t     sLineEnd;

@@ -189,7 +189,7 @@ the Terminal/Settings/Profiles/Keyboard menu. Set `Ctrl-Up` as `\033[1;5A`, `Ctr
 I'm working on portable ways to get more keys in a C program. If you have knowledge of such with C
 code examples, let me know. If you downloaded the source, you can play around with the raw
 keyboard input in `NedKey.c`, function `NedKeyRawGetKey()`. If you built the test suite, try
-`test_key -raw`.
+`test_flykey -raw`.
 
 ### 1.5 - The Ned Screen
 

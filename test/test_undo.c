@@ -278,7 +278,7 @@ void TestUndoLogShowFile(const sNedFile_t *pFile)
 *///-----------------------------------------------------------------------------------------------
 void TcUndoShow(void)
 {
-  sNedFile_t     *pFile     = NedFileNew(NULL, "tcdata_undo1.c");
+  sNedFile_t     *pFile     = NedFileNew(NULL, "files/tcdata_undo1.c");
   hUndoList_t     hUndoList = NedUndoListNew(TestUndoGetFileByPoint);
   sNedPoint_t     sPoint;
 
@@ -319,7 +319,7 @@ void TcUndoShow(void)
 *///-----------------------------------------------------------------------------------------------
 void TcUndoBasic(void)
 {
-  sNedFile_t     *pFile     = NedFileNew(NULL, "tcdata_undo1.c");
+  sNedFile_t     *pFile     = NedFileNew(NULL, "files/tcdata_undo1.c");
   sNedFile_t     *pFile2;
   hUndoList_t     hUndoList = NedUndoListNew(TestUndoGetFileByPoint);
   sNedPoint_t     sPoint;
@@ -426,7 +426,7 @@ void TcUndoBasic(void)
 *///-----------------------------------------------------------------------------------------------
 void TcUndoRedo(void)
 {
-  sNedFile_t     *pFile       = NedFileNew(NULL, "tcdata_undo1.c");
+  sNedFile_t     *pFile       = NedFileNew(NULL, "files/tcdata_undo1.c");
   sNedFile_t     *pFile2;
   hUndoList_t     hUndoList   = NedUndoListNew(TestUndoGetFileByPoint);
   sNedPoint_t     sPoint;
@@ -655,11 +655,11 @@ void TcUndoMultiFile(void)
   NedTestBegin();
 
   // load to files
-  pFile1 = NedFileNew(NULL, "tcdata_undo1.c");
+  pFile1 = NedFileNew(NULL, "files/tcdata_undo1.c");
   m_pFileList = pFile1;
   if(!pFile1)
     NedTestFailed();
-  pFile2 = NedFileNew(m_pFileList, "tcdata_undo2.c");
+  pFile2 = NedFileNew(m_pFileList, "files/tcdata_undo2.c");
   if(!pFile2)
     NedTestFailed();
   if(!TestUndoCompareFiles(pFile1, m_szUndo1a))

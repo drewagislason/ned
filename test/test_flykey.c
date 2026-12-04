@@ -419,7 +419,7 @@ int main(int argc, char *argv[])
   {
     if(strcmp(argv[i], "--help") == 0)
     {
-      printf("test_key [-raw] [-names]\n");
+      printf("test_flykey [-raw] [-names]\n");
       exit(1);
     }
     if(strcmp(argv[i], "-raw") == 0)

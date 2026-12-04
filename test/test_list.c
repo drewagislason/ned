@@ -145,8 +145,8 @@ bool_t TlCreateStrList(const char **asz, unsigned numItems, unsigned maxItems, h
 -------------------------------------------------------------------------------------------------*/
 void TcListNew(void)
 {
-  hNedList_t    hList;
-  hNedList_t    hList2;
+  hNedList_t    hList = NULL;
+  hNedList_t    hList2 = NULL;
   const char *  asz[]   = { "a", "b", "c", "d"};
 
   NedTestBegin();

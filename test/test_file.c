@@ -169,7 +169,7 @@ void TcFileInfo(void)
 {
   sNedFileInfo_t    sInfo;
   const char        szFilename[PATH_MAX]  = "tmpdata_file1.txt";
-  const char        szCwd[PATH_MAX];
+  const char        szCwd[PATH_MAX] = "";
 
   NedTestBegin();
 

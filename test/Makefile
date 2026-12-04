@@ -237,12 +237,12 @@ OBJ_TEST_NEDWIN = \
 
 HELLO_WIN = hello_win.c $(FLYLIBC)/lib/FlyAssert.c $(FLYLIBC)/lib/FlyAnsi.c ../src/NedWin.c
 
-HELLO_JSON = hello_json.c ../src/NedJson.c
+HELLO_JSON = misc/hello_json.c ../src/NedJson.c
 
 .PHONY: clean mkout SayAll
 
 all: SayAll ../src/NedManual.h test_simple test_all test_ansi test_buffer test_cmd test_file \
-	test_json2 test_key test_keymap test_lang test_list test_log test_mem test_menu \
+	test_json2 test_flykey test_keymap test_lang test_list test_log test_mem test_menu \
 	test_msg test_point test_poslist test_theme test_settings test_sig test_undo test_utils \
 	test_view test_win SayDone
 
@@ -253,7 +253,7 @@ SayAll:
 
 SayDone:
 	@echo ------------------------------
-	@echo Created test suite: test_*
+	@echo Created test suite: $(TEST_CASES)
 	@echo ------------------------------
 
 test_simple: mkout $(OBJ_TEST_SIMPLE)
@@ -300,7 +300,7 @@ test_list: mkout $(OBJS_TEST_NEDLIST)
 	$(CC) $(LFLAGS) $@ $(OBJS_TEST_NEDLIST)
 	@echo Linked $@ ...
 
-test_key: mkout $(OBJ_TEST_NEDKEY)
+test_flykey: mkout $(OBJ_TEST_NEDKEY)
 	$(CC) $(LFLAGS) $@ $(OBJ_TEST_NEDKEY)
 	@echo Linked $@ ...
 
@@ -360,12 +360,17 @@ test_win: mkout $(OBJ_TEST_NEDWIN)
 	$(CC) $(LFLAGS) $@ $(OBJ_TEST_NEDWIN)
 	@echo Linked $@ ...
 
+# the test case executables (test_*.c are the sources, so don't clean with test_*)
+TEST_CASES = test_simple test_all test_ansi test_buffer test_cmd test_file test_json2 test_flykey \
+	test_keymap test_lang test_list test_log test_mem test_menu test_msg test_point test_poslist \
+	test_theme test_settings test_sig test_undo test_utils test_view test_win
+
 # clean up files that don't need to be checked in to git
-# "test_*" are test case executables, "tmpdata_*" are temporary test case data
+# "test_*" (not .c) are test case executables, "tmpdata_*" are temporary test case data
 clean:
 	rm -rf out/
 	rm -f *.log
-	rm -f test_*
+	rm -f $(TEST_CASES) test_key
 	rm -f tmp*
 	rm -f json_hello
 	rm -f win_example
@@ -384,85 +389,85 @@ $(OUT)/FlyKey.o: $(FLYLIBC)/lib/FlyKey.c $(FLYLIBC)/inc/FlyKey.h $(FLYLIBC)/inc/
 	$(CC) $< $(CFLAGS) $@
 
 # Local files to compile
-$(OUT)/NedTest2.o: NedTest2.c NedTest2.h $(DEPS)
+$(OUT)/NedTest2.o: harness/NedTest2.c ../inc/NedTest2.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestAll.o: NedTestAll.c NedTest2.h $(DEPS)
+$(OUT)/NedTestAll.o: test_all.c ../inc/NedTest2.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestAnsi.o: NedTestAnsi.c NedTest2.h $(DEPS)
+$(OUT)/NedTestAnsi.o: test_ansi.c ../inc/NedTest2.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestAssert.o: NedTestAssert.c NedTest2.h $(DEPS)
+$(OUT)/NedTestAssert.o: make_only/NedTestAssert.c ../inc/NedTest2.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestBuffer.o: NedTestBuffer.c ../inc/NedBuffer.h $(DEPS)
+$(OUT)/NedTestBuffer.o: test_buffer.c ../inc/NedBuffer.h $(DEPS)
 	$(CC) -DUNIT_TEST=1 $(CFLAGS) $@ $<
 
-$(OUT)/NedTestCmd.o: NedTestCmd.c ../inc/NedCmd.h $(DEPS)
+$(OUT)/NedTestCmd.o: test_cmd.c ../inc/NedCmd.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestCmdEmpty.o: NedTestCmdEmpty.c $(DEPS)
+$(OUT)/NedTestCmdEmpty.o: test_cmd_empty.c $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestFile.o: NedTestFile.c ../inc/NedFile.h $(DEPS)
+$(OUT)/NedTestFile.o: test_file.c ../inc/NedFile.h $(DEPS)
 	$(CC) -DUNIT_TEST=1 $(CFLAGS) $@ $<
 
-$(OUT)/NedTestJson2.o: NedTestJson2.c ../inc/NedJson2.h $(DEPS)
+$(OUT)/NedTestJson2.o: test_json2.c ../inc/NedJson2.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestKey.o: NedTestKey.c NedTest2.h $(DEPS)
+$(OUT)/NedTestKey.o: test_flykey.c ../inc/NedTest2.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestKeyMap.o: NedTestKeyMap.c ../inc/NedKeyMap.h $(DEPS)
+$(OUT)/NedTestKeyMap.o: test_keymap.c ../inc/NedKeyMap.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestLang.o: NedTestLang.c ../inc/NedLanguage.h $(DEPS)
+$(OUT)/NedTestLang.o: test_lang.c ../inc/NedLanguage.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestList.o: NedTestList.c ../inc/NedList.h $(DEPS)
+$(OUT)/NedTestList.o: test_list.c ../inc/NedList.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestLog.o: NedTestLog.c ../inc/NedLog.h $(DEPS)
+$(OUT)/NedTestLog.o: test_log.c ../inc/NedLog.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestMem.o: NedTestMem.c ../inc/NedMem.h $(DEPS)
+$(OUT)/NedTestMem.o: test_mem.c ../inc/NedMem.h $(DEPS)
 	$(CC) -DUNIT_TEST=1 $(CFLAGS) $@ $<
 
-$(OUT)/NedTestMenu.o: NedTestMenu.c ../inc/NedMenu.h $(DEPS)
+$(OUT)/NedTestMenu.o: test_menu.c ../inc/NedMenu.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestMsg.o: NedTestMsg.c ../inc/NedMsg.h $(DEPS)
+$(OUT)/NedTestMsg.o: test_msg.c ../inc/NedMsg.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestPoint.o: NedTestPoint.c ../inc/NedPoint.h $(DEPS)
+$(OUT)/NedTestPoint.o: test_point.c ../inc/NedPoint.h $(DEPS)
 	$(CC) -DUNIT_TEST=1 $(CFLAGS) $@ $<
 
-$(OUT)/NedTestPosList.o: NedTestPosList.c ../inc/NedPosList.h $(DEPS)
+$(OUT)/NedTestPosList.o: test_poslist.c ../inc/NedPosList.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestSettings.o: NedTestSettings.c ../inc/NedEditor.h $(DEPS)
+$(OUT)/NedTestSettings.o: test_settings.c ../inc/NedEditor.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestSig.o: NedTestSig.c NedTest2.h $(DEPS)
+$(OUT)/NedTestSig.o: test_sig.c ../inc/NedTest2.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestSimple.o: NedTestSimple.c $(DEPS)
+$(OUT)/NedTestSimple.o: test_simple.c $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestTheme.o: NedTestTheme.c ../inc/NedTheme.h $(DEPS)
+$(OUT)/NedTestTheme.o: test_theme.c ../inc/NedTheme.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestView.o: NedTestView.c ../inc/NedView.h $(DEPS)
+$(OUT)/NedTestView.o: test_view.c ../inc/NedView.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestUndo.o: NedTestUndo.c ../inc/NedUndo.h $(DEPS)
+$(OUT)/NedTestUndo.o: test_undo.c ../inc/NedUndo.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestUtils.o: NedTestUtils.c ../inc/NedUtilFile.h ../inc/NedUtilStr.h $(DEPS)
+$(OUT)/NedTestUtils.o: test_utils.c ../inc/NedUtilFile.h ../inc/NedUtilStr.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
-$(OUT)/NedTestWin.o: NedTestWin.c ../inc/NedWin.h $(DEPS)
+$(OUT)/NedTestWin.o: test_win.c ../inc/NedWin.h $(DEPS)
 	$(CC) $(CFLAGS) $@ $<
 
 $(OUT)/json_hello.o: json_hello.c ../inc/NedJson.h $(DEPS)

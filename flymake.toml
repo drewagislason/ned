@@ -1,0 +1,25 @@
+[package]
+name = "ned"
+version = "2.0.0"
+
+[dependencies]
+flylibc = { git="https://github.com/drewagislason/flylibc.git" }
+# flylibc = { path="../flylibc/" }
+
+# Same compile flags as src/Makefile (-Wall -Werror comes from {warn}).
+[compiler]
+".c" = { cc="cc {in} -c -g -DNEDDBG_LEVEL=1 -DDEBUG=1 {incs}{warn}{debug}-o {out}" }
+
+# Libraries are linked in the order listed here (matters for gcc/Linux ld, which links left to right).
+# Each test program in test/ (test_*.c plus test_<same name>*.c, e.g. test_cmd.c + test_cmd_empty.c)
+# is linked with these libraries, so only the objects it actually needs are pulled in:
+#   test/harness: the test framework (NedTest2.c)   src: all of ned's source files (src/src.a)
+# src/ is also still built into the ned program by the default rule.
+# Run the tests from test/ (they use data files there), unattended:  cd test && flymake test -- -a
+[folders]
+"test/harness" = "--rl"
+src = "--rl"
+
+# Generates src/NedManual.h and src/NedSha.h (and builds tools/file2c), as src/Makefile does.
+[build]
+prebuild = "scripts/prebuild.sh"

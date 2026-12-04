@@ -247,7 +247,7 @@ int main(int argc, char *argv[])
 #if 1
   const char *szTestPrograms[] =
   {
-    "test_ansi", "test_buffer", "test_cmd", "test_file", "test_json2", "test_key", "test_keymap",
+    "test_ansi", "test_buffer", "test_cmd", "test_file", "test_json2", "test_flykey", "test_keymap",
     "test_lang", "test_list", "test_log", "test_mem", "test_menu", "test_msg", "test_point",
     "test_poslist", "test_settings", "test_sig", "test_theme", "test_undo", "test_utils",
     "test_view", "test_win"
