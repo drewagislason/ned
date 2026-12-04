@@ -21,5 +21,7 @@ flylibc = { git="https://github.com/drewagislason/flylibc.git" }
 src = "--rl"
 
 # Generates src/NedManual.h and src/NedSha.h (and builds tools/file2c), as src/Makefile does.
+# Cleans up these generated files on flymake clean
 [build]
 prebuild = "scripts/prebuild.sh"
+clean = "scripts/clean.sh"
