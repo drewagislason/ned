@@ -1,2 +1,0 @@
-# longline.txt
-START>>> 1. The quick brown fox jumped over the lazy dog's back. 2. The quick brown fox jumped over the lazy dog's back. 3. The quick brown fox jumped over the lazy dog's back. 4. The quick brown fox jumped over the lazy dog's back. 5. The quick brown fox jumped over the lazy dog's back. 6. The quick brown fox jumped over the lazy dog's back. 7. The quick brown fox jumped over the lazy dog's back. 8. The quick brown fox jumped over the lazy dog's back. 9. The quick brown fox jumped over the lazy dog's back. <<<END

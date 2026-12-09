@@ -1,5 +1,5 @@
 #  Ned Makefile
-#  Copyright (c) 2021 Drew Gislason, All Rights Reserved.
+#  Copyright (c) 2026 Drew Gislason, All Rights Reserved.
 #
 
 UNAME=$(shell uname -s)

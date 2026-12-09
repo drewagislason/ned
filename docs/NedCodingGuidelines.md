@@ -1,4 +1,6 @@
-# C Coding Guidelines
+# FlyLibC Coding Guidelines
+
+Version 1.0 2022
 
 Unfortunately there are no specific coding guidelines for C... or there too are many depending on
 how you look at it. Here are the C coding guidelines used throughout the Ned editor project.
@@ -96,13 +98,13 @@ sNedBuffer_t *NedBufNew(unsigned id)
 
 ### 1.1 - Code and Comment for Clarity
 
-Code is read much more often than it is written, both on teams and even solo. Look that up.
+Code is read much more often than it is written, both on teams and when solo. Look that up.
 
 This is a different philosophy than many programmers actually use. Most programmers optimize for
-brevity (fewest lines of code), speed, code-size or cleverness (to show they know advanced
-language features). Most programmers comment the code sometime later, if at all, rather than
-commenting for clarity as they go. Many programmers don't update the comments when they update the
-code, leaving a confusing mismatch. Hint: bad directions are worse than no directions.
+brevity (fewest lines of code), coding-speed, code-speed, code-size or cleverness (to show they
+know advanced language features). Most programmers comment the code sometime later, if at all,
+rather than commenting for clarity as they go. Many programmers don't update the comments when they
+update the code, leaving a confusing mismatch. Hint: bad directions are worse than no directions.
 
 What does it really mean to code and comment for clarity? Just read the "Up goer 5" on
 [xkcd](https://xkcd.com/1133/).
@@ -113,15 +115,15 @@ make the code obvious what it does. Assume the reader can read the programming l
 Try your code out on collegues. Have them read some of your code and then tell you what it does. Is
 it obvious to them after a few minutes, or does it require intense study?
 
-Coding for Clarity is hard. Practice it and you'll get better. 
+Coding for Clarity is initially difficult, until it becomes habit. Practice, and you'll get better.
 
 ### 1.2 - Design, Code, Test, Iterate Frequently
 
-The Waterfull method is Define-Requirements, Design, Code, Itegrate-and-Test. The waterfall method
-is flawed. No one, and no team is smart enough to get all the requirements right up front, all the
-design right before coding, all the coding right before testing, and have all those separately
-built components integrate. The Waterfall method is like World Peace: great in concept, not
-practical.
+The Waterfull method is Define-Requirements, Design, Code, Itegrate-and-Test. The pure waterfall
+method is fatally flawed. No one, and no team is smart enough to get all the requirements right up
+front, all the design right before coding, all the coding right before testing, and have all those
+separately built components integrate. The Waterfall method is like World Peace: great in concept,
+not practical.
 
 Instead, write-down and agree on your initial requirements (what must it do), come up with initial
 designs for some parts of the system, code them, test them, integrate them, demonstrate them to
@@ -136,14 +138,14 @@ requirements to remain unchanged throughout the project.
 Often times the people who need to make the requirements aren't technical enough to do so precisely
 enough to code. And the people coding don't understand the use cases and customers enough to make
 the proper design choices. It takes iterations between these two competing thought processes to get
-it right for something that works for the market and can be done in a timely manner.
+it right for something that works for the market and can be built in a timely manner.
 
 ### 1.3 - Make as much code "general purpose" and "single purpose" as possible
 
 Why write a specialized function or subsystem? Reuse what you already have built, or what someone
 else has made.
 
-There is lots of great open source. Use it if your project (and legal) requirements allow. Or
+There is lots of great open source. Use it if your project (and legal) requirements allow it. Or
 glean ideas from it and use those, coding it in your own way. Why start from scratch when so many
 others have done things well.
 
@@ -152,7 +154,7 @@ others have done things well.
 Why not get free debugging? Modern compilers can catch many commonplace problems before you even
 run the code, why not use them? Turn warnings into error in the compile process if possible.
 
-For example, use `-std=c11 -pedantic-errors -Wall -Werror` with gcc.
+For example, use `-std=c11 -pedantic-errors -Wall -Werror` with gcc or clang.
 
 You may initially find many more warnings/errors than you expected. You'll eventually change your
 coding style to reflect safer practices.
@@ -175,7 +177,17 @@ SOMETIMES terminate the string with a '\0'.
 Spend time reading books like "The Practice of Programming" and "Writing Solid Code" to help think
 about this topic more.
 
-### 1.6 Use the "Rule of .h" for #includes
+### 1.6 Test Drive Design
+
+Your code must be tested some how. Automate what testing you can, so you can run many tests quickly or with little human interaction. If you think about how to write your test suite first, it can greatly reduce regression bugs. Think about limits, protocols, anything that will affect testing.
+
+I prefer to have the tests written at the same time as the code. This gives two different views into the code and testers can uncover design flaws, and coders can help the testers better understand what the code does so the tests properly test the code.
+
+If you are interacting with hardware, have "pseudo" hardware in software so you can test much of it without the hardware being built. A digital twin this is sometimes called.
+
+Design code so as many modules as possible can be independantly tested.
+
+### 1.7 Use the "Rule of .h" for #includes
 
 All .h files have a define to prevent it from being included more than once.
 
@@ -261,18 +273,23 @@ Style doesn't affect compiling, or debugging, but does make the code consistent 
 programmers work on the same code. It also makes the code easier to read. Don't believe me? Look
 up "obfuscated C" in your browser.
 
-Symbol styles can be camelCase, MixedCase, snake_case and CONST_CASE. Ned doesn't use snake_case,
-as studies have found camelCase to be faster to read. Don't believe me? Look on Wikipedia for
-"camelCase".
+I departed from the K&R C and other C style guides for FlyLibC and Ned on purpose. But if you're
+working on an existing project, use the style in which it is already built, don't rename everthing.
+On a large project, which incoporates many C libraries from many sources, may look a little
+hodge-podge.
 
-Ned C Style choices:
+I think it's too bad that the makers of the C standard didn't have a recommended style that they debated and came up with. Rustlang made a particular style. So did Python. A well, it is what it is.
+
+If you have a favorite, I'd like to know.
+
+### Ned and FlyLibC Style Choices
 
 * Indent 2 spaces (not hard-tabs)
 * CONSTANTS are CONST_CASE
 * All types not native C end in _t, for example nedSize_t, or nedPoint_t, but `int` is native
-* typedefs and variables are camelCase (myType_t, myVar, i)
-* typedef all structs and enums
-* functions are MixedCase()
+* Typedefs and variables are camelCase (myType_t, myVar, i)
+* Typedef all structs and enums
+* Functions are MixedCase(), to differential between your libraries and the standard C libraries
 * Use an underscore in front of local (static) functions, so they are obvious
 * Comment each file/function with Doxygen Subset, that also works with NedManPage
 * Braces are never a good idea
@@ -291,10 +308,12 @@ Ned C Style choices:
 * All higher-level objects and APIs uses the NedLog() system
 * All objects include a way to print the object to the log
 
-### 2.1 Ned Doxygen Comments
+### 2.2 Ned Doxygen Comments
 
-Ned uses a subset of the Doxygen commands that work with the ned `manpage` tool for making quick
-HTML or markdown documentation.
+Ned uses a subset of the Doxygen commands that work with the `flydoc`, tool for making quick
+HTML or markdown documentation from source code.
+
+See https://github.com/drewagislason/flydoc
 
 Here are the allowed fields: `@file`, `@copyright`, `@defgroup`, `@ingroup`, `@brief`,`@param`, `@return`. 
 

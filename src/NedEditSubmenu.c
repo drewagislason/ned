@@ -3,7 +3,7 @@
 
   @brief  Private functions to handle dynamic submenus like File/Open->
 
-  Copyright 2021 Drew Gislason
+  Copyright (c) 2026 Drew Gislason
 
   Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
   associated documentation files (the "Software"), to deal in the Software without restriction,

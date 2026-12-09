@@ -6,7 +6,7 @@
   For example, modifiying wrapping text to a new indent and/or column, filling a buffer with a
   Canonical hex dump or matching a brace.
 
-  @copyright Copyright 2021 Drew Gislason
+  @copyright Copyright (c) 2026 Drew Gislason
 
   Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
   associated documentation files (the "Software"), to deal in the Software without restriction,

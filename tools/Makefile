@@ -1,5 +1,5 @@
 #  Ned Makefile for Tools
-#  Copyright (c) 2021 Who What Ware, All Rights Reserved.
+#  Copyright (c) 2026 Who What Ware, All Rights Reserved.
 #
 
 UNAME=$(shell uname -s)

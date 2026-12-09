@@ -23,7 +23,7 @@ Ned source code in your own projects. Simply include the following [MIT License]
 (https://opensource.org/licenses/MIT) in documentation and leave the MIT license in the Ned source
 code.
 
-Copyright 2021 Drew Gislason
+Copyright (c) 2026 Drew Gislason
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
 associated documentation files (the "Software"), to deal in the Software without restriction,
@@ -189,7 +189,7 @@ the Terminal/Settings/Profiles/Keyboard menu. Set `Ctrl-Up` as `\033[1;5A`, `Ctr
 I'm working on portable ways to get more keys in a C program. If you have knowledge of such with C
 code examples, let me know. If you downloaded the source, you can play around with the raw
 keyboard input in `NedKey.c`, function `NedKeyRawGetKey()`. If you built the test suite, try
-`test_flykey -raw`.
+`test_key -raw`.
 
 ### 1.5 - The Ned Screen
 
@@ -289,6 +289,8 @@ Alt-Right  | CursorEnd        | move cursor to end of line
 *PgDn      | CursorPgDn       | move cursor down one page
 *Ctrl-Up   | MoveFunctionUp   | move cursor up one function
 *Ctrl-Down | MoveFunctionDown | move cursor down one function
+
+All these keys can be used with Shift to select the text for copy or delete.
 
 * Not available on macOS, but is available on Linux
 

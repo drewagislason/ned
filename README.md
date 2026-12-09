@@ -1,6 +1,6 @@
 # Ned README.md
 
-test April 14, 2022
+Copyright (c) 2026 Drew Gislason
 
 The New Editor (ned) open source programming editor is designed to work well over a terminal
 (local or remote, like SSH), and so is text only. The full-screen editor uses ANSI terminal

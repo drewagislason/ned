@@ -3,7 +3,7 @@
 
   @brief  Private functions
 
-  Copyright 2021 Drew Gislason
+  Copyright (c) 2026 Drew Gislason
 
   Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
   associated documentation files (the "Software"), to deal in the Software without restriction,
@@ -44,7 +44,7 @@ static bool_t         m_fInSignal;
 #else
   #define NED_SZ_DBG  " %s "
 #endif
-const char szNedCmd_HelpAbout[] = NEDVER NED_SZ_DBG "Copyright 2021 Drew Gislason, compiled for %s, C version %lu, Git sha %s";
+const char szNedCmd_HelpAbout[] = NEDVER NED_SZ_DBG "Copyright (c) 2026 Drew Gislason, compiled for %s, C version %lu, Git sha %s";
 
 /*-------------------------------------------------------------------------------------------------
   Return a pointer to the editor.

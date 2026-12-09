@@ -1,9 +1,9 @@
-/*!************************************************************************************************
-  @file NedEditor.h
+/**************************************************************************************************
+  @file NedController.h
 
   Editor interface file
 
-  Copyright 2021 Drew Gislason
+  Copyright 2026 Drew Gislason
 
   Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
   associated documentation files (the "Software"), to deal in the Software without restriction,
@@ -20,11 +20,13 @@
   DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-  @defgroup ned_editor Ned Editor - An API wrapping all subsystems together for an editor.
-
 *///***********************************************************************************************
 #ifndef NED_CONTROLLER_H
 #define NED_CONTROLLER_H
+
+/*!
+  @defgroup ned_editor Ned Editor - An API wrapping all subsystems together for an editor.
+*/
 
 #include "Ned.h"
 

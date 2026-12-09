@@ -3,7 +3,7 @@
 
   @brief  Ned Command API - Commands bind the underlying buffer/point operations with the screen
 
-  Copyright 2021 Drew Gislason
+  Copyright (c) 2026 Drew Gislason
 
   Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
   associated documentation files (the "Software"), to deal in the Software without restriction,
