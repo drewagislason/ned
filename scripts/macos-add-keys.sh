@@ -59,21 +59,28 @@ GOT=
 
 usage() {
   cat <<EOF
-$PROG $VERSION - add ned's modified cursor keys to a macOS Terminal profile
+
+$PROG $VERSION - add full set of cursor keys to a macOS Terminal profile
 
 Usage: ./$PROG                     add macos-add-keys.tsv to the current Terminal profile
        ./$PROG -p Profile          add them to the profile named Profile (e.g. Grass)
        ./$PROG -f keys.tsv         use this key table instead of macos-add-keys.tsv
        ./$PROG --help              this help (-h works too)
 
+Before running the script for the first time on a profile, go into
+Terminal/Settings/Profiles/Keyboard and press on the + to add a key/actiopn (doesn't matter what),
+then - to delete the added key/action. This forces that profile to write its list of keys, so this
+script can modify it.
+
 Keys are only added: a key the profile already binds is kept as it is. If it is bound to
 something different from the table, it is left alone and reported as a conflict.
 The current profile is the profile of the Terminal tab you run the script from.
 
-If Terminal is running, the script waits in the background and applies the keys after you
-quit Terminal with Cmd-Q, because Terminal can overwrite its settings when it quits. The
-keys take effect when you reopen Terminal. The helper logs to ~/Library/Logs/macos-add-keys.log
-and gives up after 30 minutes. If Terminal isn't running (e.g. over ssh), it applies right away.
+The script waits in the background and applies the keys after you quit Terminal with Cmd-Q, because
+Terminal can overwrite its settings when it quits. The keys take effect when you reopen Terminal.
+The helper logs to ~/Library/Logs/macos-add-keys.log and gives up after 30 minutes. If Terminal
+isn't running (e.g. over ssh), it applies right away.
+
 EOF
 }
 
