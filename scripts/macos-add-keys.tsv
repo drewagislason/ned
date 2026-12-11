@@ -1,0 +1,96 @@
+# macos-add-keys.tsv - key bindings for ned's macos-add-keys.sh (macOS Terminal.app)
+#
+# Tab separated, one binding per line. Blank lines and lines starting with # are ignored.
+#
+#   key_name           what the key is called (free text; if it is a recognisable name such as
+#                      Ctrl-Shift-Left the script checks it against terminal_key_code)
+#   terminal_key_code  Terminal.app's name for the key inside a profile's keyMapBoundKeys:
+#                        modifiers ~ = Option(Alt)  ^ = Control  $ = Shift   (written in that order)
+#                        + the NSFunctionKey code: F700 Up, F701 Down, F702 Left, F703 Right,
+#                          F729 Home, F72B End, F72C PageUp, F72D PageDown
+#   sequence           the text Terminal sends; \033 means the ESC character
+#   comment            free text
+#
+# The sequences are the xterm ones that flylibc's FlyKey decodes (flylibc inc/FlyKey.h and
+# test/flykey_sequences.tsv): ESC [ 1 ; <m> <A|B|C|D|H|F>   and   ESC [ <5|6> ; <m> ~
+# with xterm modifier number m = 1 + Shift(1) + Alt(2) + Ctrl(4):
+#   2 Shift   3 Alt   4 Shift+Alt   5 Ctrl   6 Shift+Ctrl   7 Alt+Ctrl   8 Shift+Alt+Ctrl
+# (FlyKey reads 7 as Ctrl-x and 8 as Ctrl-Shift-x; it has no Ctrl-Alt codes.)
+#
+# Plain arrows are not listed: Terminal already sends ESC [ A..D for them.
+# Alt-Left/Alt-Right are \033b / \033f, which is Terminal's own default for Option-Left/Right (FlyKey
+# decodes them as Alt-Left/Alt-Right). If your profile already has them, they count as "already
+# present"; if you changed them to something else the script warns and leaves them alone.
+#
+# Keys Terminal itself binds by default (e.g. Shift-Home/End/PgUp/PgDn scroll the window) would
+# be reported as conflicts on a stock profile, so those rows are commented out at the end.
+
+# key_name	terminal_key_code	sequence	comment
+
+# ---- cursor (arrow) keys ----
+Ctrl-Up	^F700	\033[1;5A	xterm modifier 5 (Control)
+Alt-Up	~F700	\033[1;3A	xterm modifier 3 (Option)
+Shift-Up	$F700	\033[1;2A	xterm modifier 2 (Shift)
+Ctrl-Shift-Up	^$F700	\033[1;6A	xterm modifier 6 (Control+Shift)
+Alt-Shift-Up	~$F700	\033[1;4A	xterm modifier 4 (Option+Shift)
+Ctrl-Alt-Up	~^F700	\033[1;7A	xterm modifier 7 (Control+Option)
+Ctrl-Alt-Shift-Up	~^$F700	\033[1;8A	xterm modifier 8 (Control+Option+Shift)
+
+Ctrl-Down	^F701	\033[1;5B	xterm modifier 5 (Control)
+Alt-Down	~F701	\033[1;3B	xterm modifier 3 (Option)
+Shift-Down	$F701	\033[1;2B	xterm modifier 2 (Shift)
+Ctrl-Shift-Down	^$F701	\033[1;6B	xterm modifier 6 (Control+Shift)
+Alt-Shift-Down	~$F701	\033[1;4B	xterm modifier 4 (Option+Shift)
+Ctrl-Alt-Down	~^F701	\033[1;7B	xterm modifier 7 (Control+Option)
+Ctrl-Alt-Shift-Down	~^$F701	\033[1;8B	xterm modifier 8 (Control+Option+Shift)
+
+Ctrl-Left	^F702	\033[1;5D	xterm modifier 5 (Control)
+Alt-Left	~F702	\033b	Terminal's default for Option-Left (word left); FlyKey decodes it as Alt-Left
+Shift-Left	$F702	\033[1;2D	xterm modifier 2 (Shift)
+Ctrl-Shift-Left	^$F702	\033[1;6D	xterm modifier 6 (Control+Shift)
+Alt-Shift-Left	~$F702	\033[1;4D	xterm modifier 4 (Option+Shift)
+Ctrl-Alt-Left	~^F702	\033[1;7D	xterm modifier 7 (Control+Option)
+Ctrl-Alt-Shift-Left	~^$F702	\033[1;8D	xterm modifier 8 (Control+Option+Shift)
+
+Ctrl-Right	^F703	\033[1;5C	xterm modifier 5 (Control)
+Alt-Right	~F703	\033f	Terminal's default for Option-Right (word right); FlyKey decodes it as Alt-Right
+Shift-Right	$F703	\033[1;2C	xterm modifier 2 (Shift)
+Ctrl-Shift-Right	^$F703	\033[1;6C	xterm modifier 6 (Control+Shift)
+Alt-Shift-Right	~$F703	\033[1;4C	xterm modifier 4 (Option+Shift)
+Ctrl-Alt-Right	~^F703	\033[1;7C	xterm modifier 7 (Control+Option)
+Ctrl-Alt-Shift-Right	~^$F703	\033[1;8C	xterm modifier 8 (Control+Option+Shift)
+
+# ---- Home / End / PageUp / PageDown ----
+Ctrl-Home	^F729	\033[1;5H	xterm modifier 5 (Control)
+Alt-Home	~F729	\033[1;3H	xterm modifier 3 (Option)
+Ctrl-Shift-Home	^$F729	\033[1;6H	xterm modifier 6 (Control+Shift)
+Alt-Shift-Home	~$F729	\033[1;4H	xterm modifier 4 (Option+Shift)
+Ctrl-Alt-Home	~^F729	\033[1;7H	xterm modifier 7 (Control+Option)
+Ctrl-Alt-Shift-Home	~^$F729	\033[1;8H	xterm modifier 8 (Control+Option+Shift)
+
+Ctrl-End	^F72B	\033[1;5F	xterm modifier 5 (Control)
+Alt-End	~F72B	\033[1;3F	xterm modifier 3 (Option)
+Ctrl-Shift-End	^$F72B	\033[1;6F	xterm modifier 6 (Control+Shift)
+Alt-Shift-End	~$F72B	\033[1;4F	xterm modifier 4 (Option+Shift)
+Ctrl-Alt-End	~^F72B	\033[1;7F	xterm modifier 7 (Control+Option)
+Ctrl-Alt-Shift-End	~^$F72B	\033[1;8F	xterm modifier 8 (Control+Option+Shift)
+
+Ctrl-PgUp	^F72C	\033[5;5~	xterm modifier 5 (Control)
+Alt-PgUp	~F72C	\033[5;3~	xterm modifier 3 (Option)
+Ctrl-Shift-PgUp	^$F72C	\033[5;6~	xterm modifier 6 (Control+Shift)
+Alt-Shift-PgUp	~$F72C	\033[5;4~	xterm modifier 4 (Option+Shift)
+Ctrl-Alt-PgUp	~^F72C	\033[5;7~	xterm modifier 7 (Control+Option)
+Ctrl-Alt-Shift-PgUp	~^$F72C	\033[5;8~	xterm modifier 8 (Control+Option+Shift)
+
+Ctrl-PgDn	^F72D	\033[6;5~	xterm modifier 5 (Control)
+Alt-PgDn	~F72D	\033[6;3~	xterm modifier 3 (Option)
+Ctrl-Shift-PgDn	^$F72D	\033[6;6~	xterm modifier 6 (Control+Shift)
+Alt-Shift-PgDn	~$F72D	\033[6;4~	xterm modifier 4 (Option+Shift)
+Ctrl-Alt-PgDn	~^F72D	\033[6;7~	xterm modifier 7 (Control+Option)
+Ctrl-Alt-Shift-PgDn	~^$F72D	\033[6;8~	xterm modifier 8 (Control+Option+Shift)
+
+# ---- Terminal binds these itself (scroll); uncomment to override on purpose ----
+# Shift-Home	$F729	\033[1;2H	xterm modifier 2 (Shift)
+# Shift-End	$F72B	\033[1;2F	xterm modifier 2 (Shift)
+# Shift-PgUp	$F72C	\033[5;2~	xterm modifier 2 (Shift)
+# Shift-PgDn	$F72D	\033[6;2~	xterm modifier 2 (Shift)

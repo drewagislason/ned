@@ -1,127 +1,62 @@
-Ned 2.0.1 Manual
+# Ned Manual
 
-April 14, 2022
-
-Why yet another editor? Sometimes it's nice to have a modern editor in a text only terminal.
-
-If you are familiar with editors such as Sublime Text, Visual Studio Code, you'll be instantly
-familiar with Ned.
-
-Ned works cross platform on macOs X, Linux, and Windows (WSL).
-
-<img src="NedMainScreen.png" alt="ned" width="512"/>
+Last updated 2026/12/10
+Copyright (c) 2026 Drew Gislason
+License: MIT <https://mit-license.org>
 
 ## 1 - Ned Overview
 
-Ned uses ANSI color and positioning codes to display a full screen editor in a terminal such as
-Bash, zsh or SSH. This section describes Ned in brief.
+The New Editor, Ned, is an open source code programming editor designed to work well inside a
+terminal or shell (e.g. bash, zsh, SSH).
 
-### 1.1 - Ned License
+If you are familiar with text editors like Visual Studio Code or Sublime Text, you will be instantly
+familiar with Ned. Those editors can't run in a text only terminal, but Ned can.
 
-Ned is open source. You are welcome to the Ned editor free of charge and use some or all parts of
-Ned source code in your own projects. Simply include the following [MIT License]
-(https://opensource.org/licenses/MIT) in documentation and leave the MIT license in the Ned source
-code.
+The Ned editor was originally created in the 1980s by a couple of college kids (Kevin and Drew) over
+a few weekends in a cabin by the lake. This version has been completely rewritten.
 
-Copyright (c) 2026 Drew Gislason
+Some notable features of Ned are:
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
-associated documentation files (the "Software"), to deal in the Software without restriction,
-including without limitation the rights to use, copy, modify, merge, publish, distribute,
-sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+* Full-screen text editor for Linux, macOS and Windows WSL terminals (bash, zsh, etc...)
+* Uses ANSI codes for cursor positioning and colors
+* Full-featured editor (cut, copy, paste, syntax highlighting, undo, redo)
+* Optionally use multiple workspaces (lists of files, project folders, settings, etc...)
+* Supports color themes, including natural, dark mode, monochrome, 1980s green, ned classic
+* Next/previous error and function commands
+* Remappable hot-keys for user preference
+* Supports ASCII and binary
 
-The above copyright notice and this permission notice shall be included in all copies or
-substantial portions of the Software.
+<img src="https://drewagislason.github.io/ned/docs/NedMainScreen.png" alt="ned" width="512"/>
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
-NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
-DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT
-OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+### 1.1 - Installing Ned
 
-### 1.2 - Ned Features
+Ned is a C program, and builds under Linux, macOS and Windows WSL. To build Ned, you need a few tools on your sytem:
 
-Ned contains a reasonable list of features expected in modern editors, most of which it had back in
-the 1980s. It was originally created by two college kids, Kevin Smith and Drew Gislason, in a few
-weekends by the lake as an alternative to the expensive editors of the day. This version of ned
-has been rewritten from scratch.
+* Install Git - A common source code version control
+* Install a C compiler and make (e.g. clang with via XCode install on macOS or gcc on Linux/WSL)
 
-* Full screen editor similar to Sublime Text, Visual Studio Code, or Atom, but for a text terminal
-* Multiple projects (lists of files/folders, settings per project, color themes, etc...)
-* Restore session (same files open in same positions, saved in project file)
-* Color themes (classic, darkmode, natural, 1980s, custom, etc...)
-* Search and replace within file or across project folder(s)
-* Syntax highlighting and tab settings for many programming languages
-* Bookmarks
-* Undo/redo
-* Record/replay macros for repetitious editing
-* Match brace, next/previous function, goto definition and other advanced navigation
-* Simple install: `cp ned` to somewhere in the $PATH
-* If building from source, no external dependencies other than a C compiler
-* Remap any key to any command
-
-Some Ned unique features:
-
-* Smart case toggle: `lower`, `UPPER`, `camelCase`, `MixedCase`, `snake_case`, `CONST_CASE`
-* Goto next/previous method/function/struct
-* Goto next/previous error for edit/compile/debug cycle
-* Smart tabs: tabs or spaces for indentation, but always spaces for alignment in comments
-* Built-in help documentation (this file)
-* Read-only mode to prevent accidental editing
-* Quickly save all unsaved and eXit `Alt-X`, or Quit `Alt-Q` to ask save each unsaved file
-* Max file size and line limit based on C "long" type, usually 63-bits
-
-What Ned doesn't have:
-
-* No Mouse or graphics support (text only)
-* No Unicode or UTF-8, understands ASCII only
-* No Split windows or multiple views into a file. Instead, open multiple terminal windows
-* No Multiple cursors
-* No Compare / merge files
-* No Regular expression search/replace
-* Not and IDE. Just an editor
-
-### 1.3 - Getting Started
-
-This manual assumes you are familar with the `bash` or `zsh` command-line and with `git`.
-
-The `ned` executable program can be found precompiled in the `ned` git repository in the `/bin`
-folder with `macOs`, `linux` and `windows` sub-folders. Just copy the `ned` file your $HOME folder
-or to someplace in your path.
+Clone the following two Git repositories into the same parent folder and run `make` in the
+`ned/src/` folder:
 
 ```bash
-# Copy precompiled ned on macOs, Linux, or Windows WSL anywhere in your $HOME folder
-$ sudo cp ned ~
-$ ~/ned
+$ mkdir my_git_repos
+$ cd my_git_repos
+$ git clone https://github.com/drewagislason/ned.git
+$ git clone https://github.com/drewagislason/flylibc.git
+$ cd ned/src/
+$ make
+$ ./ned ../README.md
 ```
 
-If you don't already have a place for terminal programs, you can add `ned` to your $HOME folder
-and also add that to your $PATH.
- 
-The following line when added to the last line of your terminal startup file adds your $HOME folder
-to your $PATH. In zsh, the terminal startup file is `~/.zshrc`, in bash, it is `~/.bashrc`.
+### 1.2 - A First Look At Ned 
 
-```bash
-# in ~/.zshrc
-export PATH=$PATH:~
+Try cursoring around inside the `README.md` markdown file. To see the full list of default keys and their key bindings, look in the Ned Manual, which is built into Ned. Press `F1` (function key 1) to bring up the Ned Manual as a read-only text document (so you don't accidentally change it). You can find "Key Bindings" by pressing `Ctrl-F` for find, then type the text "Key Bindings" and press return.
 
-# in ~/.bashrc
-PATH=$PATH:~
-````
+The try looking around in the Ned menus. Press `Alt-F` (aka `Option-F` on macOS) to bring you to the File Menu, from there you can open other files or quit Ned. Cursor left/right/up/down to navigate the menus. Press Esc to leave the menu system.
 
-If you'd like to build `ned` from source code, you'll need a C compiler, make and git installed.
+When you are done, press `Alt-Q` to quit Ned. If you've changed any files, it will ask if you want to save them.
 
-```bash
-# Or Build ned from source code
-$ git clone url/to/ned
-$ cd ned/src
-$ make -B
-$ sudo cp ned ~
-$ ~/ned
-```
-
-Below are a few examples of command-line arguments to Ned.
+Below are a few examples of command-line arguments to Ned. All options are explained in the Ned Manual and described in brief with `ned --help`.
 
 ```bash
 $ ned --version
@@ -135,24 +70,142 @@ $ ned -e err.txt
 $ ned *.rs -l,ef
 ```
 
-Project files save things like the file list and location, recently opened files and current color
-theme. The project file is optional and is NOT created by default. You must specifyf the `-p`
-option.
+### 1.3 - Adding Ned To Your Path
 
-The following example will create a project file, then after quitting ned, running ned will restore
-the session.
+I like to have Ned available for editing any file, in any folder, while I'm in the terminal so I put Ned in my path. I like to keep all my custom tools in `~/bin` (that is, my `($HOME)/bin/` folder).
+
+```bash
+$ mkdir ~/bin
+$ cp ned ~/bin # you might need sudo cp ned ~/bin depending on your system setup
+```
+
+### 1.4 - MacOS Keyboard Setup
+
+All cursor keys should be available out of the box in a Linux terminal.
+
+But on macOS, some keys like `Ctrl-Up` or `Alt-Down` (aka Option-Down) and their shift equivalents
+aren't available to applications in the terminal by default. Ned still works fine with these
+limitations, but it makes navigating code a little more clumsy.
+
+To add the keys to the macOS terminal manually, go to Terminal/Settings/Profiles/Keyboard and add the key codes in the table below. It's one one-time setup. macOS seems to remember Terminal settings when you upgrade to a new OS.
+
+Key Name         | Key Sequence
+-----------------|-------------
+Ctrl-Left        | \033[1;5D
+Ctrl-Right       | \033[1;5C
+Ctrl-Up          | \033[1;5A
+Ctrl-Down        | \033[1;5B
+Alt-Left         | \033[1;3D
+Alt-Right        | \033[1;3C
+Alt-Up           | \033[1;3A
+Alt-Down         | \033[1;3B
+Shift-Left       | \033[1;2D
+Shift-Right      | \033[1;2C
+Shift-Up         | \033[1;2A
+Shift-Down       | \033[1;2B
+Shift-Ctrl-Left  | \033[1;6D
+Shift-Ctrl-Right | \033[1;6C
+Shift-Ctrl-Up    | \033[1;6A
+Shift-Ctrl-Down  | \033[1;6B
+Shift-Alt-Left   | \033[1;4D
+Shift-Alt-Right  | \033[1;4C
+Shift-Alt-Up     | \033[1;4A
+Shift-Alt-Down   | \033[1;4B
+
+There is also a script which requires python3 installed. It works on my MacBookPro, but I don't guarantee it will work on your setup. You can try the script at `ned/scripts/add-macos-keys.sh`. Use at your own peril.
+
+### 1.5 - Ned Folder Structure
+
+Ned source code is organized as follows
+
+folder      | description
+----------- | -----------
+/docs       | documentation
+/inc        | header files for the source files
+/src        | source files
+/tools      | extra tools to build source
+
+### 1.6 - Using Ned With SSH
+
+On macOS:
+
+```bash
+
+# see: https://itprohelper.com/how-to-change-the-default-ssh-port-in-macos-using-terminal/
+# check if SSH is up and running
+sudo systemsetup -getremotelogin
+
+# enable SSH server on this macOS machine
+sudo launchctl load -w /System/Library/LaunchDaemons/ssh.plist
+
+# disable SSH server on this macOS machine
+sudo launchctl unload /System/Library/LaunchDaemons/ssh.plist
+
+```
+
+Then exit and restart your terminal or shell. Then run ssh.
+
+```
+ssh <youruser>@<yourHostOrIP> -p <yourNewPort>
+# for example ssh drew@localhost -p 18765
+```
+
+### 1.7 - Ned Features
+
+Ned contains a reasonable list of features expected in modern editors:
+
+* Full screen editor similar to Sublime Text, Visual Studio Code, but for a text terminal
+* Multiple projects (lists of files/folders, settings per project, color themes, etc...)
+* Automatically resume where you left off, per project
+* Color themes (classic, darkmode, natural, 1980s, custom, etc...)
+* Search and replace in a single file, in open files, or across all files in a project
+* Syntax highlighting and tab settings for many programming languages
+  * Users can define their own syntax highlighting
+* Bookmarks
+* Undo/redo
+* Record/replay macros for repetitive editing
+* Match brace, next/previous function, goto definition and other advanced navigation
+* Simple install: `cp ned` to somewhere in the $PATH
+* Remap any key to any command
+
+Some Ned unique features:
+
+* Smart case toggle: `lower`, `UPPER`, `camelCase`, `MixedCase`, `snake_case`, `CONST_CASE`
+* Goto next/previous method/function/struct
+* Goto next/previous error for easy edit/compile/debug cycle
+* Smart tabs: tabs or spaces for indentation, but always spaces for alignment in comments
+* Built-in help documentation (this file)
+* Read-only mode to prevent accidental editing
+* Quickly save all unsaved and eXit `Alt-X`, or Quit `Alt-Q` to ask save each unsaved file
+* Max file size and line limit based on C "long" type, usually 63-bits\
+
+What Ned doesn't have:
+
+* No Mouse or graphics support (text only)
+* No Unicode or UTF-8, understands ASCII or binary only (soon to add this feature)
+* No Split windows or multiple views into a file. Instead, open multiple terminal windows
+* No Multiple cursors
+* No Compare / merge files
+* No Regular expression search/replace (but can still replace at start of end of line)
+* Not an IDE, just an editor. Do your compiling outside of ned in a separate terminal window
+
+Project files save things like the file list and location, recently opened files and current color
+theme. The project files are optional and are NOT created by default. You must specifyf the `-p`
+option. Ned looks up the parent tree until it finds the project file. If no project file, uses Ned defaults.
+
+The following example will create a project file, and open some C files.
 
 ```bash
 $ ned -p . *.c
 $ ned 
 ```
 
-Running Ned with a `-e errfile` will load up all the files listed with warnings/errors from the
+Running Ned with a `-e errfile` will autoload all the files listed with warnings/errors from the
 `gcc` compiler or programs like `flake8` for Python, and allow you to navigate to next/previous
-error, autoloading files as needed.
+error.
 
 ```bash
-  $ gcc -c myfile.c 2>err.txt
+  $ cc -c myfile.c 2>err.txt
   $ ned -e err.txt
 ```
 
@@ -170,26 +223,14 @@ The typical keys like `Ctrl-X`, `Ctrl-C`, `Ctrl-V` are cut, copy, paste as you'd
 what you'd expect. Sorry macOs fans, Command-X, Command-C and Command-V aren't available until I
 make a better keyboard driver for the editor. 
 
-Selecting in most editors is done with Shift-cursor keys. Again, due to C's limited termios input,
-shift-keys aren't available. Instead use `Ctrl-D` to select a word or `Ctrl-L` to select a line,
-then use cursor keys. You can then use cut, copy, paste as normal. Press `Esc` to exit select
-mode.
+Selecting in most editors is done with Shift-cursor keys. But the default on macOS terminals doesn't have Shifted cursor keys with like Shift-Ctrt-Right. Instead use `Ctrl-D` to select a word or `Ctrl-L` to select a line, then use cursor keys. You can then use cut, copy, paste as normal. Press `Esc` to exit select mode.
 
 Keys like `Ctrl-Left` (word left) and `Ctrl-Right` (word right) work fine. The keys `Home` and
 `End` work on some systems (Linux), but not on others (macOs), so you can the Alt-ernatives. For
 example, Alt-Left to mimic Home and go to the beginning of a line.
 
 Keys like `PgUp` and `PgDn` may or may not be available on any given terminal. So, instead, Ned
-uses a variety of alternate Alt-Keys as described in the "Ned Key Map Reference" later on.
-
-In macOS, by default, Ctrl-Up, Alt-Up do nothing. I my Terminal configuration, I add some keys in
-the Terminal/Settings/Profiles/Keyboard menu. Set `Ctrl-Up` as `\033[1;5A`, `Ctrl-Down` as
-`\033[1;5B`, `Alt-Up` (PgUp) as `\033[5~` and `Alt-Down` as `\033[6~`. 
-
-I'm working on portable ways to get more keys in a C program. If you have knowledge of such with C
-code examples, let me know. If you downloaded the source, you can play around with the raw
-keyboard input in `NedKey.c`, function `NedKeyRawGetKey()`. If you built the test suite, try
-`test_key -raw`.
+uses a `Alt-Up` and `Alt-Down` for these keys.
 
 ### 1.5 - The Ned Screen
 
@@ -283,16 +324,16 @@ Ctrl-Left  | CursorWordLeft   | move cursor a word to the left
 Ctrl-Right | CursorWordRight  | move cursor a word to the right
 Alt-Left   | CursorHome       | move cursor to start of line
 Alt-Right  | CursorEnd        | move cursor to end of line
-*Home      | CursorHome       | move cursor to start of line
-*End       | CursorEnd        | move cursor to end of line
-*PgUp      | CursorPgUp       | move cursor up one page
-*PgDn      | CursorPgDn       | move cursor down one page
-*Ctrl-Up   | MoveFunctionUp   | move cursor up one function
-*Ctrl-Down | MoveFunctionDown | move cursor down one function
+Home       | CursorHome       | move cursor to start of line
+End        | CursorEnd        | move cursor to end of line
+PgUp       | CursorPgUp       | move cursor up one page
+PgDn       | CursorPgDn       | move cursor down one page
+Ctrl-Up    | MoveFunctionUp   | move cursor up one function
+Ctrl-Down  | MoveFunctionDown | move cursor down one function
 
-All these keys can be used with Shift to select the text for copy or delete.
+All these keys can also be used with Shift to select the text for copy or delete.
 
-* Not available on macOS, but is available on Linux
+Some keys 
 
 And Ned has cursor alternatives due to a limited keyboard driver (especially on macOS).
 
