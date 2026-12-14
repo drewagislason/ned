@@ -12,25 +12,49 @@ terminal or shell (e.g. bash, zsh, SSH).
 If you are familiar with text editors like Visual Studio Code or Sublime Text, you will be instantly
 familiar with Ned. Those editors can't run in a text only terminal, but Ned can.
 
-The Ned editor was originally created in the 1980s by a couple of college kids (Kevin and Drew) over
-a few weekends in a cabin by the lake. This version has been completely rewritten.
+### 1.1 Ned Features
 
-Some notable features of Ned are:
+Ned contains a reasonable list of features expected in modern editors:
 
-* Full-screen text editor for Linux, macOS and Windows WSL terminals (bash, zsh, etc...)
-* Uses ANSI codes for cursor positioning and colors
-* Full-featured editor (cut, copy, paste, syntax highlighting, undo, redo)
-* Optionally use multiple workspaces (lists of files, project folders, settings, etc...)
-* Supports color themes, including natural, dark mode, monochrome, 1980s green, ned classic
-* Next/previous error and function commands
-* Remappable hot-keys for user preference
-* Supports ASCII and binary
+* Full screen editor similar to Sublime Text or Visual Studio Code, but for a text terminal
+* Multiple projects (lists of files/folders, settings per project, color themes, etc...)
+* Automatically resume where you left off, per project
+* Color themes (classic, darkmode, natural, 1980s, custom, etc...)
+* Search and replace in a single file, in open files, or across all files in a project
+* Syntax highlighting and tab settings for many programming languages
+  * Users can define their own syntax highlighting
+* Bookmarks
+* Undo/redo
+* Record/replay macros for repetitive editing
+* Match brace, next/previous function, goto definition and other advanced navigation
+* Simple install: `cp ned` to somewhere in the `$PATH`
+* Remap any key to any command
 
-<img src="https://drewagislason.github.io/ned/docs/NedMainScreen.png" alt="ned" width="512"/>
+Some Ned unique features:
 
-### 1.1 - Installing Ned
+* Smart case toggle: `lower`, `UPPER`, `camelCase`, `MixedCase`, `snake_case`, `CONST_CASE`
+* Goto next/previous method/function/struct
+* Goto next/previous error for easy edit/compile/debug cycle
+* Smart tabs use tabs or spaces for indentation, but always spaces for alignment in comments
+* Built-in help documentation (this file)
+* Read-only mode to prevent accidental editing
+* Quickly save all unsaved and eXit `Alt-X`, or Quit `Alt-Q` to ask save each unsaved file
+* Max file size and line limit based on C "long" type, usually 63-bits
 
-Ned is a C program, and builds under Linux, macOS and Windows WSL. To build Ned, you need a few tools on your sytem:
+What Ned doesn't have:
+
+* No Mouse or graphics support (text only)
+* No Unicode or UTF-8, understands ASCII or binary only (soon to add this feature)
+* No Split windows or multiple views into a file. Instead, open multiple terminal windows
+* No Multiple cursors
+* No Compare / merge files
+* No Regular expression find/replace (but can still replace at start of end of line)
+* Not an IDE, just an editor. Do your compiling outside of ned or in a separate terminal window
+
+### 1.2 - Installing Ned
+
+Ned is a C program, and builds under Linux, macOS and Windows WSL. To build Ned, you need a few
+tools on your sytem:
 
 * Install Git - A common source code version control
 * Install a C compiler and make (e.g. clang with via XCode install on macOS or gcc on Linux/WSL)
@@ -48,82 +72,177 @@ $ make
 $ ./ned ../README.md
 ```
 
-### 1.2 - A First Look At Ned 
+### 1.3 - A First Look At Ned
 
-Try cursoring around inside the `README.md` markdown file. To see the full list of default keys and their key bindings, look in the Ned Manual, which is built into Ned. Press `F1` (function key 1) to bring up the Ned Manual as a read-only text document (so you don't accidentally change it). You can find "Key Bindings" by pressing `Ctrl-F` for find, then type the text "Key Bindings" and press return.
+Try cursoring around inside the `README.md` markdown file. To see the full list of default keys and
+their key bindings, look in the Ned Manual, which is built into Ned. Press `F1` (function key 1) to
+bring up the Ned Manual as a read-only text document (so you don't accidentally change it). You can
+find "Key Bindings" by pressing `Ctrl-F` for find, then type the text "Key Bindings" and press
+return.
 
-The try looking around in the Ned menus. Press `Alt-F` (aka `Option-F` on macOS) to bring you to the File Menu, from there you can open other files or quit Ned. Cursor left/right/up/down to navigate the menus. Press Esc to leave the menu system.
+The try looking around in the Ned menus. Press `Alt-F` (aka `Option-F` on macOS) to bring you to the
+File Menu, from there you can open other files or quit Ned. Cursor left/right/up/down to navigate
+the menus. Press Esc to leave the menu system.
 
-When you are done, press `Alt-Q` to quit Ned. If you've changed any files, it will ask if you want to save them.
+When you are done, press `Alt-Q` to quit Ned. If you've changed any files, it will ask if you want
+to save them.
 
-Below are a few examples of command-line arguments to Ned. All options are explained in the Ned Manual and described in brief with `ned --help`.
+Below are a few examples of command-line arguments to Ned, as a quick refernce. All options are
+described in brief with `ned --help`.
 
 ```bash
 $ ned --version
 $ ned --help
 $ ned myfile.c
 $ ned *.c *.py "~/Documents/Folder With Spaces/filename with spaces.txt"
-$ ned -p . test.c
+$ ned -p .
 $ ned
 $ gcc -c -Wall myfile.c 2>err.txt
 $ ned -e err.txt
 $ ned *.rs -l,ef
 ```
 
-### 1.3 - Adding Ned To Your Path
+To quit Ned, press `Alt-Q`. It will ask you to save any unsaved files before exiting. Or you can
+save all unsaved files quietly and quickly and exit with `Alt-X`. The lesser used `Alt-K`
+will "kill" Ned, saving nothing (not even the project file).
 
-I like to have Ned available for editing any file, in any folder, while I'm in the terminal so I put Ned in my path. I like to keep all my custom tools in `~/bin` (that is, my `($HOME)/bin/` folder).
+On the off-chance that Ned crashes, all unsaved files will be saved.
+
+### 1.4 - Adding Ned To Your Path
+
+I like to have Ned available for editing any file, in any folder, while I'm in the terminal so I put
+Ned in my `$PATH`. I like to keep all my custom tools in `~/bin`, that is, my `($HOME)/bin/` folder.
 
 ```bash
 $ mkdir ~/bin
 $ cp ned ~/bin # you might need sudo cp ned ~/bin depending on your system setup
 ```
 
-### 1.4 - MacOS Keyboard Setup
+### 1.5 - Ned Project Files
 
-All cursor keys should be available out of the box in a Linux terminal.
+Ned needs no project files, and operates by default without one.
 
-But on macOS, some keys like `Ctrl-Up` or `Alt-Down` (aka Option-Down) and their shift equivalents
-aren't available to applications in the terminal by default. Ned still works fine with these
-limitations, but it makes navigating code a little more clumsy.
+But if you want to use other color themes or settings, or have a list of project folders, you need a
+ned project file.
 
-To add the keys to the macOS terminal manually, go to Terminal/Settings/Profiles/Keyboard and add the key codes in the table below. It's one one-time setup. macOS seems to remember Terminal settings when you upgrade to a new OS.
+A project file is called `ned.json` and contains:
 
-Key Name         | Key Sequence
------------------|-------------
-Ctrl-Left        | \033[1;5D
-Ctrl-Right       | \033[1;5C
-Ctrl-Up          | \033[1;5A
-Ctrl-Down        | \033[1;5B
-Alt-Left         | \033[1;3D
-Alt-Right        | \033[1;3C
-Alt-Up           | \033[1;3A
-Alt-Down         | \033[1;3B
-Shift-Left       | \033[1;2D
-Shift-Right      | \033[1;2C
-Shift-Up         | \033[1;2A
-Shift-Down       | \033[1;2B
-Shift-Ctrl-Left  | \033[1;6D
-Shift-Ctrl-Right | \033[1;6C
-Shift-Ctrl-Up    | \033[1;6A
-Shift-Ctrl-Down  | \033[1;6B
-Shift-Alt-Left   | \033[1;4D
-Shift-Alt-Right  | \033[1;4C
-Shift-Alt-Up     | \033[1;4A
-Shift-Alt-Down   | \033[1;4B
+* openFiles - the currently list opened files
+* curFile - the current opened file
+* recentFiles - recently opened files
+* projectFolders - the folders that are part of this project
+* theme - color theme
+* bookmarks - bookmarks among currently opened files
+* keyMap - map of which keys perform which commands
+* language - A list of language specific settings, such as tabSize and file extensions
 
-There is also a script which requires python3 installed. It works on my MacBookPro, but I don't guarantee it will work on your setup. You can try the script at `ned/scripts/add-macos-keys.sh`. Use at your own peril.
+Ned searches for project files in the current folder, then all the way up to the `$HOME` folder. So
+if you are in a subfolder inside of a git project, it will find that project folder and ignore the
+global one.
 
-### 1.5 - Ned Folder Structure
+I usually start by making a global project file as a default.
 
-Ned source code is organized as follows
+```bash
+$ ned -p ~
+```
 
-folder      | description
------------ | -----------
-/docs       | documentation
-/inc        | header files for the source files
-/src        | source files
-/tools      | extra tools to build source
+To make a project folder in your git or other project, use:
+
+```bash
+$ cd my-git-project/
+$ ned -p .
+```
+
+### 1.6 - Ned Error Files
+
+The edit/compile/fix-errors cycle can be tedious.
+
+Ned makes it easier by reading the error/warning list generated by your compiler and generating its
+own set of booksmarks at those files and locations.
+
+Even flake8 for python and many other tools generate these standard error/warning lines, which are
+in the form of:
+
+`file:line:col: error: text`
+`file:line:col: warning: text`
+
+An example of a C compiler error is below:
+
+```bash
+cc ../src/NedCmdEdit.c -Wall -Werror -g -I. -I../inc -I../../flylibc/inc -c -o out/NedCmdEdit.o
+../src/NedCmdEdit.c:56:5: error: use of undeclared identifier 'ppTopBot'; did you mean 'pTopBot'?
+```
+
+Simply pipe the error output into a file and ned can use that to make booksmarks. Then just use
+`Ctrl-J` to jump to the next error in your program. The error itself is on the Ned message line,
+making it very quick to fix errors. Simple!
+
+```bash
+  $ cc -c myfile.c 2>err.txt
+  $ ned -e err.txt
+```
+
+### 1.4 - A Caveat About Keys
+
+Ned has no mouse support, it is keyboard only.
+
+The typical keys like `Ctrl-X`, `Ctrl-C`, `Ctrl-V` are cut, copy, paste as you'd expect. Arrows do
+what you'd expect.
+
+However, macOS has some caveats. the normal cut-copy-paste keys Command-X, Command-C and Command-V
+aren't available, so use the `Ctrl` equivalents. Many cursor keys aren't available by default in
+the macOS Terminal, so add those if you wish.
+
+See section "2.8 - MacOS Keyboard Setup"
+
+Selecting, like normal, is done with Shift-cursor keys. For example, `Shift-Right` will select one
+character to the right, while `Shift-Alt-Right` will select to the end of the line.
+
+The key `Ctrl-L` will select an entire line. You can keep pressing `Ctrl-L` to select more lines.
+
+The key `Ctrl-D` will select a word to the right. Pressing `Ctrl-D` again will extend the selection
+one more word to the right.
+
+Ned has a "sticky" select-mode. You must press `Esc` to exit select-mode without doing anything, or
+`Ctrl-X`, `Ctrl-C`, `Ctrl-V` to cut, copy or paste.
+
+### 1.5 - The Ned Screen
+
+Ned supports color by default. You can turn it off to make Ned monochrome using Theme Color on the
+Options menu.
+
+When Ned is invoked the whole screen fills with the current color theme and is split into four
+distinct parts, as shown below in text-only.
+
+```txt
+File  Edit  Search  Goto  Option  Window  Help
+#include <stdio.h>
+
+int main(void)
+{
+  printf("Hello World\n");
+  return 0;
+}
+
+/users/drewg/Work/git/ned/src/hello.c               [*]  5:11  Tab: 2 Lf
+Press Alt-Q to quit, or Alt-F to enter File Menu
+```
+
+1. The top line is the `Menu Bar`
+2. The bulk of the screen, called the `Editor`, displays the current file
+3. The `Status Bar` displays filename, row:col and other useful information
+4. The last line is the `Message Line` and used for status messages and line-input
+
+Here is a graphical link to the Ned screen:  
+<https://drewagislason.github.io/ned/docs/NedMainScreen.png>
+
+Access the `Menu Bar` with `Alt-F` (file menu), `Alt-D` (edit menu), `Alt-S` (search menu) etc...
+Arrow keys work in the menu bar. Press `Enter` to execute the item on the menu.
+
+Press `<Esc>` to exit the menu without doing anything. Esc gets out of anything.
+
+As you move around in the file the current position will update in the Status Bar. Use `Ctrl-G` to
+goto a line.
 
 ### 1.6 - Using Ned With SSH
 
@@ -145,144 +264,27 @@ sudo launchctl unload /System/Library/LaunchDaemons/ssh.plist
 
 Then exit and restart your terminal or shell. Then run ssh.
 
-```
+```bash
 ssh <youruser>@<yourHostOrIP> -p <yourNewPort>
 # for example ssh drew@localhost -p 18765
 ```
 
-### 1.7 - Ned Features
-
-Ned contains a reasonable list of features expected in modern editors:
-
-* Full screen editor similar to Sublime Text, Visual Studio Code, but for a text terminal
-* Multiple projects (lists of files/folders, settings per project, color themes, etc...)
-* Automatically resume where you left off, per project
-* Color themes (classic, darkmode, natural, 1980s, custom, etc...)
-* Search and replace in a single file, in open files, or across all files in a project
-* Syntax highlighting and tab settings for many programming languages
-  * Users can define their own syntax highlighting
-* Bookmarks
-* Undo/redo
-* Record/replay macros for repetitive editing
-* Match brace, next/previous function, goto definition and other advanced navigation
-* Simple install: `cp ned` to somewhere in the $PATH
-* Remap any key to any command
-
-Some Ned unique features:
-
-* Smart case toggle: `lower`, `UPPER`, `camelCase`, `MixedCase`, `snake_case`, `CONST_CASE`
-* Goto next/previous method/function/struct
-* Goto next/previous error for easy edit/compile/debug cycle
-* Smart tabs: tabs or spaces for indentation, but always spaces for alignment in comments
-* Built-in help documentation (this file)
-* Read-only mode to prevent accidental editing
-* Quickly save all unsaved and eXit `Alt-X`, or Quit `Alt-Q` to ask save each unsaved file
-* Max file size and line limit based on C "long" type, usually 63-bits\
-
-What Ned doesn't have:
-
-* No Mouse or graphics support (text only)
-* No Unicode or UTF-8, understands ASCII or binary only (soon to add this feature)
-* No Split windows or multiple views into a file. Instead, open multiple terminal windows
-* No Multiple cursors
-* No Compare / merge files
-* No Regular expression search/replace (but can still replace at start of end of line)
-* Not an IDE, just an editor. Do your compiling outside of ned in a separate terminal window
-
-Project files save things like the file list and location, recently opened files and current color
-theme. The project files are optional and are NOT created by default. You must specifyf the `-p`
-option. Ned looks up the parent tree until it finds the project file. If no project file, uses Ned defaults.
-
-The following example will create a project file, and open some C files.
-
-```bash
-$ ned -p . *.c
-$ ned 
-```
-
-Running Ned with a `-e errfile` will autoload all the files listed with warnings/errors from the
-`gcc` compiler or programs like `flake8` for Python, and allow you to navigate to next/previous
-error.
-
-```bash
-  $ cc -c myfile.c 2>err.txt
-  $ ned -e err.txt
-```
-
-To quit Ned, press `Alt-Q`. It will ask you to save any unsaved files before exiting. Or you can
-save all unsaved files quietly and exit with `Alt-X`. The lesser used `Alt-K` will "kill" Ned,
-saving nothing (not even the project file).
-
-On the off-chance that Ned crashes, all unsaved files will be saved.
-
-### 1.4 - A Caveat About Keys
-
-Ned has no mouse support.
-
-The typical keys like `Ctrl-X`, `Ctrl-C`, `Ctrl-V` are cut, copy, paste as you'd expect. Arrows do
-what you'd expect. Sorry macOs fans, Command-X, Command-C and Command-V aren't available until I
-make a better keyboard driver for the editor. 
-
-Selecting in most editors is done with Shift-cursor keys. But the default on macOS terminals doesn't have Shifted cursor keys with like Shift-Ctrt-Right. Instead use `Ctrl-D` to select a word or `Ctrl-L` to select a line, then use cursor keys. You can then use cut, copy, paste as normal. Press `Esc` to exit select mode.
-
-Keys like `Ctrl-Left` (word left) and `Ctrl-Right` (word right) work fine. The keys `Home` and
-`End` work on some systems (Linux), but not on others (macOs), so you can the Alt-ernatives. For
-example, Alt-Left to mimic Home and go to the beginning of a line.
-
-Keys like `PgUp` and `PgDn` may or may not be available on any given terminal. So, instead, Ned
-uses a `Alt-Up` and `Alt-Down` for these keys.
-
-### 1.5 - The Ned Screen
-
-Ned supports color by default. You can turn it off to make Ned monochrome using Theme Color on the
-Options menu.
-
-When Ned is invoked the whole screen fills with the color theme and is split into four distinct
-parts, as shown below in text-only.
-
-```
-File  Edit  Search  Goto  Option  Window  Help
-#include <stdio.h>
-
-int main(void)
-{
-  printf("Hello World\n");
-  return 0;
-}
-
-/users/drewg/Work/git/ned/src/hello.c               [*]  5:11  Tab: 2 Lf
-Press Alt-Q to quit, or Alt-F to enter File Menu
-```
-
-1. The top line is the `Menu Bar`
-2. The bulk of the screen, called the `Editor`, displays the current file
-3. The `Status Bar` displays filename, row:col and other useful information
-4. The last line is the `Message Line` and used for status messages and line-input
-
-Access the `Menu Bar` with `Alt-F` (file menu), `Alt-D` (edit menu), `Alt-S` (search menu) etc...
-Arrow keys work in the menu bar. Press `Enter` to execute the item on the menu.
-
-Press `<Esc>` to exit the menu without doing anything. Esc gets out of anything.
-
-As you move around in the file the current position will update in the Status Bar. Use `Ctrl-G` to
-goto a line.
-
 ## 2 - Ned Key Bindings
 
-In Ned, (nearly) any key can be mapped (or bound) to any command.
+In Ned, (nearly) any key can be mapped, or bound, to any command.
 
 To see the entire list of commands, see menu `Help/View Key Bindings`.
 
 To remap one or more keys, use menu `Option/Map Keys...`. Any number of keys can be mapped to any
-given command. For example, some like `Ctrl-A` mapped to `CursorHome` and `Ctrl-E` to be mapped to
-`CursorEnd`, as it is in a terminal prompt.
+given command. For example, `Ctrl-A` could mapped to `CursorHome`, and `Ctrl-E` could be mapped to
+mapped to `CursorEnd`, as is `Alt-Right`.
 
 When inside of Ned menus, or when entering text in the Message Line, keys do what you expect and
 are not remapped (arrows, Enter, Esc, etc...), but if you've remapped Ctrl-A to be MoveHome, then
 this key will also work in the MessageLine.
 
-What's listed below are the default key mappings. If you've played around with key mappings and got
-stuck you can use the `Option/Factory Settings` command.
+If you've played around with key mappings and got stuck you can use the `Option/Factory Settings`
+command to restore the defaults listed in this manual.
 
 ### 2.1 - Default Menu Keys
 
@@ -314,32 +316,37 @@ Alt-Q    | Quit Ask Save (y=yes, n=no, a=save-all, o=save none)
 
 Ned uses a variety of keys to move the cursor around, just like most editors.
 
+Think of `Ctrl` as more, and `Alt` as a lot more. For example `Left Arrow` is left one character,
+`Ctrl-Left` is left one word, `Alt-left` is beginning of line.
+
  Key       | Command          | Description
 ---------- | ---------------- | -----------
-Up         | CursorUp         | move cursor up one line
-Down       | CursorDn         | move cursor down one line
 Left       | CursorLeft       | move cursor left one character
 Right      | CursorRight      | move cursor right one character
+Up         | CursorUp         | move cursor up one line
+Down       | CursorDn         | move cursor down one line
 Ctrl-Left  | CursorWordLeft   | move cursor a word to the left
 Ctrl-Right | CursorWordRight  | move cursor a word to the right
-Alt-Left   | CursorHome       | move cursor to start of line
-Alt-Right  | CursorEnd        | move cursor to end of line
-Home       | CursorHome       | move cursor to start of line
-End        | CursorEnd        | move cursor to end of line
-PgUp       | CursorPgUp       | move cursor up one page
-PgDn       | CursorPgDn       | move cursor down one page
 Ctrl-Up    | MoveFunctionUp   | move cursor up one function
 Ctrl-Down  | MoveFunctionDown | move cursor down one function
+Alt-Left   | CursorHome       | move cursor to start of line
+Alt-Right  | CursorEnd        | move cursor to end of line
+Alt-Up     | CursorPgUp       | move cursor move cursor up one page
+Alt-Down   | CursorPgDn       | move cursor move cursor down one page
+Home       | CursorHome       | same as Alt-Left, move cursor to start of line
+End        | CursorEnd        | same as Alt-Right, move cursor to end of line
+PgUp       | CursorPgUp       | same as Alt-Up, move cursor up one page
+PgDn       | CursorPgDn       | same as Alt-Down, move cursor down one page
 
-All these keys can also be used with Shift to select the text for copy or delete.
+All these keys can also be used with Shift to select the text for copy, paste or delete. Or you can
+start selecting text with `Ctrl-D` (word), `Ctrl-L` (line), or use `Ctrl-\` to toggle select. Press
+ESC to get out of select mode, all of the above cursor keys will extend the selection.
 
-Some keys 
-
-And Ned has cursor alternatives due to a limited keyboard driver (especially on macOS).
+Ned provides cursor alternatives due to the limited cursor keys in macOS Terminal defaults.
 
  Alt-Key   | Command          | Description
 ---------- | ---------------- | -----------
-Alt-,      | CursorScrollUp   | Scroll up a 5 lines
+Alt-,      | CursorScrollUp   | Scroll up 5 lines
 Alt-.      | CursorScrollDown | Scroll down 5 lines
 Alt-;      | CursorPgUp       | Move cursor up one page
 Alt-'      | CursorPgDp       | move cursor down one page
@@ -349,12 +356,6 @@ Ctrl-Space | CursorCenter     | Center screen on cursor
 Alt-Space  | RedrawScreen     | If screen looks messed up, redraw it
 Alt--      | CursorTop        | Move cursor to top of file
 Alt-=      | CursorBottom     | Move cursor to bottom of file
-
-Think of `Ctrl` as more, and `Alt` as a lot more (e.g. `Left Arrow` is left one character,
-`Ctrl-Left` is left one word, `Alt-left` is beginning of line).
-
-Start selecting text with `Ctrl-D` (word), `Ctrl-L` (line), or use `Ctrl-\` to toggle select. Press ESC
-to get out of select mode, all of the above cursor keys will extend the selection.
 
 ### 2.4 - Default Control Key Bindings
 
@@ -367,15 +368,15 @@ Ctrl-Space | MoveCenter         | Center the screen around the cursor
 Ctrl-A     | EditSelectAll      | Select all text in file
 Ctrl-B     | SearchBackward     | Search backward through file
 Ctrl-C     | EditCopy           | Copy selected text to clipboard. Does nothing if no text selected
-Ctrl-D     | SelectWord         | Select the current word 
+Ctrl-D     | SelectWord         | Select the current word
 Ctrl-E     | SearchAgain        | Repeat last search/replace
 Ctrl-F     | SearchForward      | Search forward through file
 Ctrl-G     | MoveGotoLine       | Go to a line number in file
 Ctrl-H     | BookmarkPrev       | Go to previous bookmark
-Ctrl-I     | EditIndent         | Same as Tab. Indent the 
+Ctrl-I     | EditIndent         | Same as Tab. Indent the line
 Ctrl-J     | BookmarkNext       | Go (jump) to next bookmark
 Ctrl-K     | EditCutEol         | cut to end of line
-Ctrl-L     | SelectLine         | select line under cursor. If repeated, extends the selection to the next line
+Ctrl-L     | SelectLine         | select line under cursor
 Enter      | Enter              | Enter new line matching indent
 Ctrl-N     | FileNew            | create a new file
 Ctrl-O     | FileOpen           | open a file
@@ -383,11 +384,11 @@ Ctrl-P     | MacroPlayback      | play back a macro. Also ends recording
 Ctrl-Q     | MacroRecord        | Record macro. Also ends recording
 Ctrl-R     | Replace            | Replace text
 Ctrl-S     | FileSave           | save the current file
-Ctrl-T     | EditToggleCase     | toggle between camelCase, MixedCase, snake_case, CONSTANT_CASE, lowercase and UPPERCASE
+Ctrl-T     | EditToggleCase     | toggle between cases (e.g. camelCase, MixedCase)
 Ctrl-U     | EditCutLine        | cut line and add to clipboard
 Ctrl-V     | EditPaste          | Paste from the clipboard to current cursor location
 Ctrl-W     | FileClose          | Close the current file
-Ctrl-X     | EditCut            | Cut currently selected text to clipboard. Does nothing if no text selected
+Ctrl-X     | EditCut            | Cut currently selected text to clipboard
 Ctrl-Y     | EditRedo           | Redo last undo
 Ctrl-Z     | EditUndo           | Undo last edit
 Ctrl-]     | MoveMatchBrace     | Move to a matching brace
@@ -426,43 +427,87 @@ Fn12 | FileNextOpen      | Go to next file in Window menu
 
 ### 2.7 Default Key Binding Quick Reference
 
-Key        | Command          | Key         | Command           | Key        | Command          
+Key        | Command          | Key         | Command           | Key        | Command
 :--------- | :--------------- | :---------- | :---------------- | :--------- | :----------------
-Ctrl-Space | MoveCenter       | Ctrl-A      | SelectAll         | Ctrl-B     | SearchBackward   
-Ctrl-C     | EditCopy         | Ctrl-D      | SelectWord        | Ctrl-E     | SearchAgain      
-Ctrl-F     | SearchForward    | Ctrl-G      | MoveGotoLine      | Ctrl-H     | BookmarkPrev     
-Tab        | EditIndent       | Ctrl-J      | BookmarkNext      | Ctrl-K     | EditCutEol       
-Ctrl-L     | SelectLine       | Enter       | EditEnter         | Ctrl-N     | FileNew          
-Ctrl-O     | FileOpenWildcard | Ctrl-P      | MacroPlay         | Ctrl-Q     | MacroRecord      
-Ctrl-R     | Replace          | Ctrl-S      | FileSave          | Ctrl-T     | EditToggleCase   
-Ctrl-U     | EditCutLine      | Ctrl-V      | EditPaste         | Ctrl-W     | FileClose        
-Ctrl-X     | EditCut          | Ctrl-Y      | EditRedo          | Ctrl-Z     | EditUndo         
-Esc        | SelectOff        | Ctrl-\      | SelectToggle      | Ctrl-]     | MoveMatchBrace   
-Ctrl-^     | BookmarkToggle   | Ctrl--      | MovePosPrev       | Backspace  | EditBackspace    
-Up         | CursorUp         | Down        | CursorDown        | Left       | CursorLeft       
-Right      | CursorRight      | Home        | CursorHome        | End        | CursorEnd        
-PgUp       | CursorPgUp       | PgDn        | CursorPgDn        | Ctrl-Up    | MoveFunctionUp   
-Ctrl-Down  | MoveFunctionDown | Ctrl-Left   | CursorWordLeft    | Ctrl-Right | CursorWordRight  
-Ctrl-Home  | CursorHome       | Ctrl-End    | CursorEnd         | Ctrl-PgUp  | CursorTop        
-Ctrl-PgDn  | CursorBottom     | Alt-Up      | CursorUp          | Alt-Down   | CursorDown       
-Alt-Left   | CursorHome       | Alt-Right   | CursorEnd         | Alt-Home   | CursorHome       
-Alt-End    | CursorEnd        | Alt-PgUp    | CursorTop         | Alt-PgDn   | CursorBottom     
-Shift-Left | CursorLeftSelect | Shift-Right | CursorRightSelect | Fn1        | Help             
-Fn2        | FileOpen         | Fn3         | SearchAgain       | Fn4        | SearchProject    
-Fn5        | ReplaceProject   | Fn6         | SettingsTheme     | Fn7        | EditSortLines    
-Fn8        | EditWrapText     | Fn9         | MoveErrPrev       | Fn10       | MoveErrNext      
-Fn11       | FilePrevOpen     | Fn12        | FileNextOpen      | Alt-A      | FileSaveAs       
-Alt-B      | Debug            | Alt-C       | EditPbCopy        | Alt-D      | MenuEdit         
-Alt-F      | MenuFile         | Alt-G       | MenuGoto          | Alt-H      | MenuHelp         
-Alt-K      | ExitSaveNone     | Alt-O       | MenuOption        | Alt-Q      | ExitSaveAsk      
-Alt-S      | MenuSearch       | Alt-T       | HelpDateTime      | Alt-V      | EditPbPaste      
-Alt-W      | MenuWindow       | Alt-X       | ExitSaveAll       | Backtab    | EditUndent       
-Delete     | EditDelete       | Alt--       | CursorTop         | Alt-=      | CursorBottom     
-Alt-[      | MoveFunctionUp   | Alt-]       | MoveFunctionDown  | Alt-\      | MoveToDefinition 
-Alt-Space  | RedrawScreen     | Alt-;       | CursorPgUp        | Alt-'      | CursorPgDn       
+Ctrl-Space | MoveCenter       | Ctrl-A      | SelectAll         | Ctrl-B     | SearchBackward
+Ctrl-C     | EditCopy         | Ctrl-D      | SelectWord        | Ctrl-E     | SearchAgain
+Ctrl-F     | SearchForward    | Ctrl-G      | MoveGotoLine      | Ctrl-H     | BookmarkPrev
+Tab        | EditIndent       | Ctrl-J      | BookmarkNext      | Ctrl-K     | EditCutEol
+Ctrl-L     | SelectLine       | Enter       | EditEnter         | Ctrl-N     | FileNew
+Ctrl-O     | FileOpenWildcard | Ctrl-P      | MacroPlay         | Ctrl-Q     | MacroRecord
+Ctrl-R     | Replace          | Ctrl-S      | FileSave          | Ctrl-T     | EditToggleCase
+Ctrl-U     | EditCutLine      | Ctrl-V      | EditPaste         | Ctrl-W     | FileClose
+Ctrl-X     | EditCut          | Ctrl-Y      | EditRedo          | Ctrl-Z     | EditUndo
+Esc        | SelectOff        | Ctrl-\      | SelectToggle      | Ctrl-]     | MoveMatchBrace
+Ctrl-^     | BookmarkToggle   | Ctrl--      | MovePosPrev       | Backspace  | EditBackspace
+Up         | CursorUp         | Down        | CursorDown        | Left       | CursorLeft
+Right      | CursorRight      | Home        | CursorHome        | End        | CursorEnd
+PgUp       | CursorPgUp       | PgDn        | CursorPgDn        | Ctrl-Up    | MoveFunctionUp
+Ctrl-Down  | MoveFunctionDown | Ctrl-Left   | CursorWordLeft    | Ctrl-Right | CursorWordRight
+Ctrl-Home  | CursorHome       | Ctrl-End    | CursorEnd         | Ctrl-PgUp  | CursorTop
+Ctrl-PgDn  | CursorBottom     | Alt-Up      | CursorUp          | Alt-Down   | CursorDown
+Alt-Left   | CursorHome       | Alt-Right   | CursorEnd         | Alt-Home   | CursorHome
+Alt-End    | CursorEnd        | Alt-PgUp    | CursorTop         | Alt-PgDn   | CursorBottom
+Shift-Left | CursorLeftSelect | Shift-Right | CursorRightSelect | Fn1        | Help
+Fn2        | FileOpen         | Fn3         | SearchAgain       | Fn4        | SearchProject
+Fn5        | ReplaceProject   | Fn6         | SettingsTheme     | Fn7        | EditSortLines
+Fn8        | EditWrapText     | Fn9         | MoveErrPrev       | Fn10       | MoveErrNext
+Fn11       | FilePrevOpen     | Fn12        | FileNextOpen      | Alt-A      | FileSaveAs
+Alt-B      | Debug            | Alt-C       | EditPbCopy        | Alt-D      | MenuEdit
+Alt-F      | MenuFile         | Alt-G       | MenuGoto          | Alt-H      | MenuHelp
+Alt-K      | ExitSaveNone     | Alt-O       | MenuOption        | Alt-Q      | ExitSaveAsk
+Alt-S      | MenuSearch       | Alt-T       | HelpDateTime      | Alt-V      | EditPbPaste
+Alt-W      | MenuWindow       | Alt-X       | ExitSaveAll       | Backtab    | EditUndent
+Delete     | EditDelete       | Alt--       | CursorTop         | Alt-=      | CursorBottom
+Alt-[      | MoveFunctionUp   | Alt-]       | MoveFunctionDown  | Alt-\      | MoveToDefinition
+Alt-Space  | RedrawScreen     | Alt-;       | CursorPgUp        | Alt-'      | CursorPgDn
 Alt-,      | MoveScrollUp     | Alt-.       | MoveScrollDown    | Alt-/      | EditToggleComment
 
 99 Mapped Keys
+
+### 2.8 - MacOS Keyboard Setup
+
+All cursor keys should be available out of the box in a Linux terminal.
+
+But on macOS, some keys like `Ctrl-Up` or `Alt-Down` (aka Option-Down) and their shift equivalents
+aren't available to applications in the terminal by default. Ned still works fine without these
+cursor keys, but it makes navigating code a little more clumsy.
+
+To add the extended cursor keys to the macOS terminal manually, go to
+`Terminal/Settings/Profiles/Keyboard` and add the key codes in the table below. It's one one-time
+setup. macOS seems to remember Terminal settings when you upgrade to a new OS.
+
+Key Name         | Key Sequence
+-----------------|-------------
+Ctrl-Left        | \033[1;5D
+Ctrl-Right       | \033[1;5C
+Ctrl-Up          | \033[1;5A
+Ctrl-Down        | \033[1;5B
+Alt-Left         | \033[1;3D
+Alt-Right        | \033[1;3C
+Alt-Up           | \033[1;3A
+Alt-Down         | \033[1;3B
+Shift-Left       | \033[1;2D
+Shift-Right      | \033[1;2C
+Shift-Up         | \033[1;2A
+Shift-Down       | \033[1;2B
+Shift-Ctrl-Left  | \033[1;6D
+Shift-Ctrl-Right | \033[1;6C
+Shift-Ctrl-Up    | \033[1;6A
+Shift-Ctrl-Down  | \033[1;6B
+Shift-Alt-Left   | \033[1;4D
+Shift-Alt-Right  | \033[1;4C
+Shift-Alt-Up     | \033[1;4A
+Shift-Alt-Down   | \033[1;4B
+
+Or you can use the shell script in the `scripts/` folder. The script has the usual `--help` for a
+help screen. Use with no parameters to add the cursor keys to the current macOS Terminal profile.
+
+```bash
+cd scripts/
+./macos-add-keys.sh # adds keys in macos-add-keys.tsv to current terminal profile
+# then exit terminal with Cmd-Q
+```
 
 ## 3 - Ned Menu Reference
 
@@ -488,10 +533,10 @@ Menu    | Description
 ------- | -----------
 File    | `Alt-F` Open, save files, exit, etc...
 Edit    | `Alt-D` Cut, copy, paste, reformat, etc...
-Search  | `Alt-S` Search and replace, etc..
+Search  | `Alt-S` Search and replace, etc...
 Goto    | `Alt-G` Bookmarks, other movement etc...
 Options | `Alt-O` Project settings, preferences
-Window  | `Alt-W` List of open files 
+Window  | `Alt-W` List of open files
 Help    | `Alt-H` About Ned, Ned manual
 
 ### 3.1 - File Menu
@@ -502,7 +547,7 @@ Editor. The three "..." elipses indicate some more input is required (from a dia
 Message Area). The menu items can be select with arrow keys or the hotkey. If a command has
 multiple hotkeys bound to it, only the 1st one shows up in the menu.
 
-```
+```txt
 +--------------------------+
 | New               Ctrl-N |
 | Open->               Fn2 |
@@ -551,7 +596,7 @@ multiple hotkeys bound to it, only the 1st one shows up in the menu.
 The Edit Menu contains various common editing operations. Marked text can be copied to the
 clipboard. Lines of text can be indented from this menu. Access the Edit Menu by pressing Alt-D.
 
-```
+```txt
 +------------------------------+
 | Cut                   Ctrl-X |
 | Copy                  Ctrl-C |
@@ -573,7 +618,7 @@ The `Cut`, `Copy`, `Paste` are the same everywhere. Select some text, and cut-co
 `Undo` will undo the last editing operation. `Redo` undoes the undo.
 
 Ned doesn't have access to the shift key. So shift arrows, which normally select, aren't possible.
-A quick way to select the word with `Ctrl-D` or the line with  `Ctrl-L`. Use `Toggle Select` to go
+A quick way to select the word with `Ctrl-D` or the line with `Ctrl-L`. Use `Toggle Select` to go
 into select mode, then use any cursor or movement command, including `MoveFnNext`. Press `Esc` at
 any time to exit select mode. You can tell you're selecting because the message line indicates how
 many characters are selected.
@@ -588,7 +633,7 @@ comment out a block of code with line comments.
 symbol, just cursor onto it. If there is a selection, will toggle all symbols to be the same as
 the first symbol. Toggles between:
 
-* lower and UPPER  -or-
+* lower and UPPER -or-
 * camelCase, MixedCase, snake_case, CONSTANT_CASE
 
 `Wrap Text` allows wrapping text to the number of columns specified in the language settings.
@@ -598,7 +643,7 @@ Useful for block or line comments.
 
 Enter the search menu by pressing Alt-S from the Editor.
 
-```
+```txt
 +-------------------------------+
 | Search Again              Fn3 |
 | Search Backward...     Ctrl-B |
@@ -632,7 +677,7 @@ options are displayed on the status bar.
 
 Press Alt-G from the Editor to get to the Goto Menu.
 
-```
+```txt
 +-------------------------------+
 | Goto Line...           Ctrl-G |
 | Go Back                Ctrl-- |
@@ -669,7 +714,7 @@ like Python's flake8. Just pipe the output of your compiler to a file and then r
 option. The key Fn10 will then go down your error list one by one. All the files with errors or
 warnings are automatically loaded.
 
-```
+```bash
 $ gcc -Wall file1.c file2.c -o test 2>err.txt
 $ ned -e err.txt
 
@@ -691,7 +736,7 @@ information.
 The Option Menu contains a variety of advanced functions and settings. Press Alt-O to reach the
 options menu directly from the Editor.
 
-```
+```txt
 +---------------------------+
 | Redraw Screen         Fn2 |
 | Record Macro       Ctrl-Q |
@@ -737,7 +782,7 @@ the like, but all the keys, color theme, language settings, etc... are back to N
 Contains a list of open files. If two files have the same name, then their respective folders
 (perhaps shortened with ...) will be included in the list. For example:
 
-```
+```txt
 +-----------------------------+
 | file.c                      |
 | /home/user/git/proj/test.py |
@@ -750,7 +795,7 @@ Contains a list of open files. If two files have the same name, then their respe
 Enter the Help Menu with `Alt-H` from the Editor. The Help Menu shows Ned version and provides
 access to the Ned Manual (this document).
 
-```
+```txt
 +--------------------------+
 | About Ned                |
 | Ned Manual           Fn1 |
@@ -766,14 +811,14 @@ access to the Ned Manual (this document).
 Choose `View Key Bindings` to view all the key bindings in a read-only file. This is built
 on-the-fly, so if you remap keys, they will be reflected when you choose this option again.
 
-all key bindings in a table.`Date and Time` is a quick way to check the date/time, but also is added to the Paste Buffer for
+`Date and Time` is a quick way to check the date/time, but also is added to the Paste Buffer for
 quick insertion into text with `Ctrl-V`
 
 ## 4 - Ned Status Bar Reference
 
 The Ned status bar provides a variety of information. Left to right, those fields are:
 
-```
+```txt
 path\to\file    [searchOpts][fileStatus]   line:col  Ned v2.0
 ```
 
@@ -783,7 +828,7 @@ modified, or `[R]` to indicate file is read-only.
 
 For example:
 
-```
+```txt
 /~/Work/git/ned/src/hello.c      [CAW][*]  1234:123  Ned v2.0
 Find: a string
 ```
@@ -796,30 +841,31 @@ Use Options/Map Keys..." to map hotkeys to commands.
 
 ### 5.1 - Ned Command List
 
-Command          | Command           | Command          | Command        | Command          
+Command          | Command           | Command          | Command        | Command
 :--------------- | :---------------- | :--------------- | :------------- | :----------------
-BookmarkClearAll | BookmarkNext      | BookmarkPrev     | BookmarkToggle | CursorUp         
+BookmarkClearAll | BookmarkNext      | BookmarkPrev     | BookmarkToggle | CursorUp
 CursorDown       | CursorLeft        | CursorLeftSelect | CursorRight    | CursorRightSelect
-CursorTop        | CursorBottom      | CursorHome       | CursorEnd      | CursorPgUp       
-CursorPgDn       | CursorWordLeft    | CursorWordRight  | Debug          | DoNothing        
-EditBackspace    | EditCopy          | EditCut          | EditCutEol     | EditCutLine      
-EditCutWord      | EditDelete        | EditEnter        | EditIndent     | EditInsertSelf   
-EditPaste        | EditPbCopy        | EditPbPaste      | EditRedo       | EditSortLines    
-EditToggleCase   | EditToggleComment | EditUndent       | EditUndo       | EditWrapText     
-ExitSaveAll      | ExitSaveAsk       | ExitSaveNone     | FileClose      | FileCloseAll     
-FileNew          | FileNextOpen      | FilePrevOpen     | FileOpen       | FileOpenRecent   
-FileOpenWildcard | FileRevert        | FileSave         | FileSaveAs     | FileSaveAll      
-FileToggleRdOnly | Help              | HelpAbout        | HelpDateTime   | MacroRecord      
-MacroPlay        | MenuFile          | MenuEdit         | MenuSearch     | MenuGoto         
-MenuOption       | MenuWindow        | MenuHelp         | MoveCenter     | MoveErrNext      
-MoveErrPrev      | MoveFunctionDown  | MoveFunctionUp   | MoveGotoLine   | MoveMatchBrace   
-MovePosNext      | MovePosPrev       | MoveScrollUp     | MoveScrollDown | MoveToDefinition 
-ProjectFolders   | RedrawScreen      | Replace          | ReplaceProject | SearchAgain      
-SearchBackward   | SearchForward     | SearchOptions    | SearchProject  | SelectAll        
-SelectLine       | SelectOff         | SelectToggle     | SelectWord     | SettingsCrLf     
-SettingsEdit     | SettingsFactory   | SettingsMapKeys  | SettingsTab    | SettingsTheme    
-SettingsWrap     | ViewKeyBindings   | 
-total commands 102
+CursorTop        | CursorBottom      | CursorHome       | CursorEnd      | CursorPgUp
+CursorPgDn       | CursorWordLeft    | CursorWordRight  | Debug          | DoNothing
+EditBackspace    | EditCopy          | EditCut          | EditCutEol     | EditCutLine
+EditCutWord      | EditDelete        | EditEnter        | EditIndent     | EditInsertSelf
+EditPaste        | EditPbCopy        | EditPbPaste      | EditRedo       | EditSortLines
+EditToggleCase   | EditToggleComment | EditUndent       | EditUndo       | EditWrapText
+ExitSaveAll      | ExitSaveAsk       | ExitSaveNone     | FileClose      | FileCloseAll
+FileNew          | FileNextOpen      | FilePrevOpen     | FileOpen       | FileOpenRecent
+FileOpenWildcard | FileRevert        | FileSave         | FileSaveAs     | FileSaveAll
+FileToggleRdOnly | Help              | HelpAbout        | HelpDateTime   | MacroRecord
+MacroPlay        | MenuFile          | MenuEdit         | MenuSearch     | MenuGoto
+MenuOption       | MenuWindow        | MenuHelp         | MoveCenter     | MoveErrNext
+MoveErrPrev      | MoveFunctionDown  | MoveFunctionUp   | MoveGotoLine   | MoveMatchBrace
+MovePosNext      | MovePosPrev       | MoveScrollUp     | MoveScrollDown | MoveToDefinition
+ProjectFolders   | RedrawScreen      | Replace          | ReplaceProject | SearchAgain
+SearchBackward   | SearchForward     | SearchOptions    | SearchProject  | SelectAll
+SelectLine       | SelectOff         | SelectToggle     | SelectWord     | SettingsCrLf
+SettingsEdit     | SettingsFactory   | SettingsMapKeys  | SettingsTab    | SettingsTheme
+SettingsWrap     | ViewKeyBindings   |                  |                | .
+
+Total commands: 102
 
 ### 5.2 - Ned Command Description
 
@@ -973,7 +1019,7 @@ Help brings up this manual. You can alter and save it where your project file re
 
 #### 5.2.29 - HelpDateTime
 
-Just displays current date/time in ISO format: 2021-11-05T13:22:07. 
+Just displays current date/time in ISO format: 2021-11-05T13:22:07.
 
 It also puts this string in the the paste buffer. Why is this in ned? I don't know.
 
@@ -997,7 +1043,7 @@ left-to-right as well. Doesn't move the cursor, just what's visible.
 Use during edit/compile/debug cycle. Simply pipe the compiler output to a file, then edit with
 the -e option. You can go to next/previous error across any set of files. Example:
 
-```
+```bash
 $ gcc -Wall file1.c file2.c -o my_program 2>err.txt
 $ ned -e err.txt
 ```
@@ -1007,14 +1053,14 @@ into ned. Navigate next/previous errors with `Fn9` and `Fn10`.
 
 Error format is standarsized in the industry to `filename:line:column:description`.
 
-```
+```bash
 file1.c:6:8: warning: using the result of an assignment as a condition without parentheses
 file2.c:19:27: error: use of undeclared identifier 'x'
 ```
 
 This even works with linters like flake8 for Python.
 
-```
+```bash
 makemaze.py:3:1: W293 blank line contains whitespace
 makemaze.py:4:1: E302 expected 2 blank lines, found 1
 ```
@@ -1045,7 +1091,7 @@ back to your previous position.
 
 When reading a source file, it's nice to scroll through a few lines at a time.
 
-#### 5.2.39 - MoveToDefinition 
+#### 5.2.39 - MoveToDefinition
 
 While `Ctrl-Up` and `Ctrl-Down` move up or down one function or class, the MoveToDefinition command
 searches project folders for that function or class, and moves to it if found. Bound to `Alt-\` by
@@ -1178,16 +1224,16 @@ Project Files.
 Run `termcolors` to see what the colors are available in your terminal. Each color number is 0-255.
 The "colors" in order are:
 
-  * text - normal text
-  * textHighlight - highlighted text
-  * comment - language comments both block and line
-  * keyword - language keywords
-  * constant - constants like 0 or "hello"
-  * menuText - color of menu text and frame
-  * menuHotkey - color of hot key in menu text
-  * menuDropText - color of selected menu item text
-  * menuDropHotkey - hot key color of selected menu item
-  * message - message line text
+* text - normal text
+* textHighlight - highlighted text
+* comment - language comments both block and line
+* keyword - language keywords
+* constant - constants like 0 or "hello"
+* menuText - color of menu text and frame
+* menuHotkey - color of hot key in menu text
+* menuDropText - color of selected menu item text
+* menuDropHotkey - hot key color of selected menu item
+* message - message line text
 
 #### 5.2.55 - SettingsWrap
 
@@ -1208,7 +1254,7 @@ session, including what files were open, bookmarks, currently selected color the
 You can enable it by using the `-p <folder>`
 option. For example, the following will create the project file in the current folder.
 
-```
+```bash
 $ ned -p . myfile.c
 ```
 

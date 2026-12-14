@@ -29,7 +29,8 @@ Some notable features of Ned are:
 
 ### 1.1 - Installing Ned
 
-Ned is a C program, and builds under Linux, macOS and Windows WSL. To build Ned, you need a few tools on your sytem:
+Ned is a C program, and builds under Linux, macOS and Windows WSL. To build Ned, you need a few
+tools on your system:
 
 * Install Git - A common source code version control
 * Install a C compiler and make (e.g. clang with via XCode install on macOS or gcc on Linux/WSL)
@@ -47,17 +48,25 @@ $ make
 $ ./ned ../README.md
 ```
 
-### 1.2 - A First Look At Ned 
+### 1.2 - A First Look At Ned
 
-Try cursoring around inside the `README.md` markdown file. To see the full list of default keys and their key bindings, look in the Ned Manual, which is built into Ned. Press `F1` (function key 1) to bring up the Ned Manual as a read-only text document (so you don't accidentally change it). You can find "Key Bindings" by pressing `Ctrl-F` for find, then type the text "Key Bindings" and press return.
+Try cursoring around inside the `README.md` markdown file. To see the full list of default keys and
+their key bindings, look in the Ned Manual, which is built into Ned. Press `F1` (function key 1) to
+bring up the Ned Manual as a read-only text document (so you don't accidentally change it). You can
+find "Key Bindings" by pressing `Ctrl-F` for find, then type the text "Key Bindings" and press
+return.
 
-The try looking around in the Ned menus. Press `Alt-F` (aka `Option-F` on macOS) to bring you to the File Menu, from there you can open other files or quit Ned. Cursor left/right/up/down to navigate the menus. Press Esc to leave the menu system.
+The try looking around in the Ned menus. Press `Alt-F` (aka `Option-F` on macOS) to bring you to the
+File Menu, from there you can open other files or quit Ned. Cursor left/right/up/down to navigate
+the menus. Press Esc to leave the menu system.
 
-When you are done, press `Alt-Q` to quit Ned. If you've changed any files, it will ask if you want to save them.
+When you are done, press `Alt-Q` to quit Ned. If you've changed any files, it will ask if you want
+to save them.
 
 ### 1.3 - Adding Ned To Your Path
 
-I like to have Ned available for editing any file, in any folder, while I'm in the terminal so I put Ned in my path. I like to keep all my custom tools in `~/bin` (that is, my `($HOME)/bin/` folder).
+I like to have Ned available for editing any file, in any folder, while I'm in the terminal so I put
+Ned in my path. I like to keep all my custom tools in `~/bin` (that is, my `($HOME)/bin/` folder).
 
 ```bash
 $ mkdir ~/bin
@@ -72,7 +81,9 @@ But on macOS, some keys like `Ctrl-Up` or `Alt-Down` (aka Option-Down) and their
 aren't available to applications in the terminal by default. Ned still works fine with these
 limitations, but it makes navigating code a little more clumsy.
 
-To add the keys to the macOS terminal manually, go to Terminal/Settings/Profiles/Keyboard and add the key codes in the table below. It's one one-time setup. macOS seems to remember Terminal settings when you upgrade to a new OS.
+To add the keys to the macOS terminal manually, go to Terminal/Settings/Profiles/Keyboard and add
+the key codes in the table below. It's one one-time setup. macOS seems to remember Terminal
+settings when you upgrade to a new OS.
 
 Key Name         | Key Sequence
 -----------------|-------------
@@ -97,7 +108,9 @@ Shift-Alt-Right  | \033[1;4C
 Shift-Alt-Up     | \033[1;4A
 Shift-Alt-Down   | \033[1;4B
 
-There is also a script which requires python3 installed. It works on my MacBookPro, but I don't guarantee it will work on your setup. You can try the script at `ned/scripts/add-macos-keys.sh`. Use at your own peril.
+There is also a script which requires python3 installed. It works on my MacBookPro, but I don't
+guarantee it will work on your setup. You can try the script at `ned/scripts/add-macos-keys.sh`.
+Use at your own peril.
 
 ### 1.5 - Ned Folder Structure
 
@@ -130,13 +143,7 @@ sudo launchctl unload /System/Library/LaunchDaemons/ssh.plist
 
 Then exit and restart your terminal or shell. Then run ssh.
 
-```
+```bash
 ssh <youruser>@<yourHostOrIP> -p <yourNewPort>
 # for example ssh drew@localhost -p 18765
 ```
-
-## 2 - Release History
-
-2026/12/10 - Ned 2.0.2  Added support for all the shift-cursor keys for selecting text
-2026/12/07 - Ned 2.0.1  Made Ned compatible with flymake and flylibc
-2022/04/14 - Ned 2.0    Initial release of this project
