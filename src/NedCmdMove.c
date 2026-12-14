@@ -25,6 +25,20 @@
 *///***********************************************************************************************
 #include "NedEditor.h"
 
+/*-------------------------------------------------------------------------------------------------
+  Start a selection at the cursor if not already selecting. Used by the xxxSelect() commands.
+-------------------------------------------------------------------------------------------------*/
+static void NcmSelectStart(void)
+{
+  sNedFile_t  *pFile = NedEditorFileCur();
+
+  if(!pFile->fInSelect)
+  {
+    pFile->fInSelect = TRUE;
+    pFile->sSelect   = pFile->sCursor;
+  }
+}
+
 /*!------------------------------------------------------------------------------------------------
   Go up one line. Preserve column.
 
@@ -50,6 +64,19 @@ void NedCmdCursorUp(void)
 }
 
 /*!------------------------------------------------------------------------------------------------
+  Select up one line. Starts a selection at the cursor if not already selecting, then moves the
+  cursor up one line. Preserves column.
+
+  @ingroup  ned_cmd
+  @returns  none
+*///-----------------------------------------------------------------------------------------------
+void NedCmdCursorUpSelect(void)
+{
+  NcmSelectStart();
+  NedCmdCursorUp();
+}
+
+/*!------------------------------------------------------------------------------------------------
   Move cursor down one line. Does nothing if at bottom of file
 
   @ingroup  ned_cmd
@@ -71,6 +98,19 @@ void NedCmdCursorDown(void)
     pFile->curCol = NedEditorColSet(NedEditorCursor(), pFile->prefCol);
     NedEditorInvalidateSelected();
   }
+}
+
+/*!------------------------------------------------------------------------------------------------
+  Select down one line. Starts a selection at the cursor if not already selecting, then moves the
+  cursor down one line. Preserves column.
+
+  @ingroup  ned_cmd
+  @returns  none
+*///-----------------------------------------------------------------------------------------------
+void NedCmdCursorDownSelect(void)
+{
+  NcmSelectStart();
+  NedCmdCursorDown();
 }
 
 /*!------------------------------------------------------------------------------------------------
@@ -147,13 +187,7 @@ void NedCmdCursorRight(void)
 *///-----------------------------------------------------------------------------------------------
 void NedCmdCursorLeftSelect(void)
 {
-  sNedFile_t  *pFile = NedEditorFileCur();
-
-  if(!pFile->fInSelect)
-  {
-    pFile->fInSelect = TRUE;
-    pFile->sSelect   = pFile->sCursor;
-  }
+  NcmSelectStart();
   NedCmdCursorLeft();
 }
 
@@ -165,13 +199,7 @@ void NedCmdCursorLeftSelect(void)
 *///-----------------------------------------------------------------------------------------------
 void NedCmdCursorRightSelect(void)
 {
-  sNedFile_t  *pFile = NedEditorFileCur();
-
-  if(!pFile->fInSelect)
-  {
-    pFile->fInSelect = TRUE;
-    pFile->sSelect = pFile->sCursor;
-  }
+  NcmSelectStart();
   NedCmdCursorRight();
 }
 
@@ -192,6 +220,19 @@ void NedCmdCursorTop(void)
   NedPointFileTop(NedEditorCursor());
   pFile->topLine = pFile->curLine = pFile->curCol = pFile->prefCol = 1;
   NedEditorInvalidateSelected();
+}
+
+/*!------------------------------------------------------------------------------------------------
+  Select to the top of the file. Starts a selection at the cursor if not already selecting, then
+  moves the cursor to the top of the file.
+
+  @ingroup  ned_cmd
+  @returns  none
+*///-----------------------------------------------------------------------------------------------
+void NedCmdCursorTopSelect(void)
+{
+  NcmSelectStart();
+  NedCmdCursorTop();
 }
 
 /*!------------------------------------------------------------------------------------------------
@@ -221,6 +262,19 @@ void NedCmdCursorBottom(void)
 }
 
 /*!------------------------------------------------------------------------------------------------
+  Select to the bottom of the file. Starts a selection at the cursor if not already selecting,
+  then moves the cursor to the bottom of the file.
+
+  @ingroup  ned_cmd
+  @returns  none
+*///-----------------------------------------------------------------------------------------------
+void NedCmdCursorBottomSelect(void)
+{
+  NcmSelectStart();
+  NedCmdCursorBottom();
+}
+
+/*!------------------------------------------------------------------------------------------------
   Go to start of line. Never changes lines.
 
   @ingroup  ned_cmd
@@ -231,6 +285,19 @@ void NedCmdCursorHome(void)
   NedPointLineBeg(NedEditorCursor());
   NedEditorFileCur()->curCol = NedEditorFileCur()->prefCol = 1;
   NedEditorInvalidateSelected();
+}
+
+/*!------------------------------------------------------------------------------------------------
+  Select to start of line. Starts a selection at the cursor if not already selecting, then moves
+  the cursor to the start of the line. Never changes lines.
+
+  @ingroup  ned_cmd
+  @returns  none
+*///-----------------------------------------------------------------------------------------------
+void NedCmdCursorHomeSelect(void)
+{
+  NcmSelectStart();
+  NedCmdCursorHome();
 }
 
 /*!------------------------------------------------------------------------------------------------
@@ -255,13 +322,7 @@ void NedCmdCursorEnd(void)
 *///-----------------------------------------------------------------------------------------------
 void NedCmdCursorEndSelect(void)
 {
-  sNedFile_t  *pFile = NedEditorFileCur();
-
-  if(!pFile->fInSelect)
-  {
-    pFile->fInSelect = TRUE;
-    pFile->sSelect   = pFile->sCursor;
-  }
+  NcmSelectStart();
   NedCmdCursorEnd();
 }
 
@@ -296,6 +357,19 @@ void NedCmdCursorPgUp(void)
     pFile->curCol = NedEditorColSet(NedEditorCursor(), pFile->prefCol);
   }
   NedEditorInvalidateSelected();
+}
+
+/*!------------------------------------------------------------------------------------------------
+  Select up one page. Starts a selection at the cursor if not already selecting, then moves the
+  cursor up one page. If not enough lines to go up one page, selects to top of file.
+
+  @ingroup  ned_cmd
+  @returns  none
+*///-----------------------------------------------------------------------------------------------
+void NedCmdCursorPgUpSelect(void)
+{
+  NcmSelectStart();
+  NedCmdCursorPgUp();
 }
 
 /*!------------------------------------------------------------------------------------------------
@@ -345,6 +419,19 @@ void NedCmdCursorPgDn(void)
 }
 
 /*!------------------------------------------------------------------------------------------------
+  Select down one page. Starts a selection at the cursor if not already selecting, then moves the
+  cursor down one page. If bottom of file already on screen, selects to end of file.
+
+  @ingroup  ned_cmd
+  @returns  none
+*///-----------------------------------------------------------------------------------------------
+void NedCmdCursorPgDnSelect(void)
+{
+  NcmSelectStart();
+  NedCmdCursorPgDn();
+}
+
+/*!------------------------------------------------------------------------------------------------
   Go one word to the left.
 
   @ingroup  ned_cmd
@@ -375,6 +462,19 @@ void NedCmdCursorWordLeft(void)
     pFile->prefCol = pFile->curCol;
   }
   NedEditorInvalidateSelected();
+}
+
+/*!------------------------------------------------------------------------------------------------
+  Select one word to the left. Starts a selection at the cursor if not already selecting, then
+  moves the cursor one word to the left.
+
+  @ingroup  ned_cmd
+  @returns  none
+*///-----------------------------------------------------------------------------------------------
+void NedCmdCursorWordLeftSelect(void)
+{
+  NcmSelectStart();
+  NedCmdCursorWordLeft();
 }
 
 /*!------------------------------------------------------------------------------------------------
@@ -409,6 +509,19 @@ void NedCmdCursorWordRight(void)
     pFile->prefCol = pFile->curCol;
   }
   NedEditorInvalidateSelected();
+}
+
+/*!------------------------------------------------------------------------------------------------
+  Select one word to the right. Starts a selection at the cursor if not already selecting, then
+  moves the cursor one word to the right.
+
+  @ingroup  ned_cmd
+  @returns  none
+*///-----------------------------------------------------------------------------------------------
+void NedCmdCursorWordRightSelect(void)
+{
+  NcmSelectStart();
+  NedCmdCursorWordRight();
 }
 
 /*!------------------------------------------------------------------------------------------------
@@ -573,6 +686,19 @@ void NedCmdMoveFunctionDown(void)
 }
 
 /*!------------------------------------------------------------------------------------------------
+  Select to the next function/structure. Starts a selection at the cursor if not already
+  selecting, then moves to the next function/structure.
+
+  @ingroup  ned_cmd
+  @returns  none
+*///-----------------------------------------------------------------------------------------------
+void NedCmdMoveFunctionDownSelect(void)
+{
+  NcmSelectStart();
+  NedCmdMoveFunctionDown();
+}
+
+/*!------------------------------------------------------------------------------------------------
   Move to the previous function/structure.
 
   @ingroup  ned_cmd
@@ -601,6 +727,19 @@ void NedCmdMoveFunctionUp(void)
     NedPointFileTop(NedEditorCursor());
     NedEditorAdjustCurFileFields();
   }
+}
+
+/*!------------------------------------------------------------------------------------------------
+  Select to the previous function/structure. Starts a selection at the cursor if not already
+  selecting, then moves to the previous function/structure.
+
+  @ingroup  ned_cmd
+  @returns  none
+*///-----------------------------------------------------------------------------------------------
+void NedCmdMoveFunctionUpSelect(void)
+{
+  NcmSelectStart();
+  NedCmdMoveFunctionUp();
 }
 
 /*!------------------------------------------------------------------------------------------------

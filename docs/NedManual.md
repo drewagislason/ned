@@ -427,43 +427,69 @@ Fn12 | FileNextOpen      | Go to next file in Window menu
 
 ### 2.7 Default Key Binding Quick Reference
 
-Key        | Command          | Key         | Command           | Key        | Command
-:--------- | :--------------- | :---------- | :---------------- | :--------- | :----------------
-Ctrl-Space | MoveCenter       | Ctrl-A      | SelectAll         | Ctrl-B     | SearchBackward
-Ctrl-C     | EditCopy         | Ctrl-D      | SelectWord        | Ctrl-E     | SearchAgain
-Ctrl-F     | SearchForward    | Ctrl-G      | MoveGotoLine      | Ctrl-H     | BookmarkPrev
-Tab        | EditIndent       | Ctrl-J      | BookmarkNext      | Ctrl-K     | EditCutEol
-Ctrl-L     | SelectLine       | Enter       | EditEnter         | Ctrl-N     | FileNew
-Ctrl-O     | FileOpenWildcard | Ctrl-P      | MacroPlay         | Ctrl-Q     | MacroRecord
-Ctrl-R     | Replace          | Ctrl-S      | FileSave          | Ctrl-T     | EditToggleCase
-Ctrl-U     | EditCutLine      | Ctrl-V      | EditPaste         | Ctrl-W     | FileClose
-Ctrl-X     | EditCut          | Ctrl-Y      | EditRedo          | Ctrl-Z     | EditUndo
-Esc        | SelectOff        | Ctrl-\      | SelectToggle      | Ctrl-]     | MoveMatchBrace
-Ctrl-^     | BookmarkToggle   | Ctrl--      | MovePosPrev       | Backspace  | EditBackspace
-Up         | CursorUp         | Down        | CursorDown        | Left       | CursorLeft
-Right      | CursorRight      | Home        | CursorHome        | End        | CursorEnd
-PgUp       | CursorPgUp       | PgDn        | CursorPgDn        | Ctrl-Up    | MoveFunctionUp
-Ctrl-Down  | MoveFunctionDown | Ctrl-Left   | CursorWordLeft    | Ctrl-Right | CursorWordRight
-Ctrl-Home  | CursorHome       | Ctrl-End    | CursorEnd         | Ctrl-PgUp  | CursorTop
-Ctrl-PgDn  | CursorBottom     | Alt-Up      | CursorUp          | Alt-Down   | CursorDown
-Alt-Left   | CursorHome       | Alt-Right   | CursorEnd         | Alt-Home   | CursorHome
-Alt-End    | CursorEnd        | Alt-PgUp    | CursorTop         | Alt-PgDn   | CursorBottom
-Shift-Left | CursorLeftSelect | Shift-Right | CursorRightSelect | Fn1        | Help
-Fn2        | FileOpen         | Fn3         | SearchAgain       | Fn4        | SearchProject
-Fn5        | ReplaceProject   | Fn6         | SettingsTheme     | Fn7        | EditSortLines
-Fn8        | EditWrapText     | Fn9         | MoveErrPrev       | Fn10       | MoveErrNext
-Fn11       | FilePrevOpen     | Fn12        | FileNextOpen      | Alt-A      | FileSaveAs
-Alt-B      | Debug            | Alt-C       | EditPbCopy        | Alt-D      | MenuEdit
-Alt-F      | MenuFile         | Alt-G       | MenuGoto          | Alt-H      | MenuHelp
-Alt-K      | ExitSaveNone     | Alt-O       | MenuOption        | Alt-Q      | ExitSaveAsk
-Alt-S      | MenuSearch       | Alt-T       | HelpDateTime      | Alt-V      | EditPbPaste
-Alt-W      | MenuWindow       | Alt-X       | ExitSaveAll       | Backtab    | EditUndent
-Delete     | EditDelete       | Alt--       | CursorTop         | Alt-=      | CursorBottom
-Alt-[      | MoveFunctionUp   | Alt-]       | MoveFunctionDown  | Alt-\      | MoveToDefinition
-Alt-Space  | RedrawScreen     | Alt-;       | CursorPgUp        | Alt-'      | CursorPgDn
-Alt-,      | MoveScrollUp     | Alt-.       | MoveScrollDown    | Alt-/      | EditToggleComment
+Key              | Command                | Key             | Command
+:--------------- | :--------------------- | :-------------- | :-------------------
+Ctrl-Space       | MoveCenter             | Ctrl-A          | SelectAll
+Ctrl-B           | SearchBackward         | Ctrl-C          | EditCopy
+Ctrl-D           | SelectWord             | Ctrl-E          | SearchAgain
+Ctrl-F           | SearchForward          | Ctrl-G          | MoveGotoLine
+Ctrl-H           | BookmarkPrev           | Tab             | EditIndent
+Ctrl-J           | BookmarkNext           | Ctrl-K          | EditCutEol
+Ctrl-L           | SelectLine             | Enter           | EditEnter
+Ctrl-N           | FileNew                | Ctrl-O          | FileOpen
+Ctrl-P           | MacroPlay              | Ctrl-Q          | MacroRecord
+Ctrl-R           | Replace                | Ctrl-S          | FileSave
+Ctrl-T           | EditToggleCase         | Ctrl-U          | EditCutLine
+Ctrl-V           | EditPaste              | Ctrl-W          | FileClose
+Ctrl-X           | EditCut                | Ctrl-Y          | EditRedo
+Ctrl-Z           | EditUndo               | Esc             | SelectOff
+Ctrl-\           | SelectToggle           | Ctrl-]          | MoveMatchBrace
+Ctrl-^           | BookmarkToggle         | Ctrl--          | MovePosPrev
+Backspace        | EditBackspace          | Up              | CursorUp
+Down             | CursorDown             | Left            | CursorLeft
+Right            | CursorRight            | Home            | CursorHome
+End              | CursorEnd              | PgUp            | CursorPgUp
+PgDn             | CursorPgDn             | Ctrl-Up         | MoveFunctionUp
+Ctrl-Down        | MoveFunctionDown       | Ctrl-Left       | CursorWordLeft
+Ctrl-Right       | CursorWordRight        | Ctrl-Home       | CursorHome
+Ctrl-End         | CursorEnd              | Ctrl-PgUp       | CursorTop
+Ctrl-PgDn        | CursorBottom           | Alt-Up          | CursorPgUp
+Alt-Down         | CursorPgDn             | Alt-Left        | CursorHome
+Alt-Right        | CursorEnd              | Alt-Home        | CursorHome
+Alt-End          | CursorEnd              | Alt-PgUp        | CursorTop
+Alt-PgDn         | CursorBottom           | Shift-Left      | CursorLeftSelect
+Shift-Right      | CursorRightSelect      | Shift-Up        | CursorUpSelect
+Shift-Down       | CursorDownSelect       | Shift-Home      | CursorHomeSelect
+Shift-End        | CursorEndSelect        | Shift-PgUp      | CursorPgUpSelect
+Shift-PgDn       | CursorPgDnSelect       | Ctrl-Shift-Up   | MoveFunctionUpSelect
+Ctrl-Shift-Down  | MoveFunctionDownSelect | Ctrl-Shift-Left | CursorWordLeftSelect
+Ctrl-Shift-Right | CursorWordRightSelect  | Ctrl-Shift-Home | CursorHomeSelect
+Ctrl-Shift-End   | CursorEndSelect        | Alt-Shift-Up    | CursorPgUpSelect
+Alt-Shift-Down   | CursorPgDnSelect       | Alt-Shift-Left  | CursorHomeSelect
+Alt-Shift-Right  | CursorEndSelect        | Fn1             | Help
+Fn2              | FileOpenWildcard       | Fn3             | SearchAgain
+Fn4              | SearchProject          | Fn5             | ReplaceProject
+Fn6              | SettingsTheme          | Fn7             | EditSortLines
+Fn8              | EditWrapText           | Fn9             | MoveErrPrev
+Fn10             | MoveErrNext            | Fn11            | FilePrevOpen
+Fn12             | FileNextOpen           | Alt-A           | FileSaveAs
+Alt-B            | Debug                  | Alt-C           | EditPbCopy
+Alt-D            | MenuEdit               | Alt-F           | MenuFile
+Alt-G            | MenuGoto               | Alt-H           | MenuHelp
+Alt-K            | ExitSaveNone           | Alt-O           | MenuOption
+Alt-Q            | ExitSaveAsk            | Alt-S           | MenuSearch
+Alt-T            | HelpDateTime           | Alt-V           | EditPbPaste
+Alt-W            | MenuWindow             | Alt-X           | ExitSaveAll
+Backtab          | EditUndent             | Delete          | EditDelete
+Alt--            | CursorTop              | Alt-=           | CursorBottom
+Alt-Shift--      | CursorTopSelect        | Alt-Shift-=     | CursorBottomSelect
+Alt-[            | MoveFunctionUp         | Alt-]           | MoveFunctionDown
+Alt-;            | CursorPgUp             | Alt-'           | CursorPgDn
+Alt-,            | MoveScrollUp           | Alt-.           | MoveScrollDown
+Alt-/            | EditToggleComment      | Alt-\           | MoveToDefinition
+Alt-Space        | RedrawScreen           |                 | |
 
-99 Mapped Keys
+117 Mapped Keys
 
 ### 2.8 - MacOS Keyboard Setup
 
@@ -841,31 +867,33 @@ Use Options/Map Keys..." to map hotkeys to commands.
 
 ### 5.1 - Ned Command List
 
-Command          | Command           | Command          | Command        | Command
-:--------------- | :---------------- | :--------------- | :------------- | :----------------
-BookmarkClearAll | BookmarkNext      | BookmarkPrev     | BookmarkToggle | CursorUp
-CursorDown       | CursorLeft        | CursorLeftSelect | CursorRight    | CursorRightSelect
-CursorTop        | CursorBottom      | CursorHome       | CursorEnd      | CursorEndSelect
-CursorPgUp       | CursorPgDn        | CursorWordLeft   | CursorWordRight | Debug
-DoNothing        | EditBackspace     | EditCopy         | EditCut        | EditCutEol
-EditCutLine      | EditCutWord       | EditDelete       | EditEnter      | EditIndent
-EditInsertSelf   | EditPaste         | EditPbCopy       | EditPbPaste    | EditRedo
-EditSortLines    | EditToggleCase    | EditToggleComment | EditUndent    | EditUndo
-EditWrapText     | ExitSaveAll       | ExitSaveAsk      | ExitSaveNone   | FileClose
-FileCloseAll     | FileNew           | FileNextOpen     | FilePrevOpen   | FileOpen
-FileOpenRecent   | FileOpenWildcard  | FileRevert       | FileSave       | FileSaveAs
-FileSaveAll      | FileToggleRdOnly  | Help             | HelpAbout      | HelpDateTime
-MacroRecord      | MacroPlay         | MenuFile         | MenuEdit       | MenuSearch
-MenuGoto         | MenuOption        | MenuWindow       | MenuHelp       | MoveCenter
-MoveErrNext      | MoveErrPrev       | MoveFunctionDown | MoveFunctionUp | MoveGotoLine
-MoveMatchBrace   | MovePosNext       | MovePosPrev      | MoveScrollUp   | MoveScrollDown
-MoveToDefinition | ProjectFolders    | RedrawScreen     | Replace        | ReplaceProject
-SearchAgain      | SearchBackward    | SearchForward    | SearchOptions  | SearchProject
-SelectAll        | SelectLine        | SelectOff        | SelectToggle   | SelectWord
-SettingsCrLf     | SettingsEdit      | SettingsFactory  | SettingsMapKeys | SettingsTab
-SettingsTheme    | SettingsWrap      | ViewKeyBindings  |                | .
+Command              | Command           | Command                | Command          | Command
+:------------------- | :---------------- | :--------------------- | :--------------- | :-------------------
+BookmarkClearAll     | BookmarkNext      | BookmarkPrev           | BookmarkToggle   | CursorUp
+CursorUpSelect       | CursorDown        | CursorDownSelect       | CursorLeft       | CursorLeftSelect
+CursorRight          | CursorRightSelect | CursorTop              | CursorTopSelect  | CursorBottom
+CursorBottomSelect   | CursorHome        | CursorHomeSelect       | CursorEnd        | CursorEndSelect
+CursorPgUp           | CursorPgUpSelect  | CursorPgDn             | CursorPgDnSelect | CursorWordLeft
+CursorWordLeftSelect | CursorWordRight   | CursorWordRightSelect  | Debug            | DoNothing
+EditBackspace        | EditCopy          | EditCut                | EditCutEol       | EditCutLine
+EditCutWord          | EditDelete        | EditEnter              | EditIndent       | EditInsertSelf
+EditPaste            | EditPbCopy        | EditPbPaste            | EditRedo         | EditSortLines
+EditToggleCase       | EditToggleComment | EditUndent             | EditUndo         | EditWrapText
+ExitSaveAll          | ExitSaveAsk       | ExitSaveNone           | FileClose        | FileCloseAll
+FileNew              | FileNextOpen      | FilePrevOpen           | FileOpen         | FileOpenRecent
+FileOpenWildcard     | FileRevert        | FileSave               | FileSaveAs       | FileSaveAll
+FileToggleRdOnly     | Help              | HelpAbout              | HelpDateTime     | MacroRecord
+MacroPlay            | MenuFile          | MenuEdit               | MenuSearch       | MenuGoto
+MenuOption           | MenuWindow        | MenuHelp               | MoveCenter       | MoveErrNext
+MoveErrPrev          | MoveFunctionDown  | MoveFunctionDownSelect | MoveFunctionUp   | MoveFunctionUpSelect
+MoveGotoLine         | MoveMatchBrace    | MovePosNext            | MovePosPrev      | MoveScrollUp
+MoveScrollDown       | MoveToDefinition  | ProjectFolders         | RedrawScreen     | Replace
+ReplaceProject       | SearchAgain       | SearchBackward         | SearchForward    | SearchOptions
+SearchProject        | SelectAll         | SelectLine             | SelectOff        | SelectToggle
+SelectWord           | SettingsCrLf      | SettingsEdit           | SettingsFactory  | SettingsMapKeys
+SettingsTab          | SettingsTheme     | SettingsWrap           | ViewKeyBindings  | .
 
-Total commands: 103
+Total commands: 114
 
 ### 5.2 - Ned Command Description
 
