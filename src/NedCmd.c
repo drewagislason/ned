@@ -55,6 +55,7 @@ static const sNedCmdList_t maNedCmdList[] =
   { "CursorBottom",         NedCmdCursorBottom },
   { "CursorHome",           NedCmdCursorHome },
   { "CursorEnd",            NedCmdCursorEnd },
+  { "CursorEndSelect",      NedCmdCursorEndSelect },
   { "CursorPgUp",           NedCmdCursorPgUp },
   { "CursorPgDn",           NedCmdCursorPgDn },
   { "CursorWordLeft",       NedCmdCursorWordLeft },

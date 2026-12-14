@@ -845,27 +845,27 @@ Command          | Command           | Command          | Command        | Comma
 :--------------- | :---------------- | :--------------- | :------------- | :----------------
 BookmarkClearAll | BookmarkNext      | BookmarkPrev     | BookmarkToggle | CursorUp
 CursorDown       | CursorLeft        | CursorLeftSelect | CursorRight    | CursorRightSelect
-CursorTop        | CursorBottom      | CursorHome       | CursorEnd      | CursorPgUp
-CursorPgDn       | CursorWordLeft    | CursorWordRight  | Debug          | DoNothing
-EditBackspace    | EditCopy          | EditCut          | EditCutEol     | EditCutLine
-EditCutWord      | EditDelete        | EditEnter        | EditIndent     | EditInsertSelf
-EditPaste        | EditPbCopy        | EditPbPaste      | EditRedo       | EditSortLines
-EditToggleCase   | EditToggleComment | EditUndent       | EditUndo       | EditWrapText
-ExitSaveAll      | ExitSaveAsk       | ExitSaveNone     | FileClose      | FileCloseAll
-FileNew          | FileNextOpen      | FilePrevOpen     | FileOpen       | FileOpenRecent
-FileOpenWildcard | FileRevert        | FileSave         | FileSaveAs     | FileSaveAll
-FileToggleRdOnly | Help              | HelpAbout        | HelpDateTime   | MacroRecord
-MacroPlay        | MenuFile          | MenuEdit         | MenuSearch     | MenuGoto
-MenuOption       | MenuWindow        | MenuHelp         | MoveCenter     | MoveErrNext
-MoveErrPrev      | MoveFunctionDown  | MoveFunctionUp   | MoveGotoLine   | MoveMatchBrace
-MovePosNext      | MovePosPrev       | MoveScrollUp     | MoveScrollDown | MoveToDefinition
-ProjectFolders   | RedrawScreen      | Replace          | ReplaceProject | SearchAgain
-SearchBackward   | SearchForward     | SearchOptions    | SearchProject  | SelectAll
-SelectLine       | SelectOff         | SelectToggle     | SelectWord     | SettingsCrLf
-SettingsEdit     | SettingsFactory   | SettingsMapKeys  | SettingsTab    | SettingsTheme
-SettingsWrap     | ViewKeyBindings   |                  |                | .
+CursorTop        | CursorBottom      | CursorHome       | CursorEnd      | CursorEndSelect
+CursorPgUp       | CursorPgDn        | CursorWordLeft   | CursorWordRight | Debug
+DoNothing        | EditBackspace     | EditCopy         | EditCut        | EditCutEol
+EditCutLine      | EditCutWord       | EditDelete       | EditEnter      | EditIndent
+EditInsertSelf   | EditPaste         | EditPbCopy       | EditPbPaste    | EditRedo
+EditSortLines    | EditToggleCase    | EditToggleComment | EditUndent    | EditUndo
+EditWrapText     | ExitSaveAll       | ExitSaveAsk      | ExitSaveNone   | FileClose
+FileCloseAll     | FileNew           | FileNextOpen     | FilePrevOpen   | FileOpen
+FileOpenRecent   | FileOpenWildcard  | FileRevert       | FileSave       | FileSaveAs
+FileSaveAll      | FileToggleRdOnly  | Help             | HelpAbout      | HelpDateTime
+MacroRecord      | MacroPlay         | MenuFile         | MenuEdit       | MenuSearch
+MenuGoto         | MenuOption        | MenuWindow       | MenuHelp       | MoveCenter
+MoveErrNext      | MoveErrPrev       | MoveFunctionDown | MoveFunctionUp | MoveGotoLine
+MoveMatchBrace   | MovePosNext       | MovePosPrev      | MoveScrollUp   | MoveScrollDown
+MoveToDefinition | ProjectFolders    | RedrawScreen     | Replace        | ReplaceProject
+SearchAgain      | SearchBackward    | SearchForward    | SearchOptions  | SearchProject
+SelectAll        | SelectLine        | SelectOff        | SelectToggle   | SelectWord
+SettingsCrLf     | SettingsEdit      | SettingsFactory  | SettingsMapKeys | SettingsTab
+SettingsTheme    | SettingsWrap      | ViewKeyBindings  |                | .
 
-Total commands: 102
+Total commands: 103
 
 ### 5.2 - Ned Command Description
 

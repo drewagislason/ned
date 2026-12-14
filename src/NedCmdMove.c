@@ -247,6 +247,25 @@ void NedCmdCursorEnd(void)
 }
 
 /*!------------------------------------------------------------------------------------------------
+  Select to end of line. Starts a selection at the cursor if not already selecting, then moves the
+  cursor to the end of the line. Never changes lines.
+
+  @ingroup  ned_cmd
+  @returns  none
+*///-----------------------------------------------------------------------------------------------
+void NedCmdCursorEndSelect(void)
+{
+  sNedFile_t  *pFile = NedEditorFileCur();
+
+  if(!pFile->fInSelect)
+  {
+    pFile->fInSelect = TRUE;
+    pFile->sSelect   = pFile->sCursor;
+  }
+  NedCmdCursorEnd();
+}
+
+/*!------------------------------------------------------------------------------------------------
   Go up one page. If not enough lines to go up one page, goes to top of file.
 
   @ingroup  ned_cmd

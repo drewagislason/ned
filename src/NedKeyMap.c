@@ -103,6 +103,7 @@ static const sNedKeyMap_t maNedKeyMapDefault[] =
   { FLY_KEY_ALT_PGDN,          NedCmdCursorBottom },
   { FLY_KEY_SHIFT_LEFT,        NedCmdCursorLeftSelect },
   { FLY_KEY_SHIFT_RIGHT,       NedCmdCursorRightSelect },
+  { FLY_KEY_ALT_SHIFT_RIGHT,   NedCmdCursorEndSelect },
   { FLY_KEY_FN1,               NedCmdHelp },
   { FLY_KEY_FN2,               NedCmdFileOpenWildcard },
   { FLY_KEY_FN3,               NedCmdSearchAgain },

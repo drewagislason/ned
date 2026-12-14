@@ -72,6 +72,7 @@ void NedCmdCursorTop              (void);
 void NedCmdCursorBottom           (void);
 void NedCmdCursorHome             (void);
 void NedCmdCursorEnd              (void);
+void NedCmdCursorEndSelect        (void);
 void NedCmdCursorPgUp             (void);
 void NedCmdCursorPgDn             (void);
 void NedCmdCursorWordLeft         (void);
