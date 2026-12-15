@@ -1,7 +1,9 @@
 # Ned README.md
 
-Last updated 2026/12/10
+Last updated 2026/12/14
 Copyright (c) 2026 Drew Gislason
+Version: 2.0.4
+License: MIT <https://mit-license.org>
 
 ## 1 - Introducing Ned
 

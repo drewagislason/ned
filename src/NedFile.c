@@ -26,6 +26,7 @@
 
 #include "NedLog.h"
 #include "NedFile.h"
+#include "NedSyntax.h"
 
 
 /*!------------------------------------------------------------------------------------------------
@@ -113,7 +114,9 @@ sNedFile_t * NedFileNew(sNedFile_t *pFileList, const char *szPath)
       pFile->sInfo.fIsModified  = FALSE;
       pFile->fSaveAs            = fSaveAs;
       pFile->pBufHead = NedBufNew(NedFileUniqueId(pFileList));
-      if(!pFile->pBufHead)
+      if(pFile->pBufHead)
+        pFile->hSyntax = NedSyntaxNew(pFile->pBufHead);
+      if(!pFile->pBufHead || !pFile->hSyntax)
         fFailed = TRUE;
       else
       {
@@ -139,6 +142,7 @@ sNedFile_t * NedFileNew(sNedFile_t *pFileList, const char *szPath)
     {
       if(pFile)
       {
+        NedSyntaxFree(pFile->hSyntax);
         if(pFile->pBufHead)
           NedBufChainFree(pFile->pBufHead);
         free(pFile);
@@ -471,6 +475,7 @@ sNedFile_t * NedFileFree(sNedFile_t *pFileList, sNedFile_t *pFile)
   // NedLogPrintfEx(NEDLOG_FILE, "  closed %p, new pFileList %p\n", pFile, pFileList);
 
   // free the file
+  NedSyntaxFree(pFile->hSyntax);
   NedBufChainFree(pFile->pBufHead);
   memset(pFile, NEDDBG_FREE, sizeof(*pFile));
   free(pFile);

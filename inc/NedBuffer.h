@@ -62,6 +62,12 @@ typedef struct sNedBuffer_t
   uint8_t              aData[NEDBUF_SIZE];
 } sNedBuffer_t;
 
+/*!
+  Called before any buffer chain changes, with the first buffer and offset that will change. See
+  NedBufEditHookSet().
+*///
+typedef void (*pfnNedBufEdit_t)(const sNedBuffer_t *pBuf, unsigned offset);
+
 // buffer API
 sNedBuffer_t   *NedBufNew         (unsigned id);
 sNedBuffer_t   *NedBufAppend      (sNedBuffer_t *pBuf);
@@ -101,6 +107,9 @@ void            NedBufCondense    (sNedBuffer_t *pBufHead);
 bool_t          NedBufCrLfToLf    (sNedBuffer_t *pBufHead);
 bool_t          NedBufLfToCrLf    (sNedBuffer_t *pBufHead);
 const sNedBuffer_t *NedBufSearch  (const sNedBuffer_t *pBufHead, uint8_t c, unsigned *pOffset);
+
+// edit hook (used by NedSyntax to know when to rescan)
+void            NedBufEditHookSet (pfnNedBufEdit_t pfnHook);
 
 // debug functions
 void            NedBufSetMaxLen   (unsigned len);

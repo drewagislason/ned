@@ -106,6 +106,7 @@ const char      m_szKeyLang[]           = "lang";
 const char      m_szKeyLineComments[]   = "lineComments";
 const char      m_szKeyBlockComments[]  = "blockComments";
 const char      m_szKeyKeywords[]       = "keywords";
+const char      m_szKeyNestComments[]   = "nestComments";
 
 /*-------------------------------------------------------------------------------------------------
   String Compare function for tests.
@@ -429,6 +430,8 @@ size_t NsJsonEncode(char *szJson, size_t maxSize, const sNedSettings_t *pSetting
         len += NsPutStrArray(hJson, m_szKeyBlockComments, pLang->aszBlockComments);
       if(!pLangDef || (NedUtilStrArrayCmp(pLang->aszKeywords, pLangDef->aszKeywords) != 0))
         len += NsPutStrArray(hJson, m_szKeyKeywords, pLang->aszKeywords);
+      if((!pLangDef && pLang->fNestComments) || (pLangDef && pLang->fNestComments != pLangDef->fNestComments))
+        len += NedJsonPut(hJson, m_szKeyNestComments, NEDJSON_BOOL, &pLang->fNestComments);
 
       len += NedJsonPutEnd(hJson, NEDJSON_OBJ);
     }
@@ -656,8 +659,9 @@ static void NsJsonDecodeObjLanguage(const char *szObj)
   size_t                  numKeys;
   nedJsonType_t           type;
   sNedLanguage_t          sLang;
-  bool_t                  fName   = FALSE;
-  bool_t                  fSet    = FALSE;
+  bool_t                  fName    = FALSE;
+  bool_t                  fSet     = FALSE;
+  bool_t                  fNestSet = FALSE;
   const sNedLanguage_t   *pLang;
 
   // assume nothing
@@ -726,6 +730,11 @@ static void NsJsonDecodeObjLanguage(const char *szObj)
         sLang.aszKeywords = asz;
       }
     }
+    else if(NedJsonStrCmp(m_szKeyNestComments, szKey) == 0 && type == NEDJSON_BOOL)
+    {
+      sLang.fNestComments = NedJsonGetBool(szValue);
+      fNestSet = TRUE;
+    }
   }
 
   // only set the language if something was changed from the defaults
@@ -749,6 +758,8 @@ static void NsJsonDecodeObjLanguage(const char *szObj)
         sLang.aszBlockComments = pLang->aszBlockComments;
       if(sLang.aszKeywords == NULL)
         sLang.aszKeywords = pLang->aszKeywords;
+      if(!fNestSet)
+        sLang.fNestComments = pLang->fNestComments;
     }
 
     // new language, all fields must be present

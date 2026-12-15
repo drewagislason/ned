@@ -212,7 +212,7 @@ static sNedLanguage_t m_sLangMakefile =
 
 // Python Language
 static const char *m_aszLineCommentsPython[]  = { "#", NULL };
-static const char *m_aszBlockCommentsPython[] = { "\"\"\"", "\"\"\"", NULL };
+static const char *m_aszBlockCommentsPython[] = { "\"\"\"", "\"\"\"", "'''", "'''", NULL };
 static const char *m_aszKeywordsPython[]      =
 {
   "as", "assert", "break", "class", "continue", "def", "del", "elif", "else", "except", "False",
@@ -234,7 +234,7 @@ static sNedLanguage_t m_sLangPython =
 
 // Ruby Language, see https://rubystyle.guide
 static const char *m_aszLineCommentsRuby[]  = { "#", NULL };
-static const char *m_aszBlockCommentsRuby[] = { "=begin", "=end", NULL };
+static const char *m_aszBlockCommentsRuby[] = { "^=begin", "^=end", NULL };
 static const char *m_aszKeywordsRuby[]      =
 {
   "BEGIN", "END", "alias", "and", "begin", "break", "case", "class", "def", "defined?", "do",
@@ -277,7 +277,8 @@ static sNedLanguage_t m_sLangRust =
   .wrapLen        = 100,    // see 
   .aszLineComments  = m_aszLineCommentsRust,
   .aszBlockComments = m_aszBlockCommentsRust,
-  .aszKeywords      = m_aszKeywordsRust
+  .aszKeywords      = m_aszKeywordsRust,
+  .fNestComments    = TRUE
 };
 
 // Shell (e.g. bash, zsh) Language
@@ -330,12 +331,13 @@ static sNedLanguage_t m_sLangSwift =
   .wrapLen        = 120,
   .aszLineComments  = m_aszLineCommentsSwift,
   .aszBlockComments = m_aszBlockCommentsSwift,
-  .aszKeywords      = m_aszKeywordsSwift
+  .aszKeywords      = m_aszKeywordsSwift,
+  .fNestComments    = TRUE
 };
 
 // Text and Markdown Language
 static const char *m_aszLineCommentsText[]   = { "#", NULL };
-static const char *m_aszBlockCommentsText[]  = { "```", "```", "`", "`", NULL };
+static const char *m_aszBlockCommentsText[]  = { "^```", "^```", NULL };
 static const char *m_aszKeywordsText[]       = { NULL };
 static sNedLanguage_t m_sLangText =
 {
@@ -590,6 +592,8 @@ bool_t NedLangIsSame(const sNedLanguage_t *pLang1, const sNedLanguage_t *pLang2)
       fIsSame = FALSE;
     if(NedUtilStrArrayCmp(pLang1->aszKeywords, pLang2->aszKeywords) != 0)
       fIsSame = FALSE;
+    if(pLang1->fNestComments != pLang2->fNestComments)
+      fIsSame = FALSE;
   }
 
   return fIsSame;
@@ -644,6 +648,7 @@ bool_t NedLangSet(const sNedLanguage_t *pLang)
   aLangs[slot].aszLineComments  = pLang->aszLineComments;
   aLangs[slot].aszBlockComments = pLang->aszBlockComments;
   aLangs[slot].aszKeywords      = pLang->aszKeywords;
+  aLangs[slot].fNestComments    = pLang->fNestComments;
 
   return TRUE;
 }

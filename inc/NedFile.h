@@ -65,6 +65,7 @@ typedef struct sNedFile
   long                  prefCol;        // 1-n, preferred column (e.g. up/down arrows stay on column)
   sNedPoint_t           sCursor;        // cursor
   sNedPoint_t           sSelect;        // other point for select, may be before or after cursor
+  void                 *hSyntax;        // syntax state cache for colorization, see NedSyntax.h
 } sNedFile_t;
 
 sNedFile_t   *NedFileNew          (sNedFile_t *pFileList, const char *szPath);

@@ -53,7 +53,20 @@ typedef struct
   const char      **aszLineComments;                    // "lineComments": ["//"],
   const char      **aszBlockComments;                   // "blockComments": ["/*","*/", "#if 0", "#endif"],
   const char      **aszKeywords;                        // "keywords": ["#include","#define","if","else","for"]
+  bool_t            fNestComments;                      // "nestComments": false,
 } sNedLanguage_t;
+
+/*
+  Notes on aszBlockComments (pairs of open, close markers, NULL terminated):
+
+  - A leading '^' means the marker only counts at the start of a line (after optional spaces),
+    e.g. "^=begin", "^=end" for Ruby.
+  - The opener "#if 0" turns on C preprocessor dead code tracking (#if 0, #if 1, #elif 0, #elif 1,
+    #else, #endif). Dead code is colored as a comment.
+  - The opener "^" followed by 3 backticks is a Markdown fence. A fence that names a known
+    language (e.g. c, python, bash) is colored with that language's rules.
+  - fNestComments TRUE means block comments nest, as in Rust and Swift.
+*/
 
 void                    NedLangInit       (void);
 const sNedLanguage_t   *NedLangGet        (const char *szFilename);

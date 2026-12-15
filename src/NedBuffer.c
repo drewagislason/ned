@@ -29,6 +29,30 @@
 #include "NedMem.h"
 #include "NedLog.h"
 
+static pfnNedBufEdit_t  m_pfnEditHook;   // see NedBufEditHookSet()
+
+/*-------------------------------------------------------------------------------------------------
+  Tell the edit hook (if any) that the buffer chain is about to change at pBuf/offset
+-------------------------------------------------------------------------------------------------*/
+static void NbEditNotify(const sNedBuffer_t *pBuf, unsigned offset)
+{
+  if(m_pfnEditHook)
+    (*m_pfnEditHook)(pBuf, offset);
+}
+
+/*!------------------------------------------------------------------------------------------------
+  Set the one edit hook. It's called before any buffer chain changes through NedBufInsert(),
+  NedBufShrink(), NedBufChainCopy(), NedBufChainClear(), NedBufFileLoad(), NedBufCrLfToLf() or
+  NedBufLfToCrLf(), with the first buffer and offset that will change.
+
+  @param    pfnHook   hook function, or NULL to turn it off
+  @return   none
+*///-----------------------------------------------------------------------------------------------
+void NedBufEditHookSet(pfnNedBufEdit_t pfnHook)
+{
+  m_pfnEditHook = pfnHook;
+}
+
 unsigned  m_maxBufLen = NEDBUF_SIZE;
 
 /*!-----------------------------------------------------------------------------------------------
@@ -137,6 +161,7 @@ void NedBufChainClear(sNedBuffer_t *pBufHead)
 
   // start at head (maybe caller passed last buffer instead of head)
   pBufHead = NedBufHead(pBufHead);
+  NbEditNotify(pBufHead, 0);
   memset(&pBufHead->aData[0], NEDDBG_FREE, NedBufMaxLen());
   pBufHead->len = 0;
 
@@ -184,6 +209,7 @@ long NedBufInsert(sNedBuffer_t *pBuf, unsigned offset, const uint8_t *pData, lon
   FlyAssertDbg(NedBufIsBuf(pBuf));
   FlyAssertDbg(offset < NedBufMaxLen());
   FlyAssertDbg(len > 0);
+  NbEditNotify(pBuf, offset);
 
   // split the buffer as we're adding too much data to fit
   if(pBuf->len + len > NedBufMaxLen())
@@ -288,6 +314,7 @@ long NedBufChainCopy(sNedBuffer_t *pBufTo, unsigned toOffset,
   FlyAssertDbg(toOffset <= pBufTo->len);
   FlyAssertDbg(NedBufIsBuf(pBufFrom));
   FlyAssertDbg(fromOffset <= pBufFrom->len);
+  NbEditNotify(pBufTo, toOffset);
   FlyAssertDbg(len > 0);
 
   // pack data if possible, otherwise, new buffer
@@ -544,6 +571,7 @@ bool_t NedBufShrink(sNedBuffer_t *pBuf, unsigned offset, long removeLen)
 
   // NedLogPrintfEx(NEDLOG_BUF, "NedBufShrink(pBuf=%p, offset=%u, removeLen=%ld)\n", pBuf, offset, removeLen);
   FlyAssertDbg(NedBufIsBuf(pBuf) && (offset <= pBuf->len) && removeLen);
+  NbEditNotify(pBuf, offset);
 
   /*
     Example 1 (all in same buffer):
@@ -738,6 +766,8 @@ nedErr_t NedBufFileLoad(sNedBuffer_t *pBufHead, const char *szFilePath, long *pF
   // check for bad parameters
   if(!szFilePath || !NedBufIsBufChain(pBufHead))
     err = NEDERR_BADPARM;
+  else
+    NbEditNotify(pBufHead, 0);
 
   // open file
   if(!err)
@@ -1056,6 +1086,7 @@ bool_t NedBufCrLfToLf(sNedBuffer_t *pBufHead)
   unsigned        i;
 
   pBuf = NedBufHead(pBufHead);
+  NbEditNotify(pBuf, 0);
   while(pBuf)
   {
     // remove all CRs from buffer
@@ -1089,6 +1120,7 @@ bool_t NedBufLfToCrLf(sNedBuffer_t *pBufHead)
   bool_t          fWorked = TRUE;
 
   pBuf = NedBufHead(pBufHead);
+  NbEditNotify(pBuf, 0);
   while(pBuf)
   {
     // add CRs to line endings, \n becomes \r\n

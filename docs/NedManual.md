@@ -1,7 +1,8 @@
 # Ned Manual
 
-Last updated 2026/12/10
+Last updated 2026/12/14
 Copyright (c) 2026 Drew Gislason
+Version: 2.0.4
 License: MIT <https://mit-license.org>
 
 ## 1 - Ned Overview
@@ -1494,6 +1495,7 @@ An example project file:
                 "<~~",
                 "~~>"
             ],
+            "nestComments": true,
             "keywords": [
                 "foo",
                 "bar",
@@ -1507,6 +1509,26 @@ An example project file:
 
 For built-in languages, ned only saves the "small" fields like "tabSize" and "ext", but doesn't
 save the comments or keywords unless changed from what is hard-coded into ned.
+
+Ned colors comments, keywords, numbers and strings. These language fields control comments:
+
+* "lineComments": markers that start a comment to the end of the line, e.g. `["//"]`
+* "blockComments": pairs of open and close markers, e.g. `["/*", "*/"]`. A leading `^` means the
+  marker only counts at the start of a line (after optional spaces), as in Ruby's
+  `["^=begin", "^=end"]`
+* "nestComments": `true` if block comments nest, as in Rust and Swift. Defaults to `false`
+
+Two block comment openers are special:
+
+* `"#if 0"` (C and C++): ned tracks `#if 0`, `#if 1`, `#elif 0`, `#elif 1`, `#else` and `#endif`,
+  counting nested `#if`, `#ifdef` and `#ifndef`. Dead branches are colored as comments. Any other
+  condition is treated as live code
+* `` "^```" `` (Text and Markdown): a fenced code block. If the fence names a language ned knows,
+  such as `` ```c ``, `` ```python `` or `` ```bash ``, the block is colored with that language's
+  rules. Otherwise the whole block is colored as a comment
+
+Comment markers inside strings or line comments don't count, and strings must end on the same line.
+Python triple-quoted strings are colored as comments, since they are usually docstrings.
 
 To edit a project file manually in ned simply open it like a normal file, save it, then press
 `Alt-K` to kill ned without overwriting the project file.

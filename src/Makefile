@@ -67,6 +67,7 @@ NED_OBJS = \
 	$(OUT)/NedPointMisc.o \
 	$(OUT)/NedPosList.o \
 	$(OUT)/NedSettings.o \
+	$(OUT)/NedSyntax.o \
 	$(OUT)/FlySignal.o \
 	$(OUT)/NedTheme.o \
 	$(OUT)/NedUtilStr.o \

@@ -73,7 +73,7 @@ EXTERN_C
 #include "NedErr.h"
 #include "FlyAssert.h"
 
-#define NEDVER        "Ned v2.0.2"
+#define NEDVER        "Ned v2.0.4"
 #define NEDVER_NUM    200
 
 void       NedExit(void);

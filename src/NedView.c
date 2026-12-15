@@ -37,20 +37,13 @@
 #include "NedLog.h"
 #include "NedWin.h"
 #include "NedLanguage.h"
+#include "NedSyntax.h"
 #include "NedView.h"
 
 #define NEDVIEW_SANCHK    22222U            // sanity check
 
 #define NEDVIEW_DIRTY     1
 #define NEDVIEW_CLEAN     0
-
-typedef enum
-{
-  SYMTYPE_COMMENT,
-  SYMTYPE_KEYWORD,
-  SYMTYPE_CONSTANT,
-  SYMTYPE_TEXT,
-} symType_t;
 
 typedef struct
 {
@@ -60,6 +53,7 @@ typedef struct
   unsigned            editRows;
   long                tabSize;
   uint8_t            *pDirtyRows;     // allocated, contains # of screenRows bytes
+  nedSynState_t      *pRowState;      // allocated, syntax state at start of each row when drawn
   void               *pWin;           // pointer to window where to draw things
   const nedTheme_t   *pTheme;         // pointer to color screen for colorization
 } sNedView_t;
@@ -130,7 +124,9 @@ hNedView_t NedViewNew(const nedTheme_t *pTheme)
     NedViewCheckScreenSize(pView);
     pView->pWin   = NedWinGetBackdrop();
     pView->pDirtyRows = malloc(pView->editRows);
-    if(pView->pDirtyRows)
+    if(pView->pRowState == NULL)
+      pView->pRowState = calloc(pView->editRows ? pView->editRows : 1, sizeof(nedSynState_t));
+    if(pView->pDirtyRows && pView->pRowState)
       NedViewInvalidateAll(pView);
     else
       NedViewFree(pView);
@@ -156,6 +152,11 @@ void NedViewFree(hNedView_t hView)
     {
       free(pView->pDirtyRows);
       pView->pDirtyRows = NULL;
+    }
+    if(pView->pRowState)
+    {
+      free(pView->pRowState);
+      pView->pRowState = NULL;
     }
     memset(pView, 0, sizeof(sNedView_t));
     free(pView);
@@ -214,6 +215,7 @@ bool_t NedViewCheckScreenSize(hNedView_t hView)
   winPos_t        screenCols;
   unsigned        newEditRows;
   uint8_t        *pNewDirtyRows;
+  nedSynState_t  *pNewRowState;
   bool_t          fUpdated = FALSE;
 
   if(NedViewIsView(pView))
@@ -240,6 +242,10 @@ bool_t NedViewCheckScreenSize(hNedView_t hView)
         FlyAssert(pNewDirtyRows);
         free(pView->pDirtyRows);
         pView->pDirtyRows = pNewDirtyRows;
+        pNewRowState = calloc(newEditRows, sizeof(nedSynState_t));
+        FlyAssert(pNewRowState);
+        free(pView->pRowState);
+        pView->pRowState = pNewRowState;
       }
       pView->editRows   = newEditRows;
 
@@ -394,223 +400,6 @@ void NedViewFlushAll(hNedView_t hView)
 }
 
 /*-------------------------------------------------------------------------------------------------
-  Checks to see if the word at the point is in the list of string pointers.
-
-  Returns the length of the found string or 0 if not found. pPoint is not moved.
--------------------------------------------------------------------------------------------------*/
-static long NvInWordList(const char **ppList, const sNedPoint_t *pPoint, long maxLen, bool_t fWholeWord)
-{
-  char          szSymbol[NEDWIN_MAX_COLS+1];
-  long          len;
-  sNedPoint_t   sPoint;
-  nedChar_t     c;
-
-  while(*ppList)
-  {
-    len = strlen(*ppList);
-    if(len <= maxLen)
-    {
-      NedPointStrGet((void *)szSymbol, pPoint, len);
-      szSymbol[len] = '\0';
-      if(strcmp(szSymbol, *ppList) == 0)
-      {
-        sPoint = *pPoint;
-        NedPointCharAdvance(&sPoint, len);
-        c = NedPointCharGet(&sPoint);
-        if(!fWholeWord || NedCharType(c) != NedCharType(*szSymbol))
-          return len;
-      }
-    }
-
-    ++ppList;
-  }
-  return 0L;
-}
-
-/*-------------------------------------------------------------------------------------------------
-  Checks to see if the word at the point is a number.
-
-  Returns the length of the found number string or 0 if not a number. pPoint is not moved.
--------------------------------------------------------------------------------------------------*/
-static long NvNumberLen(sNedPoint_t sPoint)
-{
-  long        len = 0;
-  nedChar_t   c;
-  bool_t      fIsHex = FALSE;
-
-  while(1)
-  {
-    // 12345, or 0x1e32
-    c = NedPointCharGet(&sPoint);
-    if(len == 1 && c == 'x')
-      fIsHex = TRUE;
-    else if(c < '0' || c > '9')
-    {
-      c = toupper(c);
-      if(!fIsHex || (c < 'A' || c > 'F'))
-        break;
-    }
-    ++len;
-    NedPointCharNext(&sPoint);
-  }
-
-  return len;
-}
-
-/*-------------------------------------------------------------------------------------------------
-  Get length of string If string doesn't terminate before end of line, considered not a string.
-
-  "this \"is a string",  `so is this`  and 'so is this'. Allows double quote, single quote, back
-  quote to deliminate a string.
-
-  For text files, the single quote isn't included so words like you'll be willin' aren't a string.
-
-  Returns the length of string, including quotes, or 0 if not a string.
--------------------------------------------------------------------------------------------------*/
-static long NvStringLen(sNedPoint_t sPoint, bool_t fIsText)
-{
-  const char    szStringChars[] = "'\"`";   // single quote, double quote, back tick
-  const char   *psz;
-  nedChar_t     c;
-  long          len = 0;
-
-  // ignore single quotes in text files. Plays havoc with words like it's, or ain't.
-  if(fIsText)
-    psz = &szStringChars[1];
-  else
-    psz = szStringChars;
-
-  c   = NedPointCharGet(&sPoint);
-  psz = strchr(psz, c);
-  if(psz)
-  {
-    len = 1;
-    NedPointCharNext(&sPoint);
-    while(1)
-    {
-      c = NedPointCharGet(&sPoint);
-      if(c == '\\')
-      {
-        ++len;
-        NedPointCharNext(&sPoint);
-      }
-      else if(c == *psz)
-      {
-        ++len;
-        break;
-      }
-
-      // if we hit end of line or end of file, not a terminated string
-      else if(c == NEDCHAR_EOF || NedCharType(c) == IS_LF)
-      {
-        len = 0;
-        break;
-      }
-
-      ++len;
-      NedPointCharNext(&sPoint);
-    }
-  }
-  return len;
-}
-
-/*-------------------------------------------------------------------------------------------------
-  Skip anything that's not a keyword, string or number.
-
-  Returns the length of other text. Never 0.
--------------------------------------------------------------------------------------------------*/
-static long NvSkipOther(sNedPoint_t sPoint)
-{
-  const char    szStringChars[] = "\"'`";   // double quote, single quote, back quote
-  nedChar_t     c;
-  sNedPoint_t   sThat;
-  bool_t        fFirstChar = TRUE;
-
-  sThat = sPoint;
-
-  // special case for ("some quote")
-  c = NedPointCharGet(&sThat);
-  if(NedCharType(c) == IS_PUNCT)
-  {
-
-    while(NedCharType(c) == IS_PUNCT)
-    {
-      // allows for case of printf("hello"), since both ( and " are IS_PUNCT
-      if(!fFirstChar && strchr(szStringChars, c))
-        break;
-      fFirstChar = FALSE;
-      c = NedPointCharGetNext(&sThat);
-    }
-    // skip following space
-    while(NedCharType(c) == IS_SPACE)
-    {
-      c = NedPointCharGetNext(&sThat);
-    }
-  }
-
-  // skip word
-  else
-    NedPointWordNext(&sThat);
-
-  return NedPointDifference(&sPoint, &sThat);
-}
-
-/*-------------------------------------------------------------------------------------------------
-  Return length of next symbol. Allows for colorization per symbol. Recognizes 4 symbol types:
-
-  COMMENT, KEYWORD, CONSTANT (includes strings) and TEXT
-
-  Special note: symbols like keywords will return the full length, which may be longer than *pLen
-  input.
-
-  *pLen is both an input (max length) and an output (found length).
-  Returns the length and type of the symbol at the point. Point is not moved.
--------------------------------------------------------------------------------------------------*/
-static symType_t NvNextSymbol(const sNedLanguage_t *pLang, const sNedPoint_t sPoint, long *pLen)
-{
-  long                  len;
-
-  // nothing to display, 0 length
-  if(*pLen == 0)
-    return SYMTYPE_TEXT;
-
-  // if line comment, the rest of the line belongs to the comment.
-  len = NvInWordList(pLang->aszLineComments, &sPoint, *pLen, FALSE);
-  if(len > 0)
-  {
-    return SYMTYPE_COMMENT;
-  }
-
-  // check for keyword
-  len = NvInWordList(pLang->aszKeywords, &sPoint, *pLen, TRUE);
-  if(len > 0)
-  {
-    *pLen = len;
-    return SYMTYPE_KEYWORD;
-  }
-
-  // check for numeric and string constants
-  len = NvNumberLen(sPoint);
-  if(len > 0)
-  {
-    *pLen = len;
-    return SYMTYPE_CONSTANT;
-  }
-  len = NvStringLen(sPoint, NedLangIsTxt(pLang));
-  if(len > 0)
-  {
-    *pLen = len;
-    return SYMTYPE_CONSTANT;
-  }
-
-  // OK, not a comment, keyword, constant or string, skip until another possible one
-  len = NvSkipOther(sPoint);
-  FlyAssert(len > 0);
-  *pLen = len;
-  return SYMTYPE_TEXT;
-}
-
-/*-------------------------------------------------------------------------------------------------
   Draw a line of text from the buffer into the window. Duties:
 
   1. Draw syntax colors
@@ -621,13 +410,14 @@ static symType_t NvNextSymbol(const sNedLanguage_t *pLang, const sNedPoint_t sPo
   @ingroup  ned_edit
   @param    hView         handle to the view
   @param    row           0-n, the row in the editor window (not line in file)
-  @param    leftCol       zero-based left column (0-n), unlike the sNedFile_t 1 based column
-  @param    pLang         language, used for tabSize and keyword look-up
+  @param    pFile         file, used for leftCol and the syntax state cache
   @param    sPoint        start of line (which may be off-screen to the left)
+  @param    pState        syntax state at start of line (e.g. inside a block comment)
 
   @return   none
 -------------------------------------------------------------------------------------------------*/
-static void NvPrintLine(hNedView_t hView, unsigned row, const sNedFile_t *pFile, const sNedLanguage_t *pLang, sNedPoint_t sPoint)
+static void NvPrintLine(hNedView_t hView, unsigned row, const sNedFile_t *pFile, sNedPoint_t sPoint,
+                        const nedSynState_t *pState)
 {
   const sNedView_t   *pView = hView;
   uint8_t             szSymbol[NEDWIN_MAX_COLS + NEDCFG_MAX_INDENT + 1];
@@ -642,8 +432,9 @@ static void NvPrintLine(hNedView_t hView, unsigned row, const sNedFile_t *pFile,
   long                leftCol;    // 0-n (unlike pFile->leftCol whiuch is 1-n)
   long                i;
   long                symOffset;
-  symType_t           symType;
+  nedSynType_t        symType;
   fflyAttr_t           attr;
+  sNedSynLine_t       sSynLine;
 
   FlyAssert(row < pView->editRows);
 
@@ -658,18 +449,19 @@ static void NvPrintLine(hNedView_t hView, unsigned row, const sNedFile_t *pFile,
   // of screen
   NedWinGoto(ROW_EDIT + row, 0);
   col = 0;
+  NedSyntaxLineBegin(&sSynLine, pFile->hSyntax, &sPoint, pState);
   while((lineLen > 0) && (col < leftCol + pView->screenCols))
   {
     // get length of symbol (which may be longer than screen width)
-    lenSymbol = lineLen;
-    symType   = NvNextSymbol(pLang, sPoint, &lenSymbol);
+    if(!NedSyntaxLineNext(&sSynLine, &lenSymbol, &symType))
+      break;
 
     // get color based on symbol type
-    if(symType == SYMTYPE_COMMENT)
+    if(symType == NEDSYN_COMMENT)
       attr = pView->pTheme->comment;
-    else if(symType == SYMTYPE_KEYWORD)
+    else if(symType == NEDSYN_KEYWORD)
       attr = pView->pTheme->keyword;
-    else if(symType == SYMTYPE_CONSTANT)
+    else if(symType == NEDSYN_CONSTANT)
       attr = pView->pTheme->constant;
     else
       attr = pView->pTheme->text;
@@ -961,6 +753,9 @@ void NedViewDraw(hNedView_t hView, const sNedFile_t *pFile)
   const sNedLanguage_t   *pLang;
   sNedView_t             *pView = hView;
   sNedPoint_t             sLine;
+  sNedPoint_t             sNext;
+  nedSynState_t           state;
+  nedSynState_t           stateNext;
   unsigned                row;
 
   NedLogPrintfEx(NEDLOG_VIEW, "NedViewDraw(%s)  pFile->topLine %ld, curLine %ld, curCol %ld, leftCol %ld, fInSelect %u\n", 
@@ -968,23 +763,28 @@ void NedViewDraw(hNedView_t hView, const sNedFile_t *pFile)
 
   NedViewPickView(hView);
 
-  // start at topline
-  NedPointInit(&sLine, pFile->pBufHead);
-  NedPointLineGoto(&sLine, pFile->topLine);
-  NedPointLineBeg(&sLine);
+  // start at topline, getting the syntax state there (e.g. in a block comment that began above)
+  pLang = NedLangGet(NedFilePath(pFile));
+  NedSyntaxStateAtLine(pFile->hSyntax, pLang, pFile->topLine, &sLine, &state);
 
   row = 0;
-  pLang = NedLangGet(NedFilePath(pFile));
   pView->tabSize = pFile->tabSize;
   while(row < pView->editRows)
   {
-    // print the line and on to next
-    if(pView->pDirtyRows[row] == NEDVIEW_DIRTY)
+    // state at start of next line
+    sNext     = sLine;
+    stateNext = state;
+    NedSyntaxLineScan(pFile->hSyntax, &sNext, &stateNext);
+
+    // print the line if invalidated, or if an edit above changed its syntax state
+    if(pView->pDirtyRows[row] == NEDVIEW_DIRTY || !NedSyntaxStateIsSame(&pView->pRowState[row], &state))
     {
-      NvPrintLine(hView, row, pFile, pLang, sLine);
+      NvPrintLine(hView, row, pFile, sLine, &state);
       pView->pDirtyRows[row] = NEDVIEW_CLEAN;
+      pView->pRowState[row]  = state;
     }
     ++row;
+    state = stateNext;
     if(!NedPointLineNext(&sLine))   // if we hit end of file, then move on to blank llines
       break;
   }
