@@ -268,7 +268,7 @@ static const pfnNedCmd_t maNedGotoMenuCommands[NumElements(maNedGotoMenuItems)] 
 // see also NedKeyMap.h, as any MenuItem with -> must be mapped
 static sNedMenuItem_t maNedOptionMenuItems[] =
 {
-  { "Re_draw Screen",           FLY_KEY_FN2    },
+  { "Re_draw Screen",           FLY_KEY_ALT_SPACE },
   { "_Record Macro",            FLY_KEY_CTRL_Q },
   { "Play _Macro",              FLY_KEY_CTRL_P },
   { "Map _Keys->",              FLY_KEY_NONE   },  // see also NEDOPTION_INDEX_MAP_KEYS in NedKeyMap.h

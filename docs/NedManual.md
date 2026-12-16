@@ -123,8 +123,7 @@ $ cp ned ~/bin # you might need sudo cp ned ~/bin depending on your system setup
 
 Ned needs no project files, and operates by default without one.
 
-But if you want to use other color themes or settings, or have a list of project folders, you need a
-ned project file.
+But if you want to use other color themes or settings, or have a list of project folders, you need at least one project file.
 
 A project file is called `ned.json` and contains:
 
@@ -137,14 +136,16 @@ A project file is called `ned.json` and contains:
 * keyMap - map of which keys perform which commands
 * language - A list of language specific settings, such as tabSize and file extensions
 
-Ned searches for project files in the current folder, then all the way up to the `$HOME` folder. So
+You can open the project file like any other source file and even change it manually. To understand JSON, a common format, see <https://www.json.org/json-en.html>
+
+I usually start by making a global project file as a default. The `-p` informs Ned where to find the project file, and can be folder where you have file create, read and write access.
+
+Ned searches for project files in the current folder, then all the way up to the root folder. So
 if you are in a subfolder inside of a git project, it will find that project folder and ignore the
 global one.
 
-I usually start by making a global project file as a default.
-
 ```bash
-$ ned -p ~
+$ ned -p ~   # create a project file in $HOME folder
 ```
 
 To make a project folder in your git or other project, use:
@@ -153,6 +154,10 @@ To make a project folder in your git or other project, use:
 $ cd my-git-project/
 $ ned -p .
 ```
+
+Note: You can use the `-p` to specify a folder that contains experimental project files, to see if you like the theme colors and file options.
+
+Ned only saves the deltas (changes) from what is build into Ned. In this way, the project file doesn't look so cluttered.
 
 ### 1.6 - Ned Error Files
 
