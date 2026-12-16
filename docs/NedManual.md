@@ -770,7 +770,7 @@ options menu directly from the Editor.
 
 ```txt
 +---------------------------+
-| Redraw Screen         Fn2 |
+| Redraw Screen   Alt-Space |
 | Record Macro       Ctrl-Q |
 | Play Macro         Ctrl-P |
 | Map Keys->                |

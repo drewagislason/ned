@@ -94,3 +94,16 @@ Ctrl-Alt-Shift-PgDn	~^$F72D	\033[6;8~	xterm modifier 8 (Control+Option+Shift)
 # Shift-End	$F72B	\033[1;2F	xterm modifier 2 (Shift)
 # Shift-PgUp	$F72C	\033[5;2~	xterm modifier 2 (Shift)
 # Shift-PgDn	$F72D	\033[6;2~	xterm modifier 2 (Shift)
+
+# ---- Option letter keys that macOS turns into characters (U.S. layout) ----
+# Option-E, Option-I, Option-N and Option-U are dead keys: macOS holds the accent and sends
+# nothing until the next key, so flylibc never sees an Alt key. Option-Y sends the yen sign,
+# which FlyKey does not recognize. A profile binding sends ESC + the letter instead, which
+# FlyKey decodes as Alt-E, Alt-I, Alt-N, Alt-U and Alt-Y.
+# Letter keys use the ASCII hex of the lowercase letter: 0065 = e, 0069 = i, 006E = n,
+# 0075 = u, 0079 = y.
+Alt-E	~0065	\033e	macOS dead key (acute accent); FlyKey decodes ESC e as Alt-E
+Alt-I	~0069	\033i	macOS dead key (circumflex); FlyKey decodes ESC i as Alt-I
+Alt-N	~006E	\033n	macOS dead key (tilde); FlyKey decodes ESC n as Alt-N
+Alt-U	~0075	\033u	macOS dead key (diaeresis); FlyKey decodes ESC u as Alt-U
+Alt-Y	~0079	\033y	macOS Option-Y sends the yen sign; FlyKey decodes ESC y as Alt-Y
