@@ -636,11 +636,9 @@ static int NmExists(const char *szDir, const char *szFile, char *szOut, size_t o
 static void NmUsage(void)
 {
   printf("nedmap - generate Markdown tables for docs/NedManual.md from the ned source\n");
-  printf("usage: nedmap -k | -c [-s <ned_src_dir>] [-f <flylibc_dir>]\n");
+  printf("usage: nedmap -k | -c\n");
   printf("  -k   keymap table for \"2.7 Default Key Binding Quick Reference\"\n");
   printf("  -c   command list table for \"5.1 - Ned Command List\"\n");
-  printf("  -s   ned src folder (default: src or ../src)\n");
-  printf("  -f   flylibc folder (default: <ned_src_dir>/../../flylibc)\n");
 }
 
 int main(int argc, char *argv[])
@@ -660,10 +658,11 @@ int main(int argc, char *argv[])
       mode = 'k';
     else if(strcmp(argv[i], "-c") == 0 && mode == 0)
       mode = 'c';
-    else if(strcmp(argv[i], "-s") == 0 && i + 1 < argc)
-      szSrc = argv[++i];
-    else if(strcmp(argv[i], "-f") == 0 && i + 1 < argc)
-      szFly = argv[++i];
+    else if(strcmp(argv[i], "--help") == 0)
+    {
+      NmUsage();
+      return 1;
+    }
     else
     {
       fprintf(stderr, "nedmap: bad argument %s\n", argv[i]);
