@@ -873,31 +873,37 @@ Use Options/Map Keys..." to map hotkeys to commands.
 
 ### 5.1 - Ned Command List
 
-Command              | Command           | Command                | Command          | Command
-:------------------- | :---------------- | :--------------------- | :--------------- | :-------------------
-BookmarkClearAll     | BookmarkNext      | BookmarkPrev           | BookmarkToggle   | CursorUp
-CursorUpSelect       | CursorDown        | CursorDownSelect       | CursorLeft       | CursorLeftSelect
-CursorRight          | CursorRightSelect | CursorTop              | CursorTopSelect  | CursorBottom
-CursorBottomSelect   | CursorHome        | CursorHomeSelect       | CursorEnd        | CursorEndSelect
-CursorPgUp           | CursorPgUpSelect  | CursorPgDn             | CursorPgDnSelect | CursorWordLeft
-CursorWordLeftSelect | CursorWordRight   | CursorWordRightSelect  | Debug            | DoNothing
-EditBackspace        | EditCopy          | EditCut                | EditCutEol       | EditCutLine
-EditCutWord          | EditDelete        | EditEnter              | EditIndent       | EditInsertSelf
-EditPaste            | EditPbCopy        | EditPbPaste            | EditRedo         | EditSortLines
-EditToggleCase       | EditToggleComment | EditUndent             | EditUndo         | EditWrapText
-ExitSaveAll          | ExitSaveAsk       | ExitSaveNone           | FileClose        | FileCloseAll
-FileNew              | FileNextOpen      | FilePrevOpen           | FileOpen         | FileOpenRecent
-FileOpenWildcard     | FileRevert        | FileSave               | FileSaveAs       | FileSaveAll
-FileToggleRdOnly     | Help              | HelpAbout              | HelpDateTime     | MacroRecord
-MacroPlay            | MenuFile          | MenuEdit               | MenuSearch       | MenuGoto
-MenuOption           | MenuWindow        | MenuHelp               | MoveCenter       | MoveErrNext
-MoveErrPrev          | MoveFunctionDown  | MoveFunctionDownSelect | MoveFunctionUp   | MoveFunctionUpSelect
-MoveGotoLine         | MoveMatchBrace    | MovePosNext            | MovePosPrev      | MoveScrollUp
-MoveScrollDown       | MoveToDefinition  | ProjectFolders         | RedrawScreen     | Replace
-ReplaceProject       | SearchAgain       | SearchBackward         | SearchForward    | SearchOptions
-SearchProject        | SelectAll         | SelectLine             | SelectOff        | SelectToggle
-SelectWord           | SettingsCrLf      | SettingsEdit           | SettingsFactory  | SettingsMapKeys
-SettingsTab          | SettingsTheme     | SettingsWrap           | ViewKeyBindings  | .
+Command              | Command              | Command                | Command
+:------------------- | :------------------- | :--------------------- | :--------------------
+BookmarkClearAll     | BookmarkPrev         | BookmarkNext           | BookmarkToggle
+CursorUp             | CursorUpSelect       | CursorDown             | CursorDownSelect
+CursorLeft           | CursorLeftSelect     | CursorRight            | CursorRightSelect
+CursorTop            | CursorTopSelect      | CursorBottom           | CursorBottomSelect
+CursorHome           | CursorHomeSelect     | CursorEnd              | CursorEndSelect
+CursorPgUp           | CursorPgUpSelect     | CursorPgDn             | CursorPgDnSelect
+CursorWordLeft       | CursorWordLeftSelect | CursorWordRight        | CursorWordRightSelect
+Debug                | DoNothing            | EditBackspace          | EditCopy
+EditCut              | EditCutEol           | EditCutLine            | EditCutWord
+EditDelete           | EditEnter            | EditIndent             | EditInsertSelf
+EditPaste            | EditPbCopy           | EditPbPaste            | EditRedo
+EditSortLines        | EditToggleCase       | EditToggleComment      | EditUndent
+EditUndo             | EditWrapText         | ExitSaveAll            | ExitSaveAsk
+ExitSaveNone         | FileClose            | FileCloseAll           | FileNew
+FileNextOpen         | FilePrevOpen         | FileOpen               | FileOpenRecent
+FileOpenWildcard     | FileRevert           | FileSave               | FileSaveAs
+FileSaveAll          | FileToggleRdOnly     | Help                   | HelpAbout
+HelpDateTime         | MacroRecord          | MacroPlay              | MenuFile
+MenuEdit             | MenuSearch           | MenuGoto               | MenuOption
+MenuWindow           | MenuHelp             | MoveCenter             | MoveErrNext
+MoveErrPrev          | MoveFunctionDown     | MoveFunctionDownSelect | MoveFunctionUp
+MoveFunctionUpSelect | MoveGotoLine         | MoveMatchBrace         | MovePosNext
+MovePosPrev          | MoveScrollDown       | MoveScrollUp           | MoveToDefinition
+ProjectFolders       | RedrawScreen         | Replace                | ReplaceProject
+SearchAgain          | SearchBackward       | SearchForward          | SearchOptions
+SearchProject        | SelectAll            | SelectLine             | SelectOff
+SelectToggle         | SelectWord           | SettingsCrLf           | SettingsEdit
+SettingsFactory      | SettingsMapKeys      | SettingsTab            | SettingsTheme
+SettingsWrap         | ViewKeyBindings      |                        | .
 
 Total commands: 114
 

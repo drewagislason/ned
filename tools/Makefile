@@ -20,9 +20,9 @@ CFLAGS = -Wall -Werror -o
 FLYLIBC ?= ../../flylibc
 INCLUDE=-I. -I../inc -I$(FLYLIBC)/inc
 
-.PHONY: clean 
+.PHONY: clean nedmap
 
-all: file2c sizes termcolors
+all: file2c nedmap sizes termcolors
 
 clean:
 	rm -f file2c
@@ -30,6 +30,7 @@ clean:
 	rm -f termcolors
 	rm -f sysname
 	rm -f *.o
+	rm -f nedmap
 
 file2c: file2c.c
 	$(CC) $< $(CFLAGS) $@
@@ -42,3 +43,8 @@ termcolors: termcolors.c FlyAnsi.o
 
 FlyAnsi.o: $(FLYLIBC)/lib/FlyAnsi.c
 	$(CC) -c $(INCLUDE) $< $(CFLAGS) FlyAnsi.o
+
+# nedmap reads src/NedKeyMap.c and src/NedCmd.c and prints the Markdown tables for
+# docs/NedManual.md 2.7 (-k) and 5.1 (-c). Not part of "all".
+nedmap: nedmap.c $(FLYLIBC)/lib/FlyKey.c $(FLYLIBC)/lib/FlySignal.c
+	$(CC) $(INCLUDE) nedmap.c $(FLYLIBC)/lib/FlyKey.c $(FLYLIBC)/lib/FlySignal.c $(CFLAGS) $@
