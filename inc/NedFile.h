@@ -97,7 +97,7 @@ bool_t        NedFileLoad         (sNedFile_t *pFile);
 void          NedFileDetectType   (sNedFile_t *pFile);
 bool_t        NedFileSave         (sNedFile_t *pFile);
 void          NedFileClear        (sNedFile_t *pFile);
-bool_t        NedFileIsBinary     (const sNedFile_t *pFile);
+//bool_t        NedFileIsBinary     (const sNedFile_t *pFile);
 unsigned      NedFileUniqueId     (const sNedFile_t *pFileList);
 long          NedFileSize         (const sNedFile_t *pFile);
 const char   *NedFileUniqueName   (const sNedFile_t *pFileList, const char *szExt);

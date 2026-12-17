@@ -505,6 +505,7 @@ void NedFileFreeAll(sNedFile_t *pFileList)
   }
 }
 
+#if 0
 /*!------------------------------------------------------------------------------------------------
   Return TRUE if file is binary (non-ascii chars)
 
@@ -531,6 +532,7 @@ bool_t NedFileIsBinary(const sNedFile_t *pFile)
 
   return FALSE;
 }
+#endif
 
 /*-------------------------------------------------------------------------------------------------
   Detect the file type of the loaded file contents.
