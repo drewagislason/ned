@@ -41,6 +41,7 @@ typedef struct
   bool_t            fHardTabs;
   unsigned          tabSize;
   bool_t            fCrLf;
+  nedFileType_t     fileType;
   const nedTheme_t *pTheme;
 } sNedStatusBar_t;
 
@@ -112,16 +113,20 @@ void NedStatusBarShow(void)
   static const char szCrLf[]        = "CrLf";
   static const char szLf[]          = "Lf";
   static const char szMacro[]       = "[MACRO]";        // record macro
-  static const char szTabOpts[]     = "Tabs %u %s";    // Tabs: 8 CrLf
-  static const char szHTabOpts[]    = "HTab %u %s";    // HTab: 8 CrLf
+  static const char szTabOpts[]     = "Tabs %u %s%s";   // Tabs: 8 A-CrLf
+  static const char szHTabOpts[]    = "HTab %u %s%s";   // HTab: 8 A-CrLf
+  static const char szAscii[]       = "";               // file types
+  static const char szUtf8[]        = "Utf8-";
+  static const char szBinary[]      = "Bin-";
   static const char szRightFields[] = "%*ld:%-*ld%s";
   char              aSearchOpts[4];
-  char              szTabInfo[13];                      // Tab: 16 CrLf
+  char              szTabInfo[17];                      // HTab 8 Bin-CrLf
   char              cFileOpt;
   unsigned          rightCols;      // for NED string
   unsigned          rowCols;        // # chars in cursor line, e.g. "1234" is 4
   unsigned          colCols;        // # chars in cursor col, e.g. "567" is 3
-  unsigned          tabCols;        // "Tabs 2 Lf" is 9
+  unsigned          tabCols;        // "Tabs 2 A-Lf" is 11
+  const char       *szType;
   unsigned          width;
   unsigned          cols;
 
@@ -164,7 +169,14 @@ void NedStatusBarShow(void)
     colCols = 4;
 
   // determine # of columns for tab fields
-  sprintf(szTabInfo, m_sStatusBar.fHardTabs ? szHTabOpts : szTabOpts, m_sStatusBar.tabSize, m_sStatusBar.fCrLf ? szCrLf : szLf);
+  // file type prefix on the line ending indicator: A-Lf, 8-Lf or Bin-Lf (or CrLf)
+  if(m_sStatusBar.fileType == NEDFILE_TYPE_UTF8)
+    szType = szUtf8;
+  else if(m_sStatusBar.fileType == NEDFILE_TYPE_BINARY)
+    szType = szBinary;
+  else
+    szType = szAscii;
+  sprintf(szTabInfo, m_sStatusBar.fHardTabs ? szHTabOpts : szTabOpts, m_sStatusBar.tabSize, szType, m_sStatusBar.fCrLf ? szCrLf : szLf);
   tabCols = strlen(szTabInfo);
   if(m_sStatusBar.opts & NEDSTAT_OPT_MACRO)
     sprintf(szTabInfo, "%*s", tabCols, szMacro);
@@ -263,6 +275,18 @@ void NedStatusBarSetTab(bool_t fHardTabs, unsigned tabSize, bool_t fCrLf)
   m_sStatusBar.tabSize    = tabSize;
   m_sStatusBar.fCrLf      = fCrLf;
 } 
+
+/*!------------------------------------------------------------------------------------------------
+  Set file type shown as a prefix on the line ending indicator (A-, 8- or Bin-)
+
+  @ingroup  ned_msg
+  @param    fileType    NEDFILE_TYPE_ASCII, NEDFILE_TYPE_UTF8 or NEDFILE_TYPE_BINARY
+  @returns  none
+*///-----------------------------------------------------------------------------------------------
+void NedStatusBarSetFileType(nedFileType_t fileType)
+{
+  m_sStatusBar.fileType = fileType;
+}
 
 /*!------------------------------------------------------------------------------------------------
   Set message bar color theme

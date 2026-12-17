@@ -532,6 +532,172 @@ bool_t NedFileIsBinary(const sNedFile_t *pFile)
   return FALSE;
 }
 
+/*-------------------------------------------------------------------------------------------------
+  Detect the file type of the loaded file contents.
+
+  ASCII:  every byte is 0x01-0x7f (no high bit set, no NUL bytes). CR and LF are ASCII.
+  Binary: any NUL (0x00) byte, or any bad UTF-8 sequence
+  UTF-8:  valid UTF-8 with at least one multibyte character
+
+  A multibyte character is a lead byte 110xxxxx, 1110xxxx or 11110xxx followed by the right number
+  of 10xxxxxx continuation bytes. Overlong forms, surrogates (U+D800-U+DFFF) and code points above
+  U+10FFFF are not valid UTF-8.
+-------------------------------------------------------------------------------------------------*/
+static nedFileType_t NfDetectType(const sNedFile_t *pFile)
+{
+  const sNedBuffer_t *pBuf;
+  unsigned            i;
+  unsigned            n;          // continuation bytes still expected
+  unsigned            len;        // continuation bytes in this character
+  uint8_t             lead;       // lead byte of this character
+  uint8_t             b;
+  bool_t              fFirst;     // next continuation byte is the first of the character
+  bool_t              fMulti = FALSE;
+
+  n = 0;
+  for(pBuf = NedFileBuf(pFile); pBuf; pBuf = pBuf->pNext)
+  {
+    for(i = 0; i < pBuf->len; ++i)
+    {
+      b = pBuf->aData[i];
+
+      // continuation byte of a multibyte character
+      if(n > 0)
+      {
+        if((b & 0xc0) != 0x80)
+          return NEDFILE_TYPE_BINARY;
+
+        // first continuation byte: reject overlong forms, surrogates and > U+10FFFF
+        if(fFirst)
+        {
+          if((len == 2) && ((lead == 0xe0 && b < 0xa0) || (lead == 0xed && b > 0x9f)))
+            return NEDFILE_TYPE_BINARY;
+          if((len == 3) && ((lead == 0xf0 && b < 0x90) || (lead == 0xf4 && b > 0x8f)))
+            return NEDFILE_TYPE_BINARY;
+        }
+        fFirst = FALSE;
+        --n;
+        continue;
+      }
+
+      // NUL byte: binary
+      if(b == 0)
+        return NEDFILE_TYPE_BINARY;
+
+      // ASCII byte
+      if(b < 0x80)
+        continue;
+
+      // lead byte gives the number of continuation bytes
+      if(b >= 0xc2 && b <= 0xdf)
+        n = 1;
+      else if(b >= 0xe0 && b <= 0xef)
+        n = 2;
+      else if(b >= 0xf0 && b <= 0xf4)
+        n = 3;
+      else
+        return NEDFILE_TYPE_BINARY;   // stray continuation, overlong lead c0/c1, or f5-ff
+      lead   = b;
+      len    = n;
+      fFirst = TRUE;
+      fMulti = TRUE;
+    }
+  }
+
+  // truncated multibyte character at end of file
+  if(n > 0)
+    return NEDFILE_TYPE_BINARY;
+
+  return fMulti ? NEDFILE_TYPE_UTF8 : NEDFILE_TYPE_ASCII;
+}
+
+/*!------------------------------------------------------------------------------------------------
+  Detect the file type (ASCII, UTF-8 or binary) of the raw file contents in pFile->pBufHead, and
+  prepare the contents for display and editing:
+
+  ASCII:        convert CR/LF to LF if the file uses CR/LF line endings
+  UTF-8/binary: replace the contents with a hex dump, and make the file read only
+                (for now UTF-8 files are shown as a hex dump, same as binary files)
+
+  Sets fileType, fIsBinary, fRdOnly and fCrLf. Used by NedFileLoad() and by Revert.
+
+  @ingroup    ned_file
+  @param      pFile         pointer to file whose buffer holds the raw file contents
+
+  @return     none
+*///-----------------------------------------------------------------------------------------------
+void NedFileDetectType(sNedFile_t *pFile)
+{
+  sNedBuffer_t     *pBufHead;
+  sNedPoint_t       sPointTo;
+  sNedPoint_t       sPointFrom;
+
+  FlyAssert(NedFileIsFile(pFile));
+
+  // detect ASCII, UTF-8 or binary (shown on the status bar), and line endings, from the raw bytes
+  pFile->fileType = NfDetectType(pFile);
+  pFile->fCrLf = NedBufSearch(pFile->pBufHead, '\r', NULL) ? TRUE : FALSE;
+
+  // UTF-8 or binary file: show as a hex dump, read only
+  if(pFile->fileType != NEDFILE_TYPE_ASCII)
+  {
+    NedLogPrintfEx(NEDLOG_FILE, "File %s Is %s, id %u\n", NedFilePath(pFile),
+        (pFile->fileType == NEDFILE_TYPE_UTF8) ? "UTF-8" : "Binary", pFile->pBufHead->id);
+    pBufHead = NedBufNew(pFile->pBufHead->id);
+    if(pBufHead)
+    {
+      NedPointInit(&sPointTo, pBufHead);
+      NedPointInit(&sPointFrom, pFile->pBufHead);
+    }
+    if(pBufHead && NedPointDumpToPoint(&sPointTo, 0, &sPointFrom, NedPointFileSize(&sPointFrom)))
+    {
+      NedBufChainFree(pFile->pBufHead);
+      pFile->pBufHead = pBufHead;
+
+      // the syntax cache still points at the old buffer chain, so rebuild it for the new one
+      NedSyntaxFree(pFile->hSyntax);
+      pFile->hSyntax = NedSyntaxNew(pBufHead);
+      NedPointInit(&pFile->sCursor, pBufHead);
+      pFile->fRdOnly    = TRUE;
+      pFile->fIsBinary  = TRUE;
+    }
+    else if(pBufHead)
+      NedBufFree(pBufHead);
+  }
+
+  // ASCII file
+  else
+  {
+    // was a hex dump (e.g. Revert of a file that changed from binary to ASCII): editable again,
+    // unless the file itself is read only
+    if(pFile->fIsBinary)
+    {
+      pFile->fIsBinary = FALSE;
+      pFile->fRdOnly   = pFile->sInfo.fRdOnly;
+    }
+
+    if(pFile->fCrLf)
+      NedBufCrLfToLf(pFile->pBufHead);
+
+    // determine tab-type and size
+    if(NedBufSearch(pFile->pBufHead, '\t', NULL))
+    {
+      pFile->fHardTabs = TRUE;
+    }
+    else
+    {
+      NedPointInit(&sPointFrom, pFile->pBufHead);
+      pFile->tabSize   = NedPointFileIndent(&sPointFrom);
+      pFile->fHardTabs = FALSE;
+    }
+
+    NedLogPrintfEx(NEDLOG_FILE, "  loaded file %s, fCrLf %u, fHardTabs %u, tabSize %u\n",
+        pFile->sInfo.szFullPath, pFile->fCrLf, pFile->fHardTabs, pFile->tabSize);
+    if(NedLogMaskGet() & NEDLOG_FILE)
+      NedBufLogDumpChain(pFile->pBufHead, 16);
+  }
+}
+
 /*!------------------------------------------------------------------------------------------------
   Load the file into memory. Assumes a buffer (perhaps empty) has already been allocated for the
   file. Used to load the initial file, revert or to reload a file changed outside the editor.
@@ -547,9 +713,6 @@ bool_t NedFileIsBinary(const sNedFile_t *pFile)
 bool_t NedFileLoad(sNedFile_t *pFile)
 {
   nedErr_t          err;
-  sNedBuffer_t     *pBufHead;
-  sNedPoint_t       sPointTo;
-  sNedPoint_t       sPointFrom;
 
   FlyAssert(NedFileIsFile(pFile));
 
@@ -560,62 +723,7 @@ bool_t NedFileLoad(sNedFile_t *pFile)
   err = NedBufFileLoad(pFile->pBufHead, NedFilePath(pFile), NULL);
   if(err == NEDERR_NONE)
   {
-    // binary file
-    if(NedFileIsBinary(pFile))
-    {
-      NedLogPrintfEx(NEDLOG_FILE, "File %s Is Binary, id %u\n", NedFilePath(pFile), pFile->pBufHead->id);
-      pBufHead = NedBufNew(pFile->pBufHead->id);
-      if(pBufHead)
-      {
-        NedPointInit(&sPointTo, pBufHead);
-        NedPointInit(&sPointFrom, pFile->pBufHead);
-      }
-      if(pBufHead && NedPointDumpToPoint(&sPointTo, 0, &sPointFrom, NedPointFileSize(&sPointFrom)))
-      {
-        NedBufChainFree(pFile->pBufHead);
-        pFile->pBufHead = pBufHead;
-
-        // the syntax cache still points at the old buffer chain, so rebuild it for the new one
-        NedSyntaxFree(pFile->hSyntax);
-        pFile->hSyntax = NedSyntaxNew(pBufHead);
-        NedPointInit(&pFile->sCursor, pBufHead);
-        pFile->fRdOnly    = TRUE;
-        pFile->fIsBinary  = TRUE;
-      }
-      else if(pBufHead)
-        NedBufFree(pBufHead);
-    }
-
-    // source file
-    else
-    {
-      if(NedBufSearch(pFile->pBufHead, '\r', NULL))
-      {
-        pFile->fCrLf = TRUE;
-        NedBufCrLfToLf(pFile->pBufHead);
-      }
-      else
-      {
-        pFile->fCrLf = FALSE;
-      }
-
-      // determine tab-type and size
-      if(NedBufSearch(pFile->pBufHead, '\t', NULL))
-      {
-        pFile->fHardTabs = TRUE;
-      }
-      else
-      {
-        NedPointInit(&sPointFrom, pFile->pBufHead);
-        pFile->tabSize   = NedPointFileIndent(&sPointFrom);
-        pFile->fHardTabs = FALSE;
-      }
-
-      NedLogPrintfEx(NEDLOG_FILE, "  loaded file %s, fCrLf %u, fHardTabs %u, tabSize %u\n",
-          pFile->sInfo.szFullPath, pFile->fCrLf, pFile->fHardTabs, pFile->tabSize);
-      if(NedLogMaskGet() & NEDLOG_FILE)
-        NedBufLogDumpChain(pFile->pBufHead, 16);
-    }
+    NedFileDetectType(pFile);
   }
 
   NedLogPrintfEx(NEDLOG_FILE, "  err %u\n", err);

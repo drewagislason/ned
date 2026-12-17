@@ -619,6 +619,9 @@ void NedCmdFileRevert(void)
 {
   sNedFile_t     *pFile = NedEditorFileCur();
   sNedBuffer_t   *pBufHead;
+  sNedBuffer_t   *pBufOld;
+  bool_t          fHardTabs;
+  unsigned        tabSize;
   long            fileSize = 0L;
   long            curLine;
   long            curCol;
@@ -637,23 +640,23 @@ void NedCmdFileRevert(void)
       // remember/remove things from old buffer chain
       curLine = NedPointLineGet(&pFile->sCursor, &curCol);
 
-      // autodetect CR/LF
+      pBufOld = pFile->pBufHead;
       pFile->pBufHead = pBufHead;
 
       // the syntax cache still points at the old buffer chain, so rebuild it for the new one
       NedSyntaxFree(pFile->hSyntax);
       pFile->hSyntax = NedSyntaxNew(pBufHead);
-      if(NedBufSearch(pFile->pBufHead, '\r', NULL))
-      {
-        pFile->fCrLf = TRUE;
-        NedBufCrLfToLf(pFile->pBufHead);
-      }
-      else
-      {
-        pFile->fCrLf = FALSE;
-      }
+      NedBufChainFree(pBufOld);
 
-      NedPointInit(&pFile->sCursor, pBufHead);
+      // re-detect ASCII, UTF-8 or binary, and line endings, as NedFileLoad() does.
+      // Revert keeps the file's tab settings, as it always has
+      fHardTabs = pFile->fHardTabs;
+      tabSize   = pFile->tabSize;
+      NedFileDetectType(pFile);
+      pFile->fHardTabs = fHardTabs;
+      pFile->tabSize   = tabSize;
+
+      NedPointInit(&pFile->sCursor, pFile->pBufHead);
       NedPointGotoLineCol(&pFile->sCursor, curLine, curCol);
       pFile->sSelect = pFile->sCursor;
       pFile->fDirty = pFile->fSaveAs = pFile->fInSelect = FALSE;

@@ -600,6 +600,7 @@ void NedEditorUpdateStatusBar(void)
   NedStatusBarSetOpts(opts);
   NedStatusBarSetRowCol(pFile->curLine, pFile->curCol);
   NedStatusBarSetTab(pFile->fHardTabs, pFile->tabSize, pFile->fCrLf);
+  NedStatusBarSetFileType(pFile->fileType);
   NedStatusBarSetFile(NedFilePath(pFile));
   NedStatusBarShow();
 }

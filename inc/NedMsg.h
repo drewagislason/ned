@@ -29,6 +29,7 @@
 #include "Ned.h"
 #include "NedTheme.h"
 #include "NedUtilStr.h"
+#include "NedFile.h"
 
 // bitmap of options
 typedef unsigned  nedStatOpts_t;    // see NedPoint.h, they must match for SEARCH_MASK options
@@ -53,6 +54,7 @@ nedStatOpts_t NedStatusBarGetOpts     (void);
 void          NedStatusBarSetFile     (const char *szFilePath);
 void          NedStatusBarSetRowCol   (long row, long col);
 void          NedStatusBarSetTab      (bool_t fHardTabs, unsigned tabSize, bool_t fCrLf);
+void          NedStatusBarSetFileType (nedFileType_t fileType);
 void          NedStatusBarSetTheme    (const nedTheme_t *pTheme);
 
 void          NedMsgClear             (void);

@@ -858,6 +858,19 @@ The search options are only visible when searching or replacing. They are, in or
 sensitive, wrAp, Whole Word, or `[CAW]`. File status will be `[*]` to indicate the file is
 modified, or `[R]` to indicate file is read-only.
 
+The last field shows the tab size (`Tabs` for soft tabs, `HTab` for hard tabs), preceded by the
+file type and followed by the line endings:
+
+- `A-` ASCII: every byte is 0x01-0x7F (no byte has the high bit set, and there are no NUL bytes).
+  CR and LF are ASCII, so files with CRLF line endings are ASCII.
+- `8-` UTF-8: valid UTF-8 with at least one multibyte character.
+- `Bin-` Binary: contains a NUL (0x00) byte, or a bad UTF-8 sequence (for example a stray
+  continuation byte, an overlong form, a surrogate, or a truncated sequence).
+
+The line endings are `Lf` or `CrLf`. For example, `Tabs 2 A-Lf`, `Tabs 4 8-CrLf` or `Tabs 2 Bin-Lf`.
+The file type is detected when the file is loaded, and again by `Revert`. UTF-8 and binary files
+are shown as a read-only hex dump.
+
 For example:
 
 ```txt

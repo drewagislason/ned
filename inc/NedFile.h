@@ -42,6 +42,14 @@
 
 #define NEDFILE_SANCHK    11111
 
+// file type, detected by NedFileLoad()
+typedef enum
+{
+  NEDFILE_TYPE_ASCII = 0,     // every byte is 0x01-0x7f
+  NEDFILE_TYPE_UTF8,          // valid UTF-8 with at least one multibyte character
+  NEDFILE_TYPE_BINARY         // has a NUL byte, or a bad UTF-8 sequence
+} nedFileType_t;
+
 // file structure as needed by the editor
 typedef struct sNedFile
 {
@@ -53,6 +61,7 @@ typedef struct sNedFile
   bool_t                fDirty;         // file is changed
   bool_t                fRdOnly;        // file is read only
   bool_t                fIsBinary;      // file is binary (cannot be edited)
+  nedFileType_t         fileType;       // ASCII, UTF-8 or binary, see NedFileLoad()
   bool_t                fCrLf;          // affects NedFileSave()
   bool_t                fHardTabs;      // use hard tabs '\t'
   unsigned              tabSize;        // see NEDCFG_TAB_DEFAULT
@@ -85,6 +94,7 @@ char         *NedFilePath         (const sNedFile_t *pFile);
 void          NedFilePathRename   (sNedFile_t *pFile, const char *szNewPath);
 sNedBuffer_t *NedFileBuf          (const sNedFile_t *pFile);
 bool_t        NedFileLoad         (sNedFile_t *pFile);
+void          NedFileDetectType   (sNedFile_t *pFile);
 bool_t        NedFileSave         (sNedFile_t *pFile);
 void          NedFileClear        (sNedFile_t *pFile);
 bool_t        NedFileIsBinary     (const sNedFile_t *pFile);
