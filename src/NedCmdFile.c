@@ -26,6 +26,7 @@
 #include "NedEditor.h"
 #include "NedEditSubmenu.h"
 #include "NedSettings.h"
+#include "NedSyntax.h"
 
 // common prompts for MsgChoice() and MsgPrintf()
 static const char szSave[]                  = "Save ";
@@ -638,6 +639,10 @@ void NedCmdFileRevert(void)
 
       // autodetect CR/LF
       pFile->pBufHead = pBufHead;
+
+      // the syntax cache still points at the old buffer chain, so rebuild it for the new one
+      NedSyntaxFree(pFile->hSyntax);
+      pFile->hSyntax = NedSyntaxNew(pBufHead);
       if(NedBufSearch(pFile->pBufHead, '\r', NULL))
       {
         pFile->fCrLf = TRUE;

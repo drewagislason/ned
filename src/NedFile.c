@@ -574,6 +574,10 @@ bool_t NedFileLoad(sNedFile_t *pFile)
       {
         NedBufChainFree(pFile->pBufHead);
         pFile->pBufHead = pBufHead;
+
+        // the syntax cache still points at the old buffer chain, so rebuild it for the new one
+        NedSyntaxFree(pFile->hSyntax);
+        pFile->hSyntax = NedSyntaxNew(pBufHead);
         NedPointInit(&pFile->sCursor, pBufHead);
         pFile->fRdOnly    = TRUE;
         pFile->fIsBinary  = TRUE;

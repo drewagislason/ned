@@ -416,6 +416,42 @@ void NedViewFlushAll(hNedView_t hView)
 
   @return   none
 -------------------------------------------------------------------------------------------------*/
+#define NVDUMP_ADDR_LEN   9     // "00008050."
+#define NVDUMP_BAR_COL    60    // column of the first | bar (0-n)
+
+/*-------------------------------------------------------------------------------------------------
+  TRUE if the line at sPoint looks like a hex dump line, e.g.
+
+    00008050. 01 02 00 00 00 5f 70 72  69 6e 74 66 00 00 00 00  |....._printf....|
+
+  A binary file is normally shown as a hex dump, but Revert loads the raw bytes back into it, so
+  the lines of a binary file are not always dump lines.
+-------------------------------------------------------------------------------------------------*/
+static bool_t NvIsDumpLine(sNedPoint_t sPoint)
+{
+  uint8_t     szLine[NVDUMP_BAR_COL + 1];
+  long        lineLen;
+  sNedPoint_t sLineEnd;
+  long        i;
+
+  NedPointLineBeg(&sPoint);
+  sLineEnd = sPoint;
+  NedPointLineEnd(&sLineEnd);
+  lineLen = NedPointDifference(&sPoint, &sLineEnd);
+  if(lineLen <= NVDUMP_BAR_COL)
+    return FALSE;
+  NedPointMemGet(szLine, &sPoint, NVDUMP_BAR_COL + 1);
+  for(i = 0; i < NVDUMP_ADDR_LEN - 1; ++i)
+  {
+    if(!isxdigit(szLine[i]))
+      return FALSE;
+  }
+  return (szLine[NVDUMP_ADDR_LEN - 1] == '.' && szLine[NVDUMP_ADDR_LEN] == ' ' &&
+          szLine[NVDUMP_BAR_COL] == '|') ? TRUE : FALSE;
+}
+
+static void NvPrintDumpLine(hNedView_t hView, unsigned row, const sNedFile_t *pFile, sNedPoint_t sPoint);
+
 static void NvPrintLine(hNedView_t hView, unsigned row, const sNedFile_t *pFile, sNedPoint_t sPoint,
                         const nedSynState_t *pState)
 {
@@ -449,6 +485,13 @@ static void NvPrintLine(hNedView_t hView, unsigned row, const sNedFile_t *pFile,
   // of screen
   NedWinGoto(ROW_EDIT + row, 0);
   col = 0;
+  // binary files are shown as a hex dump, which has its own colors
+  if(pFile->fIsBinary && NvIsDumpLine(sPoint))
+  {
+    NvPrintDumpLine(hView, row, pFile, sPoint);
+    return;
+  }
+
   NedSyntaxLineBegin(&sSynLine, pFile->hSyntax, &sPoint, pState);
   while((lineLen > 0) && (col < leftCol + pView->screenCols))
   {
@@ -542,6 +585,77 @@ static void NvPrintLine(hNedView_t hView, unsigned row, const sNedFile_t *pFile,
     NedPointCharAdvance(&sPoint, lenSymbol);
     lineLen -= lenSymbol;
     col     += printLen;
+  }
+
+  // clear the rest of the line in normal text attribute
+  NedWinSetAttr(pView->pTheme->text);
+  NedWinClearEol();
+}
+
+/*-------------------------------------------------------------------------------------------------
+  Draw one line of a binary file's hex dump, which looks like:
+
+    00008050. 01 02 00 00 00 5f 70 72  69 6e 74 66 00 00 00 00  |....._printf....|
+
+  The address (e.g. 00008050.) is in the constant (numeric) color, the hex bytes and the | bars are
+  in the normal text color, and the decoded text between the | bars is in the comment color. The
+  normal syntax tokenizer is not used, as it would color the hex bytes as numbers or keywords.
+-------------------------------------------------------------------------------------------------*/
+static void NvPrintDumpLine(hNedView_t hView, unsigned row, const sNedFile_t *pFile, sNedPoint_t sPoint)
+{
+  const sNedView_t   *pView = hView;
+  uint8_t             szLine[NEDWIN_MAX_COLS + NEDCFG_MAX_INDENT + 1];
+  sNedPoint_t         sLineEnd;
+  long                lineLen;
+  long                leftCol = pFile->leftCol - 1;
+  long                barEnd;
+  long                i;
+  long                runBeg;
+  long                visBeg;
+  long                visEnd;
+  fflyAttr_t          attr;
+  fflyAttr_t          runAttr;
+
+  NedPointLineBeg(&sPoint);
+  sLineEnd = sPoint;
+  NedPointLineEnd(&sLineEnd);
+  lineLen = NedPointDifference(&sPoint, &sLineEnd);
+  if(lineLen > (long)sizeof(szLine) - 1)
+    lineLen = sizeof(szLine) - 1;
+  if(lineLen > 0)
+    NedPointMemGet(szLine, &sPoint, lineLen);
+
+  // the closing | bar is the last | on the line (the decoded text may contain | too)
+  barEnd = lineLen - 1;
+  while(barEnd > NVDUMP_BAR_COL && szLine[barEnd] != '|')
+    --barEnd;
+
+  NedWinGoto(ROW_EDIT + row, 0);
+  runBeg  = 0;
+  runAttr = pView->pTheme->constant;
+  for(i = 0; i <= lineLen; ++i)
+  {
+    // color of character i
+    if(i < NVDUMP_ADDR_LEN)
+      attr = pView->pTheme->constant;
+    else if(i > NVDUMP_BAR_COL && i < barEnd)
+      attr = pView->pTheme->comment;
+    else
+      attr = pView->pTheme->text;
+
+    // end of a run of one color, or end of line: print the part that is on screen
+    if(i == lineLen || attr != runAttr)
+    {
+      visBeg = (runBeg < leftCol) ? leftCol : runBeg;
+      visEnd = (i > leftCol + pView->screenCols) ? leftCol + pView->screenCols : i;
+      if(visEnd > visBeg)
+      {
+        NedWinSetAttr(runAttr);
+        NedWinPrintf("%.*s", (int)(visEnd - visBeg), &szLine[visBeg]);
+      }
+      runBeg  = i;
+      runAttr = attr;
+    }
   }
 
   // clear the rest of the line in normal text attribute
@@ -748,6 +862,9 @@ void NedViewInvalidateSelected(hNedView_t hView, const sNedFile_t *pFile)
 
   @return   none
 *///-----------------------------------------------------------------------------------------------
+// language used to color a binary file's raw bytes after Revert, see NedViewDraw()
+static sNedLanguage_t sBinLang;
+
 void NedViewDraw(hNedView_t hView, const sNedFile_t *pFile)
 {
   const sNedLanguage_t   *pLang;
@@ -765,6 +882,14 @@ void NedViewDraw(hNedView_t hView, const sNedFile_t *pFile)
 
   // start at topline, getting the syntax state there (e.g. in a block comment that began above)
   pLang = NedLangGet(NedFilePath(pFile));
+
+  // a binary file reverted to its raw bytes is colored by line, as it was before block comments
+  if(pFile->fIsBinary)
+  {
+    sBinLang = *pLang;
+    sBinLang.aszBlockComments = NULL;
+    pLang = &sBinLang;
+  }
   NedSyntaxStateAtLine(pFile->hSyntax, pLang, pFile->topLine, &sLine, &state);
 
   row = 0;
