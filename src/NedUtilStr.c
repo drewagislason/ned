@@ -95,7 +95,7 @@ const char * NedStrArgCpy(char *szDst, const char *szSrc, size_t size)
 nedCharType_t NedCharType(nedChar_t c)
 {
   nedCharType_t type;
-  if( isalnum((int)c) || (c == '_') )
+  if( isalnum((int)c) || (c == '_') || ((c >= 0x80) && (c != NEDCHAR_EOF)) )
     type = IS_ALNUM;
   else if( (c == ' ')  || (c == '\t') )
     type = IS_SPACE;
@@ -106,6 +106,116 @@ nedCharType_t NedCharType(nedChar_t c)
   else
     type = IS_PUNCT;
   return type;
+}
+
+/*!------------------------------------------------------------------------------------------------
+  Get the length of the UTF-8 character at pData. Overlong forms, surrogates (U+D800-U+DFFF) and
+  code points above U+10FFFF are not valid UTF-8.
+
+  @ingroup  ned_utils
+  @param    pData     pointer to 1 or more bytes
+  @param    len       number of bytes available at pData
+
+  @return   1 for an ASCII byte, 2-4 for a valid UTF-8 sequence, or 0 if invalid or incomplete
+*///-----------------------------------------------------------------------------------------------
+unsigned NedUtf8CharLen(const uint8_t *pData, long len)
+{
+  unsigned  n;
+  unsigned  i;
+  uint8_t   b;
+
+  if(len < 1)
+    return 0;
+  b = pData[0];
+  if(b < 0x80)
+    return 1;
+  if(b >= 0xc2 && b <= 0xdf)
+    n = 2;
+  else if(b >= 0xe0 && b <= 0xef)
+    n = 3;
+  else if(b >= 0xf0 && b <= 0xf4)
+    n = 4;
+  else
+    return 0;   // stray continuation byte, overlong lead c0/c1, or f5-ff
+  if(len < (long)n)
+    return 0;
+  for(i = 1; i < n; ++i)
+  {
+    if((pData[i] & 0xc0) != 0x80)
+      return 0;
+  }
+  if((b == 0xe0 && pData[1] < 0xa0) || (b == 0xed && pData[1] > 0x9f) ||
+     (b == 0xf0 && pData[1] < 0x90) || (b == 0xf4 && pData[1] > 0x8f))
+    return 0;
+  return n;
+}
+
+/*!------------------------------------------------------------------------------------------------
+  Get the Unicode code point of the character at pData. Use NedUtf8CharLen() first, as this does
+  not check for invalid UTF-8.
+
+  @ingroup  ned_utils
+  @param    pData     pointer to an ASCII byte or a valid UTF-8 character
+
+  @return   Unicode code point
+*///-----------------------------------------------------------------------------------------------
+nedKey_t NedUtf8CharGet(const uint8_t *pData)
+{
+  nedKey_t  c = pData[0];
+
+  if(c >= 0xf0)
+    c = ((c & 0x07) << 18) | ((nedKey_t)(pData[1] & 0x3f) << 12) | ((pData[2] & 0x3f) << 6) | (pData[3] & 0x3f);
+  else if(c >= 0xe0)
+    c = ((c & 0x0f) << 12) | ((pData[1] & 0x3f) << 6) | (pData[2] & 0x3f);
+  else if(c >= 0xc0)
+    c = ((c & 0x1f) << 6) | (pData[1] & 0x3f);
+  return c;
+}
+
+/*!------------------------------------------------------------------------------------------------
+  Convert a Unicode code point to 1-4 UTF-8 bytes. pDst must have room for 4 bytes. Not '\0'
+  terminated.
+
+  @ingroup  ned_utils
+  @param    pDst      destination for the UTF-8 bytes
+  @param    c         Unicode code point
+
+  @return   length 1-4, or 0 if not a valid code point (surrogate or above U+10FFFF)
+*///-----------------------------------------------------------------------------------------------
+unsigned NedUtf8CharPut(uint8_t *pDst, nedKey_t c)
+{
+  unsigned  len = 0;
+
+  if(c < 0x80)
+  {
+    pDst[0] = (uint8_t)c;
+    len = 1;
+  }
+  else if(c < 0x800)
+  {
+    pDst[0] = (uint8_t)(0xc0 | (c >> 6));
+    pDst[1] = (uint8_t)(0x80 | (c & 0x3f));
+    len = 2;
+  }
+  else if(c < 0x10000)
+  {
+    if(c < 0xd800 || c > 0xdfff)
+    {
+      pDst[0] = (uint8_t)(0xe0 | (c >> 12));
+      pDst[1] = (uint8_t)(0x80 | ((c >> 6) & 0x3f));
+      pDst[2] = (uint8_t)(0x80 | (c & 0x3f));
+      len = 3;
+    }
+  }
+  else if(c <= 0x10ffff)
+  {
+    pDst[0] = (uint8_t)(0xf0 | (c >> 18));
+    pDst[1] = (uint8_t)(0x80 | ((c >> 12) & 0x3f));
+    pDst[2] = (uint8_t)(0x80 | ((c >> 6) & 0x3f));
+    pDst[3] = (uint8_t)(0x80 | (c & 0x3f));
+    len = 4;
+  }
+  return len;
 }
 
 /*!------------------------------------------------------------------------------------------------

@@ -70,6 +70,18 @@ EXTERN_C
 #include "FlyAnsi.h"  // also Fly.h: bool_t, TRUE, FALSE, NumElements
 #include "FlyKey.h"
 #include "NedCfg.h"
+
+// A ned key is 32 bits: a Unicode code point (0x00-0x10FFFF), or a FlyKey special key. FlyKey keys
+// 0x00-0x7f (ASCII) are the same. FlyKey keys 0x80-0xff (Up, Alt-A, Fn1...) would conflict with
+// code points U+0080-U+00FF, so they are moved to the unused code points 0xD0080-0xD00FF.
+typedef uint32_t nedKey_t;
+#define NED_KEY_FLY_BASE      0xD0000U
+#define NED_KEY_FLY_MIN       (NED_KEY_FLY_BASE + 0x80U)
+#define NED_KEY_FLY_MAX       (NED_KEY_FLY_BASE + 0xffU)
+#define NED_KEY_FROM_FLY(key) ((nedKey_t)(key) >= 0x80U ? (NED_KEY_FLY_BASE + (nedKey_t)(key)) : (nedKey_t)(key))
+#define NED_KEY_IS_FLY(key)   ((key) < 0x80U || ((key) >= NED_KEY_FLY_MIN && (key) <= NED_KEY_FLY_MAX))
+#define NED_KEY_TO_FLY(key)   ((flyKey_t)(NED_KEY_IS_FLY(key) ? ((key) & 0xffU) : FLY_KEY_NONE))
+#define NED_KEY_NONE          NED_KEY_FROM_FLY(FLY_KEY_NONE)
 #include "NedErr.h"
 #include "FlyAssert.h"
 

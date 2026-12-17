@@ -128,6 +128,7 @@ void NedCmdFileSave               (void);
 void NedCmdFileSaveAs             (void);
 void NedCmdFileSaveAll            (void);
 void NedCmdFileToggleRdOnly       (void);
+void NedCmdFileToggleBinary       (void);
 
 void NedCmdHelp                   (void);
 void NedCmdHelpAbout              (void);

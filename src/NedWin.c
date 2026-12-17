@@ -33,6 +33,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "NedWin.h"
+#include "NedUtilStr.h"
 
 #define WinLogPrintf(szFmt, ...) NedLogPrintfEx(NEDLOG_WIN, szFmt, ##__VA_ARGS__)
 
@@ -45,11 +46,12 @@
 #define NEDWIN_PICKRIGHT ']'
 
 
-// Ned window characters include an 8-bit attribute (high byte) and an 8-bit character (low byte)
-typedef uint16_t nedWinChar_t;   // attr/char pair
-#define NedWinCharAttr(nc)       ( ((nc) >> 8) & 0xff )
+// Ned window characters include an 8-bit attribute (high byte) and a 24-bit Unicode code point
+typedef uint32_t nedWinChar_t;   // attr/char pair
+#define NedWinCharAttr(nc)       ( ((nc) >> 24) & 0xff )
 #define NedWinChar(nc)           ( (char)((nc) & 0x7f) )
-#define NedWinCharMake(attr,c)   ( (((attr) & 0xff) << 8) | ((c) & 0xff) )
+#define NedWinCharCode(nc)       ( (nc) & 0xffffffU )
+#define NedWinCharMake(attr,c)   ( ((nedWinChar_t)((attr) & 0xff) << 24) | ((nedWinChar_t)(c) & 0xffffffU) )
 
 typedef struct
 {
@@ -112,6 +114,7 @@ static void           NwFlush2Canvas    (sNedWin_t *pWin);
 static void           NwFlushFrameTopBot(const sNedWin_t *pWin, bool_t fTop);
 static void           NwFlushFrameEdges (const sNedWin_t *pWin, winPos_t row);
 static void           NwCanvasDraw      (void);
+static void           NwPutCode         (sNedWin_t *pWin, uint32_t codePoint);
 static void           NwCanvasAllocDirty(void);
 static bool_t         NwCanvasIsDirtyRow(winPos_t row, winPos_t *pLeft, winPos_t *pCols);
 
@@ -1097,11 +1100,25 @@ void NedWinPutc(char c)
     if((pWin->crow < pWin->rows) && (pWin->ccol < pWin->cols))
     {
       NwDirtyPart(pWin, pWin->crow, pWin->ccol, 1, 1);
-      *NwText(pWin, pWin->crow, pWin->ccol) = NedWinCharMake(pWin->attr,c);
+      *NwText(pWin, pWin->crow, pWin->ccol) = NedWinCharMake(pWin->attr,(unsigned char)c);
     }
     if(pWin->ccol < NEDWIN_MAX_COLS)
       ++pWin->ccol;
   }
+}
+
+/*-------------------------------------------------------------------------------------------------
+  Print a Unicode character (U+0080 and up) at the current cursor position. Takes 1 column.
+-------------------------------------------------------------------------------------------------*/
+static void NwPutCode(sNedWin_t *pWin, uint32_t codePoint)
+{
+  if((pWin->crow < pWin->rows) && (pWin->ccol < pWin->cols))
+  {
+    NwDirtyPart(pWin, pWin->crow, pWin->ccol, 1, 1);
+    *NwText(pWin, pWin->crow, pWin->ccol) = NedWinCharMake(pWin->attr, codePoint);
+  }
+  if(pWin->ccol < NEDWIN_MAX_COLS)
+    ++pWin->ccol;
 }
 
 /*!-----------------------------------------------------------------------------------------------
@@ -1117,10 +1134,21 @@ unsigned NedWinPuts(const char *sz)
 {
   unsigned  len = strlen(sz);
   unsigned  i;
+  unsigned  n;
 
   NedLogPrintfEx(NEDLOG_WIN, "NedWinPuts(s=%s, len %u)\n", sz, len);
-  for(i=0; i<len; ++i)
-    NedWinPutc(sz[i]);
+  for(i=0; i<len; i += n)
+  {
+    // a UTF-8 character takes 1 column
+    n = NedUtf8CharLen((const uint8_t *)&sz[i], len - i);
+    if(n > 1)
+      NwPutCode(NwGetPicked(), NedUtf8CharGet((const uint8_t *)&sz[i]));
+    else
+    {
+      n = 1;
+      NedWinPutc(sz[i]);
+    }
+  }
 
   return len;
 }
@@ -1139,7 +1167,6 @@ unsigned NedWinVPrintf(const char *szFormat, va_list arglist)
   static char szTmpLine[NEDWIN_MAX_COLS+1];
   int         intLen;
   unsigned    len = 0;
-  unsigned    i;
 
   intLen = (unsigned)vsnprintf(szTmpLine, sizeof(szTmpLine)-1, szFormat, arglist);
   if(intLen > 0)
@@ -1148,8 +1175,7 @@ unsigned NedWinVPrintf(const char *szFormat, va_list arglist)
     szTmpLine[len] = '\0';
     // NedLogPrintfEx(NEDLOG_WIN, "NedWinVPrintf(s=%s)\n", szTmpLine);
 
-    for(i=0; i<len; ++i)
-      NedWinPutc(szTmpLine[i]);
+    NedWinPuts(szTmpLine);
   }
   return len;
 }
@@ -1389,7 +1415,7 @@ void NedWinAttrFillAll(fflyAttr_t attr)
 void NedWinAttrFillPart(winPos_t top, winPos_t left, winPos_t rows, winPos_t cols, fflyAttr_t attr)
 {
   sNedWin_t      *pWin = NwGetPicked();
-  char            c;
+  nedWinChar_t    c;
   winPos_t        i;
   winPos_t        j;
   nedWinChar_t   *pText;
@@ -1403,7 +1429,7 @@ void NedWinAttrFillPart(winPos_t top, winPos_t left, winPos_t rows, winPos_t col
       pText = NwText(pWin, top+i, left);
       for(j=0; j<cols; ++j)
       {
-        c = NedWinChar(*pText);
+        c = NedWinCharCode(*pText);
         *pText++ = NedWinCharMake(attr,c);
       }
     }
@@ -1844,6 +1870,8 @@ static void NwCanvasDraw(void)
   unsigned        screenCols;
   bool_t          fFirstTime = TRUE;
   bool_t          fNoScroll = FALSE;
+  uint8_t         aUtf8[4];
+  unsigned        n;
 
   NedLogPrintfEx(NEDLOG_WIN, "NwCanvasDraw(rows %d, cols %d)\n", pCanvas->rows, pCanvas->cols);
   FlyAssertDbg(NwIsInitialized() && NedWinIsWin(pCanvas));
@@ -1879,7 +1907,13 @@ static void NwCanvasDraw(void)
           oldAttr     = attr;
           AnsiSetAttr(attr);
         }
-        printf("%c", NedWinChar(*pText));
+        if(NedWinCharCode(*pText) < 0x80)
+          printf("%c", NedWinChar(*pText));
+        else
+        {
+          n = NedUtf8CharPut(aUtf8, NedWinCharCode(*pText));
+          fwrite(aUtf8, 1, n, stdout);
+        }
         ++pText;
         ++left;
         --cols;

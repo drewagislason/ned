@@ -110,6 +110,7 @@ static const sNedCmdList_t maNedCmdList[] =
   { "FileSave",             NedCmdFileSave },
   { "FileSaveAs",           NedCmdFileSaveAs },
   { "FileSaveAll",          NedCmdFileSaveAll },
+  { "FileToggleBinary",     NedCmdFileToggleBinary },
   { "FileToggleRdOnly",     NedCmdFileToggleRdOnly },
 
   { "Help",                 NedCmdHelp },

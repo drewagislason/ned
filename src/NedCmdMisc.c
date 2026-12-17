@@ -433,7 +433,7 @@ void NedCmdSettingsMapKeys(void)
     {
       szCmdName = m_OptionMapKeys.ppStrings[m_OptionMapKeys.pickedSubItem];
       NedMsgPrintf("Map %s to which key: ", szCmdName);
-      c = FlyKeyGetKey();
+      c = NED_KEY_TO_FLY(NedKeyMapGetKey());
       if(NedKeyMapSetCommand(FlyKeyName(c), szCmdName))
         NedMsgPrintf("Mapped %s to %s", szCmdName, FlyKeyName(c));
       else
@@ -558,7 +558,7 @@ void NedCmdViewKeyBindings(void)
   for(i = 0; i < maxKeys; ++i)
   {
     key = (flyKey_t)i;
-    pfnCmd = NedKeyMapGetCommand(key);
+    pfnCmd = NedKeyMapGetCommand(NED_KEY_FROM_FLY(key));
     if(pfnCmd && pfnCmd != NedCmdDoNothing && pfnCmd != NedCmdEditInsertSelf)
     {
       // keynames must be copied as they are built on the fly by FlyKeyName()

@@ -477,6 +477,8 @@ sNedFile_t * NedFileFree(sNedFile_t *pFileList, sNedFile_t *pFile)
   // free the file
   NedSyntaxFree(pFile->hSyntax);
   NedBufChainFree(pFile->pBufHead);
+  if(pFile->pBufText)
+    NedBufChainFree(pFile->pBufText);
   memset(pFile, NEDDBG_FREE, sizeof(*pFile));
   free(pFile);
 
@@ -537,8 +539,8 @@ bool_t NedFileIsBinary(const sNedFile_t *pFile)
 /*-------------------------------------------------------------------------------------------------
   Detect the file type of the loaded file contents.
 
-  ASCII:  every byte is 0x01-0x7f (no high bit set, no NUL bytes). CR and LF are ASCII.
-  Binary: any NUL (0x00) byte, or any bad UTF-8 sequence
+  ASCII:  every byte is 0x01-0x7e (no high bit set, no NUL or DEL bytes). CR and LF are ASCII.
+  Binary: any NUL (0x00) or DEL (0x7f) byte, or any bad UTF-8 sequence
   UTF-8:  valid UTF-8 with at least one multibyte character
 
   A multibyte character is a lead byte 110xxxxx, 1110xxxx or 11110xxx followed by the right number
@@ -582,8 +584,8 @@ static nedFileType_t NfDetectType(const sNedFile_t *pFile)
         continue;
       }
 
-      // NUL byte: binary
-      if(b == 0)
+      // NUL or DEL byte: binary
+      if(b == 0 || b == 0x7f)
         return NEDFILE_TYPE_BINARY;
 
       // ASCII byte
@@ -617,9 +619,8 @@ static nedFileType_t NfDetectType(const sNedFile_t *pFile)
   Detect the file type (ASCII, UTF-8 or binary) of the raw file contents in pFile->pBufHead, and
   prepare the contents for display and editing:
 
-  ASCII:        convert CR/LF to LF if the file uses CR/LF line endings
-  UTF-8/binary: replace the contents with a hex dump, and make the file read only
-                (for now UTF-8 files are shown as a hex dump, same as binary files)
+  ASCII/UTF-8:  convert CR/LF to LF if the file uses CR/LF line endings
+  Binary:       replace the contents with a hex dump, and make the file read only
 
   Sets fileType, fIsBinary, fRdOnly and fCrLf. Used by NedFileLoad() and by Revert.
 
@@ -640,11 +641,10 @@ void NedFileDetectType(sNedFile_t *pFile)
   pFile->fileType = NfDetectType(pFile);
   pFile->fCrLf = NedBufSearch(pFile->pBufHead, '\r', NULL) ? TRUE : FALSE;
 
-  // UTF-8 or binary file: show as a hex dump, read only
-  if(pFile->fileType != NEDFILE_TYPE_ASCII)
+  // binary file: show as a hex dump, read only
+  if(pFile->fileType == NEDFILE_TYPE_BINARY)
   {
-    NedLogPrintfEx(NEDLOG_FILE, "File %s Is %s, id %u\n", NedFilePath(pFile),
-        (pFile->fileType == NEDFILE_TYPE_UTF8) ? "UTF-8" : "Binary", pFile->pBufHead->id);
+    NedLogPrintfEx(NEDLOG_FILE, "File %s Is Binary, id %u\n", NedFilePath(pFile), pFile->pBufHead->id);
     pBufHead = NedBufNew(pFile->pBufHead->id);
     if(pBufHead)
     {
@@ -667,10 +667,10 @@ void NedFileDetectType(sNedFile_t *pFile)
       NedBufFree(pBufHead);
   }
 
-  // ASCII file
+  // ASCII or UTF-8 file
   else
   {
-    // was a hex dump (e.g. Revert of a file that changed from binary to ASCII): editable again,
+    // was a hex dump (e.g. Revert of a file that changed from binary to text): editable again,
     // unless the file itself is read only
     if(pFile->fIsBinary)
     {
@@ -743,6 +743,7 @@ bool_t NedFileLoad(sNedFile_t *pFile)
 *///-----------------------------------------------------------------------------------------------
 bool_t NedFileSave(sNedFile_t *pFile)
 {
+  sNedBuffer_t   *pBufHead = pFile->pBufText ? pFile->pBufText : pFile->pBufHead;  // text, not hex dump
   sNedBuffer_t   *pNewBufHead;
   long            len;
   long            len2;
@@ -753,8 +754,8 @@ bool_t NedFileSave(sNedFile_t *pFile)
   {
     pNewBufHead = NedBufNew(UINT_MAX - 5);
     FlyAssert(pNewBufHead);
-    NedBufChainSize(pFile->pBufHead, &len);
-    len2 = NedBufChainCopy(pNewBufHead, 0, pFile->pBufHead, 0, len);
+    NedBufChainSize(pBufHead, &len);
+    len2 = NedBufChainCopy(pNewBufHead, 0, pBufHead, 0, len);
     FlyAssert(len2 == len);
     NedBufLfToCrLf(pNewBufHead);
     NedBufChainSize(pNewBufHead, &len2);
@@ -764,7 +765,7 @@ bool_t NedFileSave(sNedFile_t *pFile)
     NedBufFree(pNewBufHead);
   }
   else
-    err = NedBufFileSave(NedFilePath(pFile), pFile->pBufHead);
+    err = NedBufFileSave(NedFilePath(pFile), pBufHead);
 
   // convert from error code to TRUE/FALSE
   return (err == NEDERR_NONE) ? TRUE : FALSE;
@@ -829,15 +830,17 @@ long NedFileColGet(const sNedFile_t *pFile, const sNedPoint_t *pPoint)
 {
   sNedPoint_t   pt;
   long          col = 0;
-  long          nChars;
+  long          nBytes;
+  unsigned      len;
   nedChar_t     c;
 
   // start at beginning of line, even if off screen
   pt = *pPoint;
   NedPointLineBeg(&pt);
-  nChars = NedPointDifference(&pt, pPoint);
+  nBytes = NedPointDifference(&pt, pPoint);
 
-  while(nChars)
+  // each character (1-4 bytes if UTF-8) is 1 column
+  while(nBytes > 0)
   {
     // tab expands to 1-n columns, depeding on start column
     c = NedPointCharGet(&pt);
@@ -845,8 +848,11 @@ long NedFileColGet(const sNedFile_t *pFile, const sNedPoint_t *pPoint)
       col += pFile->tabSize - (col % pFile->tabSize);
     else
       ++col;
-    NedPointCharNext(&pt);
-    --nChars;
+    len = NedPointCharLen(&pt);
+    if(len == 0)
+      break;
+    NedPointCharAdvance(&pt, len);
+    nBytes -= len;
   }
 
   return col + 1; // file columns are 1 based
@@ -897,8 +903,9 @@ long NedFileColSet(sNedFile_t *pFile, sNedPoint_t *pPoint, long prefCol)
   nedChar_t     c;
   long          col;        // 0 based column
   unsigned      tabChars;
-  long          nChars;
+  long          nBytes;
   long          i;
+  unsigned      len;
 
   // make column 0 based for easier math
   FlyAssert(prefCol >= 1);
@@ -908,11 +915,11 @@ long NedFileColSet(sNedFile_t *pFile, sNedPoint_t *pPoint, long prefCol)
   sLineEnd = *pPoint;
   NedPointLineBeg(pPoint);
   NedPointLineEnd(&sLineEnd);
-  nChars = NedPointDifference(pPoint, &sLineEnd);
+  nBytes = NedPointDifference(pPoint, &sLineEnd);
 
-  // find prefCol or endOfLine, whichever comes first
+  // find prefCol or endOfLine, whichever comes first. Each character (1-4 bytes) is 1 column.
   col = 0;
-  for(i = 0; col < prefCol && i < nChars; ++i)
+  for(i = 0; col < prefCol && i < nBytes; i += len)
   {
     // tab expands to 1-n columns, depeding on start column
     c = NedPointCharGet(pPoint);
@@ -927,7 +934,10 @@ long NedFileColSet(sNedFile_t *pFile, sNedPoint_t *pPoint, long prefCol)
     {
       col += 1;
     }
-    NedPointCharNext(pPoint);
+    len = NedPointCharLen(pPoint);
+    if(len == 0)
+      break;
+    NedPointCharAdvance(pPoint, len);
   }
 
   // file columns are 1 based

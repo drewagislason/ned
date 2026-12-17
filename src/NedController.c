@@ -469,9 +469,13 @@ void NedControllerShutdown(void)
 
   @return   TRUE if successful
 *///-----------------------------------------------------------------------------------------------
-flyKey_t NedControllerGetKey(void)
+nedKey_t NedControllerGetKey(void)
 {
-  NedEditor()->c = NedKeyMapTranslateKey(FlyKeyGetKey());
+  nedKey_t  key = NedKeyMapGetKey();
+
+  if(NED_KEY_IS_FLY(key))
+    key = NED_KEY_FROM_FLY(NedKeyMapTranslateKey(NED_KEY_TO_FLY(key)));
+  NedEditor()->c = key;
   return NedEditor()->c;
 }
 
@@ -484,7 +488,7 @@ flyKey_t NedControllerGetKey(void)
 
   @return   TRUE if successful
 *///-----------------------------------------------------------------------------------------------
-void NedControllerFeedKey(flyKey_t key)
+void NedControllerFeedKey(nedKey_t key)
 {
   sMenuPicked_t     sPicked;
   pfnNedCmd_t       pfnCmd = NULL;
@@ -494,8 +498,8 @@ void NedControllerFeedKey(flyKey_t key)
   if(NedMenuInMenu(NedEditor()->hMenu))
   {
     NedEditor()->fInMenu = TRUE;
-    NedLogPrintfEx(NEDLOG_MENU, "  feed menu key %s\n", FlyKeyName(key));
-    if(NedMenuFeedKey(NedEditor()->hMenu, key, &sPicked))
+    NedLogPrintfEx(NEDLOG_MENU, "  feed menu key %s\n", FlyKeyName(NED_KEY_TO_FLY(key)));
+    if(NedMenuFeedKey(NedEditor()->hMenu, NED_KEY_TO_FLY(key), &sPicked))
     {
       NedLogPrintfEx(NEDLOG_MENU, "picked=%u,menu=%u,item=%u\n", sPicked.fPicked, sPicked.pickedMenu,
                                                   sPicked.pickedItem);
@@ -528,7 +532,7 @@ void NedControllerFeedKey(flyKey_t key)
   {
     pfnCmd = NedKeyMapGetCommand(key);
     if((pfnCmd == NULL) || (pfnCmd == NedCmdDoNothing))
-      NedMsgPrintf("key %s not mapped", FlyKeyName(key));
+      NedMsgPrintf("key %s not mapped", FlyKeyName(NED_KEY_TO_FLY(key)));
   }
 
   // command could have come from menus or key in editor

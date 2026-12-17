@@ -540,9 +540,16 @@ void NedUndoFileRemove(hUndoList_t hUndoList, const sNedFile_t *pFile)
 
   @return   TRUE if worked, FALSE if can't allocate another buffer
 *///-----------------------------------------------------------------------------------------------
-bool_t NedUndoInsChar(hUndoList_t hUndoList, sNedPoint_t *pPoint, nedChar_t c)
+bool_t NedUndoInsChar(hUndoList_t hUndoList, sNedPoint_t *pPoint, nedKey_t c)
 {
-  UndoIns(hUndoList, pPoint, 1, &c);
+  uint8_t   aUtf8[4];
+  unsigned  len;
+
+  // the character is stored as 1-4 UTF-8 bytes
+  len = NedUtf8CharPut(aUtf8, c);
+  if(len == 0)
+    return FALSE;
+  UndoIns(hUndoList, pPoint, len, aUtf8);
   return NedPointInsChar(pPoint, c);
 }
 
@@ -599,7 +606,7 @@ bool_t NedUndoDelBackspace(hUndoList_t hUndoList, sNedPoint_t *pPoint)
 *///-----------------------------------------------------------------------------------------------
 bool_t NedUndoDelChar(hUndoList_t hUndoList, sNedPoint_t *pPoint)
 {
-  UndoDel(hUndoList, pPoint, 1);
+  UndoDel(hUndoList, pPoint, NedPointCharLen(pPoint));
   return NedPointDelChar(pPoint);
 }
 

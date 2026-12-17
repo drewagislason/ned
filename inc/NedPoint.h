@@ -25,6 +25,9 @@
   Points can be used for things like an editor cursor, the start/end of a selected range,
   bookmarks, file search and replace, etc...
 
+  Points move by character. A UTF-8 character is 1-4 bytes in the buffer, and points always land
+  on the 1st byte of a character. NedPointCharGet() returns the 1st byte of the character.
+
   Points treat the end of a line as a single character, regardless of whether it's `\r\n` Windows
   style line endings or `\n` Unix style line endings. Tabs are just another character and points
   count them as a single character. Any tabs to spaces is a higher-layer thing.
@@ -118,6 +121,7 @@ bool_t        NedPointSort2Points   (sNedPoint_t *pThis, sNedPoint_t *pThat);
 // basic movement functions char/word/line/str functions
 long          NedPointCharCount     (const sNedPoint_t *pPoint, nedChar_t c);
 nedChar_t     NedPointCharGet       (const sNedPoint_t *pPoint);
+unsigned      NedPointCharLen       (const sNedPoint_t *pPoint);
 nedChar_t     NedPointCharGetNext   (sNedPoint_t *pPoint);
 nedChar_t     NedPointCharGetPrev   (sNedPoint_t *pPoint);
 bool_t        NedPointCharNext      (sNedPoint_t *pPoint);
@@ -150,7 +154,7 @@ bool_t        NedPointMemChr        (sNedPoint_t *pPoint, nedChar_t c, long maxL
 long          NedPointMemGet        (uint8_t *pTo, const sNedPoint_t *pFrom, long maxLen);
 
 // edit functions
-bool_t        NedPointInsChar       (sNedPoint_t *pPoint, nedChar_t c);
+bool_t        NedPointInsChar       (sNedPoint_t *pPoint, nedKey_t c);
 bool_t        NedPointInsBlock      (sNedPoint_t *pPoint, const uint8_t *pData, long insertLen);
 bool_t        NedPointInsStr        (sNedPoint_t *pPoint, const char *sz);
 bool_t        NedPointDelBackspace  (sNedPoint_t *pPoint);

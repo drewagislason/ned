@@ -1282,6 +1282,7 @@ static long NsyStringLen(sNedPoint_t sPoint, bool_t fIsText)
   const char   *psz;
   nedChar_t     c;
   long          len = 0;
+  sNedPoint_t   sStart = sPoint;
 
   // ignore single quotes in text files. Plays havoc with words like it's, or ain't.
   if(fIsText)
@@ -1305,7 +1306,9 @@ static long NsyStringLen(sNedPoint_t sPoint, bool_t fIsText)
       }
       else if(c == *psz)
       {
-        ++len;
+        // length in bytes, as a UTF-8 character is 1-4 bytes
+        NedPointCharNext(&sPoint);
+        len = NedPointDifference(&sStart, &sPoint);
         break;
       }
 

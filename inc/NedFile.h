@@ -75,6 +75,9 @@ typedef struct sNedFile
   sNedPoint_t           sCursor;        // cursor
   sNedPoint_t           sSelect;        // other point for select, may be before or after cursor
   void                 *hSyntax;        // syntax state cache for colorization, see NedSyntax.h
+  sNedBuffer_t         *pBufText;       // text while File/Toggle Binary shows a hex dump, else NULL
+  sNedPoint_t           sTextCursor;    // text cursor while File/Toggle Binary shows a hex dump
+  bool_t                fTextRdOnly;    // text read only flag while File/Toggle Binary shows a hex dump
 } sNedFile_t;
 
 sNedFile_t   *NedFileNew          (sNedFile_t *pFileList, const char *szPath);

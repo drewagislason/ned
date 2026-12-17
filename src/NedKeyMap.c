@@ -30,6 +30,7 @@
 #include "NedTheme.h"
 #include "NedMenu.h"
 #include "NedKeyMap.h"
+#include "NedUtilStr.h"
 
 typedef struct
 {
@@ -188,6 +189,7 @@ static sNedMenuItem_t maNedFileMenuItems[] =
   { "Save _As...",          FLY_KEY_ALT_A  },
   { "Save Al_l",            FLY_KEY_NONE   },
   { "To_ggle Read Only",    FLY_KEY_NONE   },
+  { "Toggle _Binary",       FLY_KEY_NONE   },
   { "Re_vert",              FLY_KEY_NONE   },
   { "_Close",               FLY_KEY_CTRL_W },
   { "Close All _Files",     FLY_KEY_NONE   },
@@ -198,7 +200,8 @@ static sNedMenuItem_t maNedFileMenuItems[] =
 static const pfnNedCmd_t maNedFileMenuCommands[NumElements(maNedFileMenuItems)] =
 {
   NedCmdFileNew, NedCmdFileOpen, NedCmdFileOpenRecent, NedCmdFileOpenWildcard, NedCmdFileSave,
-  NedCmdFileSaveAs, NedCmdFileSaveAll, NedCmdFileToggleRdOnly, NedCmdFileRevert, NedCmdFileClose,
+  NedCmdFileSaveAs, NedCmdFileSaveAll, NedCmdFileToggleRdOnly, NedCmdFileToggleBinary, NedCmdFileRevert,
+  NedCmdFileClose,
   NedCmdFileCloseAll, NedCmdExitSaveAsk, NedCmdExitSaveAll
 };
 
@@ -381,7 +384,7 @@ flyKey_t NedKeyMapTranslateKey(flyKey_t key)
   flyKey_t      newKey = key;
   pfnNedCmd_t   pfnCmd;
 
-  pfnCmd = NedKeyMapGetCommand(key);
+  pfnCmd = NedKeyMapGetCommand(NED_KEY_FROM_FLY(key));
   if(pfnCmd == NedCmdCursorUp)
     newKey = FLY_KEY_UP;
   else if(pfnCmd == NedCmdCursorDown)
@@ -415,21 +418,132 @@ flyKey_t NedKeyMapTranslateKey(flyKey_t key)
 }
 
 /*!------------------------------------------------------------------------------------------------
-  Based on a key, get a pointer to the mapped command for this key. Note, printable ASCII keys are
-  not remappable.
+  Based on a key, get a pointer to the mapped command for this key. Note, printable ASCII keys and
+  Unicode characters (UTF-8) are not remappable, they always insert themselves.
 
   @ingroup  ned_keymap
+  @param    key     a nedKey_t, see NedKeyMapGetKey()
 
   @return   Pointer to command or NULL if no command mapped to that key
 *///-----------------------------------------------------------------------------------------------
-pfnNedCmd_t NedKeyMapGetCommand(flyKey_t key)
+pfnNedCmd_t NedKeyMapGetCommand(nedKey_t key)
 {
   pfnNedCmd_t   pfnCmd;
   if( (key >= ' ') && (key <= '~') )
     pfnCmd = NedCmdEditInsertSelf;
+  else if(NED_KEY_IS_FLY(key))
+    pfnCmd = maNedKeyMap[NED_KEY_TO_FLY(key)];
   else
-    pfnCmd = maNedKeyMap[key];
+    pfnCmd = NedCmdEditInsertSelf;
   return pfnCmd;
+}
+
+/*-------------------------------------------------------------------------------------------------
+  Return expected length of a UTF-8 character from its lead byte, or 0 if not a lead byte.
+-------------------------------------------------------------------------------------------------*/
+static unsigned NkmUtf8LeadLen(uint8_t c)
+{
+  unsigned len = 0;
+  if(c < 0x80)
+    len = 1;
+  else if(c >= 0xc2 && c <= 0xdf)
+    len = 2;
+  else if(c >= 0xe0 && c <= 0xef)
+    len = 3;
+  else if(c >= 0xf0 && c <= 0xf4)
+    len = 4;
+  return len;
+}
+
+/*!------------------------------------------------------------------------------------------------
+  Get the next key (may be from a macro). Like FlyKeyGetKey(), but returns a nedKey_t:
+
+  1. FlyKey keys 0x00-0x7f (ASCII and Ctrl keys) are returned as is
+  2. FlyKey keys 0x80-0xff (e.g. FLY_KEY_UP, FLY_KEY_ALT_G) are returned as NED_KEY_FROM_FLY(key)
+  3. Other UTF-8 characters are returned as a Unicode code point (e.g. 0x16ba)
+
+  The Option-key UTF-8 sequences known to FlyKey (e.g. c2 a9 for Alt-G on macOS) stay Alt keys. An
+  invalid UTF-8 sequence returns NED_KEY_NONE.
+
+  @ingroup  ned_keymap
+
+  @return   nedKey_t
+*///-----------------------------------------------------------------------------------------------
+nedKey_t NedKeyMapGetKey(void)
+{
+  uint8_t   aBytes[FLY_KEY_LAST_BYTES_MAX];
+  flyKey_t  key;
+  unsigned  nBytes;
+  unsigned  len;
+  nedKey_t  c;
+
+  key     = FlyKeyGetKey();
+  nBytes  = FlyKeyLastBytes(aBytes, sizeof(aBytes));
+
+  // a FlyKey key (ASCII, escape sequence, Option-key sequence, macro) never ends in its own value
+  if(nBytes == 0 || aBytes[0] < 0x80 || key != aBytes[nBytes - 1])
+    return NED_KEY_FROM_FLY(key);
+
+  // FlyKey returned the last byte of a non-matching sequence that is a whole UTF-8 character
+  if(NedUtf8CharLen(aBytes, nBytes) == nBytes)
+    c = NedUtf8CharGet(aBytes);
+
+  // ASCII after an invalid sequence
+  else if(key < 0x80)
+    return NED_KEY_FROM_FLY(key);
+
+  // key is a UTF-8 lead byte: get the continuation bytes
+  else
+  {
+    len = NkmUtf8LeadLen(key);
+    if(len < 2)
+      return NED_KEY_NONE;
+    aBytes[0] = key;
+    nBytes    = 1;
+    while(nBytes < len)
+    {
+      key = FlyKeyGetKey();
+      if(FlyKeyLastBytes(&aBytes[nBytes], 1) != 1 || (aBytes[nBytes] & 0xc0) != 0x80 || key != aBytes[nBytes])
+        return NED_KEY_FROM_FLY(key);
+      ++nBytes;
+    }
+    if(NedUtf8CharLen(aBytes, nBytes) != nBytes)
+      return NED_KEY_NONE;
+    c = NedUtf8CharGet(aBytes);
+  }
+
+  // code points used for FlyKey keys 0x80-0xff can't be typed
+  if(c >= NED_KEY_FLY_BASE && c <= NED_KEY_FLY_MAX)
+    c = NED_KEY_NONE;
+
+  return c;
+}
+
+/*!------------------------------------------------------------------------------------------------
+  Get the UTF-8 bytes to insert for a key. A FlyKey key 0x80-0xff (e.g. Alt-R) that was mapped to
+  NedCmdEditInsertSelf inserts its UTF-8 sequence (e.g. c2 ae), if it had one. Must be called right
+  after NedKeyMapGetKey() returned the key.
+
+  @ingroup  ned_keymap
+  @param    key     nedKey_t from NedKeyMapGetKey()
+  @param    pUtf8   receives 1-4 bytes, not '\0' terminated
+
+  @return   number of bytes 1-4, or 0 if nothing to insert
+*///-----------------------------------------------------------------------------------------------
+unsigned NedKeyMapKeyToUtf8(nedKey_t key, uint8_t *pUtf8)
+{
+  uint8_t   aBytes[FLY_KEY_LAST_BYTES_MAX];
+  unsigned  len;
+
+  if(key >= NED_KEY_FLY_MIN && key <= NED_KEY_FLY_MAX)
+  {
+    len = FlyKeyLastBytes(aBytes, sizeof(aBytes));
+    if(len < 2 || NedUtf8CharLen(aBytes, len) != len)
+      return 0;
+    key = NedUtf8CharGet(aBytes);
+  }
+
+  return NedUtf8CharPut(pUtf8, key);
 }
 
 /*!------------------------------------------------------------------------------------------------

@@ -452,11 +452,29 @@ static bool_t NvIsDumpLine(sNedPoint_t sPoint)
 
 static void NvPrintDumpLine(hNedView_t hView, unsigned row, const sNedFile_t *pFile, sNedPoint_t sPoint);
 
+/*-------------------------------------------------------------------------------------------------
+  Return the byte offset of screen column cols (0-n) in a printable string, where each UTF-8
+  character takes 1 column.
+-------------------------------------------------------------------------------------------------*/
+static long NvColToByte(const uint8_t *sz, long cols)
+{
+  long      i = 0;
+  unsigned  n;
+
+  while(cols > 0 && sz[i])
+  {
+    n = NedUtf8CharLen(&sz[i], 4);
+    i += n ? n : 1;
+    --cols;
+  }
+  return i;
+}
+
 static void NvPrintLine(hNedView_t hView, unsigned row, const sNedFile_t *pFile, sNedPoint_t sPoint,
                         const nedSynState_t *pState)
 {
   const sNedView_t   *pView = hView;
-  uint8_t             szSymbol[NEDWIN_MAX_COLS + NEDCFG_MAX_INDENT + 1];
+  uint8_t             szSymbol[(4 * NEDWIN_MAX_COLS) + NEDCFG_MAX_INDENT + 1];
   uint8_t            *pChar;
   sNedPoint_t         sLineEnd;
   long                lineLen;    // in file characters
@@ -467,7 +485,9 @@ static void NvPrintLine(hNedView_t hView, unsigned row, const sNedFile_t *pFile,
   long                thisCol;    // in screen chars
   long                leftCol;    // 0-n (unlike pFile->leftCol whiuch is 1-n)
   long                i;
-  long                symOffset;
+  long                symOffset;  // in bytes
+  long                symCols;    // in screen chars
+  unsigned            nBytes;
   nedSynType_t        symType;
   fflyAttr_t           attr;
   sNedSynLine_t       sSynLine;
@@ -517,10 +537,12 @@ static void NvPrintLine(hNedView_t hView, unsigned row, const sNedFile_t *pFile,
 
     // process print line (can be larger than file chars in that tabs are expanded)
     // 1. tabs get expanded into spaces
-    // 2. unprintables (such as 0x07) will appear as dots
+    // 2. unprintables (such as 0x07) and invalid UTF-8 will appear as dots
+    // 3. a UTF-8 character (2-4 bytes) is printed as is, and takes 1 column
+    // printLen is in bytes, thisCol is in screen columns
     pChar = szSymbol;
     thisCol = col;
-    for(i = 0; i < printLen && i < sizeof(szSymbol); ++i)
+    for(i = 0; i < printLen && i < sizeof(szSymbol); )
     {
       if(*pChar == '\t')
       {
@@ -542,7 +564,15 @@ static void NvPrintLine(hNedView_t hView, unsigned row, const sNedFile_t *pFile,
         pChar     += tabCols;
         thisCol   += tabCols;
         printLen  += tabCols - 1;   // tab char took 1 space, plus expanded
-        i         += tabCols - 1;
+        i         += tabCols;
+      }
+
+      // 3. UTF-8 character, 1 column
+      else if(*pChar >= 0x80 && (nBytes = NedUtf8CharLen(pChar, printLen - i)) > 1)
+      {
+        pChar   += nBytes;
+        i       += nBytes;
+        ++thisCol;
       }
 
       // single character (not tab), possibly replace unprintables
@@ -552,26 +582,28 @@ static void NvPrintLine(hNedView_t hView, unsigned row, const sNedFile_t *pFile,
         if(*pChar < ' ' || *pChar > '~')
           *pChar = '.';
         ++pChar;
+        ++i;
         ++thisCol;
       }
     }
     szSymbol[printLen] = '\0';
+    symCols = thisCol - col;
 
     // ignore anything off screen
-    if((col + printLen > leftCol) && (col < leftCol + pView->screenCols))
+    if((col + symCols > leftCol) && (col < leftCol + pView->screenCols))
     {
       symOffset = 0;
       if(col < leftCol)
       {
-        symOffset = leftCol - col;
+        symOffset = NvColToByte(szSymbol, leftCol - col);
         NedLogPrintfEx(NEDLOG_VIEW, "  symOffset %ld\n", symOffset);
       }
 
       // if line is long, last symbol may need to be shortened
-      if(col + printLen > leftCol + pView->screenCols)
+      if(col + symCols > leftCol + pView->screenCols)
       {
         NedLogPrintfEx(NEDLOG_VIEW, "  shortening printLen from %ld\n", printLen);
-        printLen = leftCol + pView->screenCols - col;
+        printLen = NvColToByte(szSymbol, leftCol + pView->screenCols - col);
         szSymbol[printLen] = '\0';
       }
 
@@ -584,7 +616,7 @@ static void NvPrintLine(hNedView_t hView, unsigned row, const sNedFile_t *pFile,
     // advance to next symbol
     NedPointCharAdvance(&sPoint, lenSymbol);
     lineLen -= lenSymbol;
-    col     += printLen;
+    col     += symCols;
   }
 
   // clear the rest of the line in normal text attribute
@@ -675,15 +707,17 @@ long NvColGet(const sNedPoint_t *pPoint, unsigned tabSize)
 {
   sNedPoint_t   pt;
   long          col = 0;
-  long          nChars;
+  long          nBytes;
+  unsigned      len;
   nedChar_t     c;
 
   // start at beginning of line, even if off screen
   pt = *pPoint;
   NedPointLineBeg(&pt);
-  nChars = NedPointDifference(&pt, pPoint);
+  nBytes = NedPointDifference(&pt, pPoint);
 
-  while(nChars)
+  // each character (1-4 bytes if UTF-8) is 1 column
+  while(nBytes > 0)
   {
     // tab expands to 1-n columns, depeding on start column
     c = NedPointCharGet(&pt);
@@ -691,8 +725,11 @@ long NvColGet(const sNedPoint_t *pPoint, unsigned tabSize)
       col += tabSize - (col % tabSize);
     else
       ++col;
-    NedPointCharNext(&pt);
-    --nChars;
+    len = NedPointCharLen(&pt);
+    if(len == 0)
+      break;
+    NedPointCharAdvance(&pt, len);
+    nBytes -= len;
   }
 
   return col + 1; // file columns are 1 based

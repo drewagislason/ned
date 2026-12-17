@@ -91,7 +91,7 @@ void NtmCommonSubMenuFeedKeys(pfnSubMenu_t pfnSubMenu, sNtmCsm_t *pCsm)
     (pfnSubMenu)(FLY_KEY_MENU_ENTER, &pCsm->pickedSubItem);
     while(1)
     {
-      key = NedKeyMapTranslateKey(FlyKeyGetKey());
+      key = NedKeyMapTranslateKey(NED_KEY_TO_FLY(NedKeyMapGetKey()));
       if(!(pfnSubMenu)(key, &pCsm->pickedSubItem))
         break;
     }

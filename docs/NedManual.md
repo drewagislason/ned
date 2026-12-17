@@ -45,7 +45,7 @@ Some Ned unique features:
 What Ned doesn't have:
 
 * No Mouse or graphics support (text only)
-* No Unicode or UTF-8, understands ASCII or binary only (soon to add this feature)
+* No double-width or combining Unicode characters (each UTF-8 character takes 1 column)
 * No Split windows or multiple views into a file. Instead, open multiple terminal windows
 * No Multiple cursors
 * No Compare / merge files
@@ -589,6 +589,7 @@ multiple hotkeys bound to it, only the 1st one shows up in the menu.
 | Save As            Alt-A |
 | Save All                 |
 | Toggle Read Only         |
+| Toggle Binary            |
 | Revert                   |
 | Close             Ctrl-W |
 | Close All Files          |
@@ -612,6 +613,8 @@ multiple hotkeys bound to it, only the 1st one shows up in the menu.
 `Save All` saves all unsaved files.
 
 `Toggle Read Only` prevents accidentally changing a file you just want to view.
+
+`Toggle Binary` shows the file as a read-only hex dump, or back to text.
 
 `Revert` reverts the file to what's on disk.
 
@@ -855,15 +858,15 @@ path\to\file    [searchOpts][fileStatus]   line:col  Tabs:2 Lf
 ```
 
 The path to file will be shortened if there is not enough room on the line. For example:
-`/Users/drewg/work/git/flylibc/test/test_key.c` might become: `/Users/drewg/...test_key.c`.
+`/Users/drewg/work/git/flylibc/test/test_key.c` might become: `...flylibc/test/test_key.c`.
 
 The search options are only visible when searching or replacing. They are, in order: Case
 sensitive, wrAp, Whole Word, or `[CAW]`.
 
-File status will be `[*]` to indicate the file is modified, or `[R]` to indicate file is read-only.
+File status will be `[*]` to indicate the file is modified, or `[R]` to indicate the file is read-only.
 Binary files are always listed as read-only.
 
-Line:col show the current line column of the cursor.
+Line:col shows the current line and column of the cursor.
 
 Tabs:2 shows tabsize, e.g. 2, 4, 8, etc... `Tabs` for soft tabs, `HTab` for hard tabs.
 
@@ -881,39 +884,39 @@ Use Options/Map Keys..." to map hotkeys to commands.
 
 ### 5.1 - Ned Command List
 
-Command              | Command              | Command                | Command
-:------------------- | :------------------- | :--------------------- | :--------------------
-BookmarkClearAll     | BookmarkPrev         | BookmarkNext           | BookmarkToggle
-CursorUp             | CursorUpSelect       | CursorDown             | CursorDownSelect
-CursorLeft           | CursorLeftSelect     | CursorRight            | CursorRightSelect
-CursorTop            | CursorTopSelect      | CursorBottom           | CursorBottomSelect
-CursorHome           | CursorHomeSelect     | CursorEnd              | CursorEndSelect
-CursorPgUp           | CursorPgUpSelect     | CursorPgDn             | CursorPgDnSelect
-CursorWordLeft       | CursorWordLeftSelect | CursorWordRight        | CursorWordRightSelect
-Debug                | DoNothing            | EditBackspace          | EditCopy
-EditCut              | EditCutEol           | EditCutLine            | EditCutWord
-EditDelete           | EditEnter            | EditIndent             | EditInsertSelf
-EditPaste            | EditPbCopy           | EditPbPaste            | EditRedo
-EditSortLines        | EditToggleCase       | EditToggleComment      | EditUndent
-EditUndo             | EditWrapText         | ExitSaveAll            | ExitSaveAsk
-ExitSaveNone         | FileClose            | FileCloseAll           | FileNew
-FileNextOpen         | FilePrevOpen         | FileOpen               | FileOpenRecent
-FileOpenWildcard     | FileRevert           | FileSave               | FileSaveAs
-FileSaveAll          | FileToggleRdOnly     | Help                   | HelpAbout
-HelpDateTime         | MacroRecord          | MacroPlay              | MenuFile
-MenuEdit             | MenuSearch           | MenuGoto               | MenuOption
-MenuWindow           | MenuHelp             | MoveCenter             | MoveErrNext
-MoveErrPrev          | MoveFunctionDown     | MoveFunctionDownSelect | MoveFunctionUp
-MoveFunctionUpSelect | MoveGotoLine         | MoveMatchBrace         | MovePosNext
-MovePosPrev          | MoveScrollDown       | MoveScrollUp           | MoveToDefinition
-ProjectFolders       | RedrawScreen         | Replace                | ReplaceProject
-SearchAgain          | SearchBackward       | SearchForward          | SearchOptions
-SearchProject        | SelectAll            | SelectLine             | SelectOff
-SelectToggle         | SelectWord           | SettingsCrLf           | SettingsEdit
-SettingsFactory      | SettingsMapKeys      | SettingsTab            | SettingsTheme
-SettingsWrap         | ViewKeyBindings      |                        | .
+Command          | Command              | Command           | Command
+:--------------- | :------------------- | :---------------- | :---------------------
+BookmarkClearAll | BookmarkPrev         | BookmarkNext      | BookmarkToggle
+CursorUp         | CursorUpSelect       | CursorDown        | CursorDownSelect
+CursorLeft       | CursorLeftSelect     | CursorRight       | CursorRightSelect
+CursorTop        | CursorTopSelect      | CursorBottom      | CursorBottomSelect
+CursorHome       | CursorHomeSelect     | CursorEnd         | CursorEndSelect
+CursorPgUp       | CursorPgUpSelect     | CursorPgDn        | CursorPgDnSelect
+CursorWordLeft   | CursorWordLeftSelect | CursorWordRight   | CursorWordRightSelect
+Debug            | DoNothing            | EditBackspace     | EditCopy
+EditCut          | EditCutEol           | EditCutLine       | EditCutWord
+EditDelete       | EditEnter            | EditIndent        | EditInsertSelf
+EditPaste        | EditPbCopy           | EditPbPaste       | EditRedo
+EditSortLines    | EditToggleCase       | EditToggleComment | EditUndent
+EditUndo         | EditWrapText         | ExitSaveAll       | ExitSaveAsk
+ExitSaveNone     | FileClose            | FileCloseAll      | FileNew
+FileNextOpen     | FilePrevOpen         | FileOpen          | FileOpenRecent
+FileOpenWildcard | FileRevert           | FileSave          | FileSaveAs
+FileSaveAll      | FileToggleBinary     | FileToggleRdOnly  | Help
+HelpAbout        | HelpDateTime         | MacroRecord       | MacroPlay
+MenuFile         | MenuEdit             | MenuSearch        | MenuGoto
+MenuOption       | MenuWindow           | MenuHelp          | MoveCenter
+MoveErrNext      | MoveErrPrev          | MoveFunctionDown  | MoveFunctionDownSelect
+MoveFunctionUp   | MoveFunctionUpSelect | MoveGotoLine      | MoveMatchBrace
+MovePosNext      | MovePosPrev          | MoveScrollDown    | MoveScrollUp
+MoveToDefinition | ProjectFolders       | RedrawScreen      | Replace
+ReplaceProject   | SearchAgain          | SearchBackward    | SearchForward
+SearchOptions    | SearchProject        | SelectAll         | SelectLine
+SelectOff        | SelectToggle         | SelectWord        | SettingsCrLf
+SettingsEdit     | SettingsFactory      | SettingsMapKeys   | SettingsTab
+SettingsTheme    | SettingsWrap         | ViewKeyBindings   | .
 
-Total commands: 114
+Total commands: 115
 
 ### 5.2 - Ned Command Description
 
@@ -1056,7 +1059,12 @@ FileSaveAs lets you change the name, location of the file. Doesn't affect the or
 
 FileSaveAll quietly saves all unsaved files. Again SaveAs used if problems saving.
 
-#### 5.2.27 - FileToggleRdOnly
+#### 5.2.27 - FileToggleBinary, FileToggleRdOnly
+
+FileToggleBinary shows the current file (including any unsaved changes) as a read-only hex dump.
+Toggle again to go back to the text, with the cursor and read-only setting as they were. Binary
+files are always shown as a hex dump and cannot be toggled. Only in the File menu, not bound to a
+key by default.
 
 Sometimes it's useful to view a file and not accidently alter it. The StatusBar will indicate `[R]`
 if read-only mode.

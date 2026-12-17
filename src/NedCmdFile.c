@@ -89,8 +89,8 @@ static flyKey_t NcfSave(sNedFile_t *pFile, bool_t fForceSave)
   flyKey_t      c = 'y';
   long          len;
 
-  // cannot save if read-only
-  if(pFile->fRdOnly)
+  // cannot save if read-only (File/Toggle Binary hex dump saves the text)
+  if(pFile->pBufText ? pFile->fTextRdOnly : pFile->fRdOnly)
   {
     NedMsgPrintf(szReadOnly);
     return 'n';
@@ -643,6 +643,13 @@ void NedCmdFileRevert(void)
       pBufOld = pFile->pBufHead;
       pFile->pBufHead = pBufHead;
 
+      // free the text if File/Toggle Binary was showing a hex dump
+      if(pFile->pBufText)
+      {
+        NedBufChainFree(pFile->pBufText);
+        pFile->pBufText = NULL;
+      }
+
       // the syntax cache still points at the old buffer chain, so rebuild it for the new one
       NedSyntaxFree(pFile->hSyntax);
       pFile->hSyntax = NedSyntaxNew(pBufHead);
@@ -724,6 +731,69 @@ void NedCmdFileToggleRdOnly(void)
     NedMsgPrintf("Binary files are always read only");
   else
     pFile->fRdOnly = pFile->fRdOnly ? FALSE : TRUE;
+}
+
+/*!------------------------------------------------------------------------------------------------
+  Toggle between the text of a file and a read only hex dump of it (including unsaved changes).
+  Toggling back restores the text, read only flag and cursor. Binary files are always a hex dump.
+
+  @ingroup  ned_cmd
+
+  @return   none
+*///-----------------------------------------------------------------------------------------------
+void NedCmdFileToggleBinary(void)
+{
+  sNedFile_t     *pFile = NedEditorFileCur();
+  sNedBuffer_t   *pBufHead;
+  sNedPoint_t     sPointTo;
+  sNedPoint_t     sPointFrom;
+
+  if(pFile->fileType == NEDFILE_TYPE_BINARY)
+  {
+    NedMsgPrintf("Cannot toggle binary files");
+    return;
+  }
+
+  // show text as a hex dump, keeping the text for toggling back
+  if(pFile->pBufText == NULL)
+  {
+    pBufHead = NedBufNew(pFile->pBufHead->id);
+    if(!pBufHead)
+      return;
+    NedPointInit(&sPointTo, pBufHead);
+    NedPointInit(&sPointFrom, pFile->pBufHead);
+    if(!NedPointDumpToPoint(&sPointTo, 0, &sPointFrom, NedPointFileSize(&sPointFrom)))
+    {
+      NedBufChainFree(pBufHead);
+      return;
+    }
+    pFile->pBufText     = pFile->pBufHead;
+    pFile->sTextCursor  = pFile->sCursor;
+    pFile->fTextRdOnly  = pFile->fRdOnly;
+    pFile->pBufHead     = pBufHead;
+    pFile->fIsBinary    = TRUE;
+    pFile->fRdOnly      = TRUE;
+    NedPointInit(&pFile->sCursor, pBufHead);
+  }
+
+  // back to text
+  else
+  {
+    pBufHead          = pFile->pBufHead;
+    pFile->pBufHead   = pFile->pBufText;
+    pFile->pBufText   = NULL;
+    NedBufChainFree(pBufHead);
+    pFile->sCursor    = pFile->sTextCursor;
+    pFile->fIsBinary  = FALSE;
+    pFile->fRdOnly    = pFile->fTextRdOnly;
+  }
+
+  // the syntax cache points at the old buffer chain, so rebuild it
+  NedSyntaxFree(pFile->hSyntax);
+  pFile->hSyntax    = NedSyntaxNew(pFile->pBufHead);
+  pFile->sSelect    = pFile->sCursor;
+  pFile->fInSelect  = FALSE;
+  NedEditorBuildAroundCursor();
 }
 
 /*!------------------------------------------------------------------------------------------------

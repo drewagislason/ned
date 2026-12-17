@@ -98,7 +98,7 @@ winPos_t NMsgSetup(bool_t fStatusBar, unsigned col)
   information on the right, then the filename only is displayed.
 
                                                                                            [MACRO]
-  /users/drewg/Documents/Work/git/ned/src/hello.c                  [CAW][*]  12345:1234  Tabs 2 Lf
+  /users/drewg/Documents/Work/git/ned/src/hello.c                  [CAW][*]  12345:1234  Tabs:2 Lf
 
   @ingroup  ned_msg
   @returns  none
@@ -113,19 +113,19 @@ void NedStatusBarShow(void)
   static const char szCrLf[]        = "CrLf";
   static const char szLf[]          = "Lf";
   static const char szMacro[]       = "[MACRO]";        // record macro
-  static const char szTabOpts[]     = "Tabs %u %s%s";   // Tabs: 8 A-CrLf
-  static const char szHTabOpts[]    = "HTab %u %s%s";   // HTab: 8 A-CrLf
+  static const char szTabOpts[]     = "Tabs:%u %s%s";   // Tabs:8 Utf8-CrLf
+  static const char szHTabOpts[]    = "HTab:%u %s%s";   // HTab:8 Utf8-CrLf
   static const char szAscii[]       = "";               // file types
   static const char szUtf8[]        = "Utf8-";
-  static const char szBinary[]      = "Bin-";
+  static const char szBinary[]      = "Bin";            // no line endings shown
   static const char szRightFields[] = "%*ld:%-*ld%s";
   char              aSearchOpts[4];
-  char              szTabInfo[17];                      // HTab 8 Bin-CrLf
+  char              szTabInfo[17];                      // HTab:8 Utf8-CrLf
   char              cFileOpt;
   unsigned          rightCols;      // for NED string
   unsigned          rowCols;        // # chars in cursor line, e.g. "1234" is 4
   unsigned          colCols;        // # chars in cursor col, e.g. "567" is 3
-  unsigned          tabCols;        // "Tabs 2 A-Lf" is 11
+  unsigned          tabCols;        // "Tabs:2 Utf8-Lf" is 14
   const char       *szType;
   unsigned          width;
   unsigned          cols;
@@ -169,19 +169,20 @@ void NedStatusBarShow(void)
     colCols = 4;
 
   // determine # of columns for tab fields
-  // file type prefix on the line ending indicator: A-Lf, 8-Lf or Bin-Lf (or CrLf)
+  // file type and line ending: Lf, Utf8-Lf (or CrLf), or just Bin (binary has no line endings)
   if(m_sStatusBar.fileType == NEDFILE_TYPE_UTF8)
     szType = szUtf8;
   else if(m_sStatusBar.fileType == NEDFILE_TYPE_BINARY)
     szType = szBinary;
   else
     szType = szAscii;
-  sprintf(szTabInfo, m_sStatusBar.fHardTabs ? szHTabOpts : szTabOpts, m_sStatusBar.tabSize, szType, m_sStatusBar.fCrLf ? szCrLf : szLf);
+  sprintf(szTabInfo, m_sStatusBar.fHardTabs ? szHTabOpts : szTabOpts, m_sStatusBar.tabSize, szType,
+          (m_sStatusBar.fileType == NEDFILE_TYPE_BINARY) ? "" : (m_sStatusBar.fCrLf ? szCrLf : szLf));
   tabCols = strlen(szTabInfo);
   if(m_sStatusBar.opts & NEDSTAT_OPT_MACRO)
     sprintf(szTabInfo, "%*s", tabCols, szMacro);
 
-  // [CAW][*]  12345:1234  Tabs 2 Lf
+  // [CAW][*]  12345:1234  Tabs:2 Lf
   rightCols = (sizeof(szSearchOpts2)-1) + (sizeof(szFileOpts2)-1) + (rowCols + 1 + colCols) + tabCols;
 
   // if columns too few, just display filename
@@ -277,7 +278,7 @@ void NedStatusBarSetTab(bool_t fHardTabs, unsigned tabSize, bool_t fCrLf)
 } 
 
 /*!------------------------------------------------------------------------------------------------
-  Set file type shown as a prefix on the line ending indicator (A-, 8- or Bin-)
+  Set file type shown on the line ending indicator (Utf8-Lf, or Bin with no line ending)
 
   @ingroup  ned_msg
   @param    fileType    NEDFILE_TYPE_ASCII, NEDFILE_TYPE_UTF8 or NEDFILE_TYPE_BINARY
@@ -459,6 +460,45 @@ unsigned NedMsgLineEditIndex(long ret)
   return (((ret) * -1) - 2);
 }
 
+/*-------------------------------------------------------------------------------------------------
+  Return length in bytes (1-4) of the UTF-8 character at sz. Invalid UTF-8 is 1 byte.
+-------------------------------------------------------------------------------------------------*/
+static unsigned NMsgCharLen(const char *sz, long len)
+{
+  unsigned  n = NedUtf8CharLen((const uint8_t *)sz, len);
+  return n ? n : 1;
+}
+
+/*-------------------------------------------------------------------------------------------------
+  Return byte position of the UTF-8 character before byte position pos.
+-------------------------------------------------------------------------------------------------*/
+static unsigned NMsgCharPrev(const char *sz, unsigned pos)
+{
+  unsigned  i;
+
+  if(pos == 0)
+    return 0;
+  for(i = 1; i <= 4 && i <= pos; ++i)
+  {
+    if(NedUtf8CharLen((const uint8_t *)&sz[pos - i], i) == i)
+      return pos - i;
+  }
+  return pos - 1;
+}
+
+/*-------------------------------------------------------------------------------------------------
+  Return screen columns used by bytes 0 to pos. Each UTF-8 character is 1 column.
+-------------------------------------------------------------------------------------------------*/
+static unsigned NMsgCols(const char *sz, unsigned pos)
+{
+  unsigned  i;
+  unsigned  cols = 0;
+
+  for(i = 0; i < pos; i += NMsgCharLen(&sz[i], pos - i))
+    ++cols;
+  return cols;
+}
+
 /*!------------------------------------------------------------------------------------------------
   Edit a line. Return the NULL teriminated line (and length).
 
@@ -484,12 +524,14 @@ unsigned NedMsgLineEditIndex(long ret)
 *///-----------------------------------------------------------------------------------------------
 long NedMsgLineEdit(char *szLine, long maxLen, const char *szPrompt, const flyKey_t *pAltExitKeys, const char *szPasteStr)
 {
-  flyKey_t    c;
+  nedKey_t    c;
+  uint8_t     aUtf8[4];
+  unsigned    n;
   long        len;            // current length of string
   unsigned    lenPaste = 0;
   winPos_t    row;
   winPos_t    startCol;
-  unsigned    cursorCol;
+  unsigned    cursorCol;      // byte position in szLine (a UTF-8 character is 1-4 bytes)
   unsigned    maxCols;        // column on screen (max is cols - (startCol + 1))
   bool_t      fEdited;
   pfnNedCmd_t pfnCmd;
@@ -540,14 +582,14 @@ long NedMsgLineEdit(char *szLine, long maxLen, const char *szPrompt, const flyKe
       NedWinFlush();
       fEdited = FALSE;
     }
-    NedWinGoto(row, startCol + cursorCol);
+    NedWinGoto(row, startCol + NMsgCols(szLine, cursorCol));
     NedWinFlushCursor();
 
-    c = FlyKeyGetKey();
+    c = NedKeyMapGetKey();
     pfnCmd = NedKeyMapGetCommand(c);
-    if(pAltExitKeys)
+    if(pAltExitKeys && NED_KEY_IS_FLY(c))
     {
-      pAltExit = memchr(pAltExitKeys, c, strlen((void *)pAltExitKeys));
+      pAltExit = memchr(pAltExitKeys, NED_KEY_TO_FLY(c), strlen((void *)pAltExitKeys));
       if(pAltExit)
       {
         len = -1L * ((unsigned)(pAltExit - pAltExitKeys) + 2);
@@ -567,13 +609,12 @@ long NedMsgLineEdit(char *szLine, long maxLen, const char *szPrompt, const flyKe
     }
     else if(pfnCmd == NedCmdCursorLeft)
     {
-      if(cursorCol > 0)
-        --cursorCol;
+      cursorCol = NMsgCharPrev(szLine, cursorCol);
     }
     else if(pfnCmd == NedCmdCursorRight)
     {
       if(cursorCol < len)
-        ++cursorCol;
+        cursorCol += NMsgCharLen(&szLine[cursorCol], len - cursorCol);
     }
     else if(pfnCmd == NedCmdCursorHome)
     {
@@ -600,10 +641,11 @@ long NedMsgLineEdit(char *szLine, long maxLen, const char *szPrompt, const flyKe
       }
       else if(cursorCol)
       {
-        --cursorCol;
-        memmove(&szLine[cursorCol], &szLine[cursorCol+1], (len-cursorCol)+1);
+        n = cursorCol - NMsgCharPrev(szLine, cursorCol);
+        cursorCol -= n;
+        memmove(&szLine[cursorCol], &szLine[cursorCol+n], (len-cursorCol-n)+1);
         fEdited = TRUE;
-        --len;
+        len -= n;
       }
     }
     else if(pfnCmd == NedCmdEditCutEol)
@@ -621,8 +663,9 @@ long NedMsgLineEdit(char *szLine, long maxLen, const char *szPrompt, const flyKe
       }
       else if(cursorCol < len)
       {
-        memmove(&szLine[cursorCol], &szLine[cursorCol+1], (len-cursorCol));
-        --len;
+        n = NMsgCharLen(&szLine[cursorCol], len - cursorCol);
+        memmove(&szLine[cursorCol], &szLine[cursorCol+n], (len-cursorCol-n)+1);
+        len -= n;
         fEdited = TRUE;
       }
     }
@@ -633,12 +676,13 @@ long NedMsgLineEdit(char *szLine, long maxLen, const char *szPrompt, const flyKe
         cursorCol = len = 0;
         szLine[0] = '\0';
       }
-      if(len < maxLen)
+      n = NedKeyMapKeyToUtf8(c, aUtf8);
+      if(n && len + n <= maxLen)
       {
-        memmove(&szLine[cursorCol+1], &szLine[cursorCol], (len-cursorCol)+1);
-        szLine[cursorCol] = c;
-        ++cursorCol;
-        ++len;
+        memmove(&szLine[cursorCol+n], &szLine[cursorCol], (len-cursorCol)+1);
+        memcpy(&szLine[cursorCol], aUtf8, n);
+        cursorCol += n;
+        len += n;
         fEdited = TRUE;
       }
     }
@@ -688,7 +732,7 @@ flyKey_t NedMsgChoice(const char *szPrompt, const char *szPrompt2, const char *s
 {
   #define MAX_EXIT_KEYS   8
   char          szExitPrompt[MAX_EXIT_KEYS * 2 + 6];
-  flyKey_t      c;
+  nedKey_t      c;
   unsigned      i;
   char         *szChar;
   unsigned      width;
@@ -722,7 +766,7 @@ flyKey_t NedMsgChoice(const char *szPrompt, const char *szPrompt2, const char *s
   NedWinFlushCursor();
   while(1)
   {
-    c = FlyKeyGetKey();
+    c = NedKeyMapGetKey();
     if(c == FLY_KEY_ENTER)
     {
       c = szExitKeys[0];
@@ -731,7 +775,7 @@ flyKey_t NedMsgChoice(const char *szPrompt, const char *szPrompt2, const char *s
     if(c == FLY_KEY_ESC)
       break;
 
-    szChar = NedStrIChr(szExitKeys, c);
+    szChar = (c >= ' ' && c <= '~') ? NedStrIChr(szExitKeys, c) : NULL;
     if(szChar)
     {
       c = *szChar;
@@ -741,7 +785,7 @@ flyKey_t NedMsgChoice(const char *szPrompt, const char *szPrompt2, const char *s
 
   c = tolower(c);
 
-  return c;
+  return (flyKey_t)c;
 }
 
 

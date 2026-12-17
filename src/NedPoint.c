@@ -229,6 +229,66 @@ nedChar_t NedPointCharGet(const sNedPoint_t *pPoint)
 }
 
 /*!------------------------------------------------------------------------------------------------
+  Get the length in bytes of the character at the point. A valid UTF-8 character is 2-4 bytes and
+  may be split across buffers. ASCII and invalid UTF-8 bytes are 1 byte.
+
+  @ingroup  ned_point
+  @param    pPoint       pointer to valid point
+
+  @return   1-4, or 0 if at end of file
+*///-----------------------------------------------------------------------------------------------
+unsigned NedPointCharLen(const sNedPoint_t *pPoint)
+{
+  uint8_t   aData[4];
+  long      len;
+  unsigned  n;
+
+  FlyAssertDbg(NedPointIsPoint(pPoint));
+
+  len = NedPointMemGet(aData, pPoint, sizeof(aData));
+  if(len <= 0)
+    return 0;
+  n = NedUtf8CharLen(aData, len);
+  return n ? n : 1;
+}
+
+/*-------------------------------------------------------------------------------------------------
+  Move point forward 1 byte. Last buf only allows being on BufLen. Returns FALSE if at EOF.
+-------------------------------------------------------------------------------------------------*/
+static bool_t NpByteNext(sNedPoint_t *pPoint)
+{
+  if(NedPointIsAtBottom(pPoint))
+    return FALSE;
+  ++pPoint->offset;
+  if( (pPoint->offset >= NedBufLen(pPoint->pBuf)) && NedBufNext(pPoint->pBuf) )
+  {
+    pPoint->pBuf    = NedBufNext(pPoint->pBuf);
+    pPoint->offset  = 0;
+  }
+  return TRUE;
+}
+
+/*-------------------------------------------------------------------------------------------------
+  Move point back 1 byte. Returns FALSE if at top of file.
+-------------------------------------------------------------------------------------------------*/
+static bool_t NpBytePrev(sNedPoint_t *pPoint)
+{
+  if(NedPointIsAtTop(pPoint))
+    return FALSE;
+  if(pPoint->offset == 0)
+  {
+    pPoint->pBuf    = NedBufPrev(pPoint->pBuf);
+    FlyAssertDbg(NedBufIsBuf(pPoint->pBuf));
+    pPoint->offset  = NedBufLen(pPoint->pBuf) - 1;
+  }
+  else
+  {
+    --pPoint->offset;
+  }
+  return TRUE;
+}
+
+/*!------------------------------------------------------------------------------------------------
   Advance the point, then get the character. If NEDCHAR_EOF then already at bottom of file.
 
   @ingroup  ned_point
@@ -275,6 +335,7 @@ bool_t NedPointCharNext(sNedPoint_t *pPoint)
 {
   bool_t    fMoved  = FALSE;
   unsigned  i;
+  unsigned  len;
 
   FlyAssertDbg(NedPointIsPoint(pPoint));
 
@@ -282,16 +343,13 @@ bool_t NedPointCharNext(sNedPoint_t *pPoint)
   for(i=0; i<2; ++i)
   {
     // already at end of file
-    if( NedPointIsAtBottom(pPoint) )
+    len = NedPointCharLen(pPoint);
+    if(len == 0)
       break;
 
-    // move on to next char. Last buf only allows being on BufLen.
-    ++pPoint->offset;
-    if( (pPoint->offset >= NedBufLen(pPoint->pBuf)) && NedBufNext(pPoint->pBuf) )
-    {
-      pPoint->pBuf    = NedBufNext(pPoint->pBuf);
-      pPoint->offset  = 0;
-    }
+    // move on to next char (1-4 bytes)
+    while(len--)
+      NpByteNext(pPoint);
 
     // skips the CR in CR/LF pair. That is "abc\r\n", at "c" next char is "\n".
     if( (i == 0) && (NedPointCharGet(pPoint) == '\r') )
@@ -317,29 +375,34 @@ bool_t NedPointCharNext(sNedPoint_t *pPoint)
 *///-----------------------------------------------------------------------------------------------
 bool_t NedPointCharPrev(sNedPoint_t *pPoint)
 {
-  bool_t    fMoved  = FALSE;
-  unsigned  i;
+  bool_t      fMoved  = FALSE;
+  unsigned    i;
+  unsigned    n;
+  sNedPoint_t sPoint;
 
   FlyAssertDbg(NedPointIsPoint(pPoint));
 
   for(i=0; i<2; ++i)
   {
-    // already at top of file
-    if( NedPointIsAtTop(pPoint) )
+    // move to prev byte, if not already at top of file
+    if(!NpBytePrev(pPoint))
       break;
-
-    // move to prev char
-    if(pPoint->offset == 0)
-    {
-      pPoint->pBuf    = NedBufPrev(pPoint->pBuf);
-      FlyAssertDbg(NedBufIsBuf(pPoint->pBuf));
-      pPoint->offset  = NedBufLen(pPoint->pBuf) - 1;
-    }
-    else
-    {
-      --pPoint->offset;
-    }
     fMoved = TRUE;
+
+    // on a UTF-8 continuation byte: back up to the start of the character, if valid UTF-8
+    if((NedPointCharGet(pPoint) & 0xc0) == 0x80)
+    {
+      sPoint = *pPoint;
+      for(n = 2; n <= 4 && NpBytePrev(&sPoint); ++n)
+      {
+        if((NedPointCharGet(&sPoint) & 0xc0) != 0x80)
+        {
+          if(NedPointCharLen(&sPoint) == n)
+            *pPoint = sPoint;
+          break;
+        }
+      }
+    }
 
     // skip CR
     if( (i == 0) && NedPointCharGet(pPoint) == '\r' )
@@ -1238,7 +1301,7 @@ int NedPointStrNCmp(const sNedPoint_t *pPoint, const char *sz, long len)
       break;
     }
     ++sz;
-    NedPointCharNext(&sPt);
+    NedPointCharAdvance(&sPt, 1);   // compares bytes, not characters
     --len;
   }
 

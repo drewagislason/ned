@@ -692,7 +692,7 @@ void NedCmdEditIndent(void)
 }
 
 /*!------------------------------------------------------------------------------------------------
-  Insert the ASCII character. Tabs and Enter are handled separately.
+  Insert the ASCII or UTF-8 character. Tabs and Enter are handled separately.
 
   @ingroup  ned_cmd
   @return   none
@@ -700,6 +700,8 @@ void NedCmdEditIndent(void)
 void NedCmdEditInsertSelf(void)
 {
   sNedFile_t     *pFile = NedEditorFileCur();
+  uint8_t         aUtf8[4];
+  unsigned        len;
 
   if(NceRdOnly(pFile))
     return;
@@ -710,13 +712,18 @@ void NedCmdEditInsertSelf(void)
     return;
   }
 
+  // get the character (1-4 bytes) to insert, if any
+  len = NedKeyMapKeyToUtf8(NedEditor()->c, aUtf8);
+  if(len == 0)
+    return;
+
   // replace selected text with the character
   if(pFile->fInSelect)
     NceCutSelected(TRUE);
 
   // insert the character
-  NedEditorPosListAdjustIns(NedEditorCursor(), 1);
-  if(NedUndoInsChar(NedEditorUndoList(), NedEditorCursor(), NedEditor()->c))
+  NedEditorPosListAdjustIns(NedEditorCursor(), len);
+  if(NedUndoInsChar(NedEditorUndoList(), NedEditorCursor(), NedUtf8CharGet(aUtf8)))
   {
     pFile->fDirty = TRUE;
     if(NedEditor()->c == '\t')
@@ -857,6 +864,11 @@ void NedCmdEditRedo(void)
 
   // adjust bookmarks, posHistory
   pFile = NedUndoRedoLen(NedEditorUndoList(), &pos, &len);
+  if(pFile && pFile->fIsBinary)
+  {
+    NceRdOnly(pFile);   // File/Toggle Binary is showing a hex dump
+    return;
+  }
   if(pFile)
     NcePosListAdjustUndo(pFile, pos, len);
 
@@ -1228,6 +1240,11 @@ void NedCmdEditUndo(void)
 
   // adjust bookmarks, posHistory
   pFile = NedUndoUndoLen(NedEditorUndoList(), &pos, &len);
+  if(pFile && pFile->fIsBinary)
+  {
+    NceRdOnly(pFile);   // File/Toggle Binary is showing a hex dump
+    return;
+  }
   if(pFile)
     NcePosListAdjustUndo(pFile, pos, len);
 

@@ -52,6 +52,9 @@ typedef enum
 } nedCharType_t;
 
 nedCharType_t     NedCharType       (nedChar_t c);
+unsigned          NedUtf8CharLen    (const uint8_t *pData, long len);
+nedKey_t          NedUtf8CharGet    (const uint8_t *pData);
+unsigned          NedUtf8CharPut    (uint8_t *pDst, nedKey_t c);
 
 typedef enum
 {

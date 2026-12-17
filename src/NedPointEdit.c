@@ -26,25 +26,30 @@
 #include "NedPoint.h"
 
 /*!------------------------------------------------------------------------------------------------
-  Insert a character at the point. Aadvances point.
+  Insert a character at the point. Advances point. The character is stored in the buffer as 1-4
+  UTF-8 bytes.
 
   @ingroup  ned_point
   @param    pPoint       pointer to valid point
-  @param    c            character to insert
+  @param    c            character (Unicode code point) to insert
 
   @return   TRUE if worked, FALSE if can't allocate another buffer.
 *///-----------------------------------------------------------------------------------------------
-bool_t NedPointInsChar(sNedPoint_t *pPoint, nedChar_t c)
+bool_t NedPointInsChar(sNedPoint_t *pPoint, nedKey_t c)
 {
-  uint8_t   byte = (uint8_t)c;
+  uint8_t   aUtf8[4];
+  unsigned  len;
   bool_t    fWorked;
 
   FlyAssertDbg(NedPointIsPoint(pPoint));
 
   // insert character into the buffer at the point
-  fWorked = (NedBufInsert(pPoint->pBuf, pPoint->offset, &byte, 1) == 1) ? TRUE : FALSE;
+  len = NedUtf8CharPut(aUtf8, c);
+  if(len == 0)
+    return FALSE;
+  fWorked = (NedBufInsert(pPoint->pBuf, pPoint->offset, aUtf8, len) == len) ? TRUE : FALSE;
   if(fWorked)
-    NedPointCharAdvance(pPoint, 1);
+    NedPointCharAdvance(pPoint, len);
   return fWorked;
 }
 
@@ -147,11 +152,21 @@ bool_t NedPointDelChar(sNedPoint_t *pPoint)
   unsigned        offset ;
   unsigned        len = 1;
   sNedBuffer_t   *pBufPrev;
+  sNedPoint_t     sThat;
 
   FlyAssertDbg(NedPointIsPoint(pPoint));
 
   if(NedPointCharGet(pPoint) == NEDCHAR_EOF)
     return FALSE;
+
+  // a UTF-8 character is 2-4 bytes, and may be split across buffers
+  len = NedPointCharLen(pPoint);
+  if(len > 1)
+  {
+    sThat = *pPoint;
+    NedPointCharAdvance(&sThat, len);
+    return NedPointDelBlock(pPoint, &sThat);
+  }
 
   // handle case of \r\n pair
   len     = 1;

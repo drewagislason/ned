@@ -52,7 +52,7 @@ sNedFile_t   *NedUndoRedoLen        (hUndoList_t hUndoList, long *pPos, long *pL
 sNedFile_t   *NedUndoUndoLen        (hUndoList_t hUndoList, long *pPos, long *pLen);
 
 // mimics point functions of the same name, but with undo capability
-bool_t        NedUndoInsChar        (hUndoList_t hUndoList, sNedPoint_t *pPoint, nedChar_t c);
+bool_t        NedUndoInsChar        (hUndoList_t hUndoList, sNedPoint_t *pPoint, nedKey_t c);
 bool_t        NedUndoInsBlock       (hUndoList_t hUndoList, sNedPoint_t *pPoint, const uint8_t *pData, long insertLen);
 bool_t        NedUndoInsStr         (hUndoList_t hUndoList, sNedPoint_t *pPoint, const char *sz);
 bool_t        NedUndoDelBackspace   (hUndoList_t hUndoList, sNedPoint_t *pPoint);

@@ -79,7 +79,7 @@ typedef struct
   void             *hView;            // view
   bool_t            fRedrawAll;       // redraw menu, editor text, status bar and message line
   bool_t            fDirty;           // draw only dirty rows in editor window
-  flyKey_t          c;                // last key pressed (used for insert self)
+  nedKey_t          c;                // last key pressed (used for insert self)
   sNedFile_t       *pFileErr;         // ptr to open file. Cursor is used for next/prev, NULL if no ErrFile
   sNedFile_t       *pClipboard;       // the clipboard
   bool_t            fClipAppend;      // appending to clipboard

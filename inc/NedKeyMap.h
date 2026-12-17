@@ -77,7 +77,9 @@ typedef struct
 void            NedKeyMapFactory          (void);
 flyKey_t        NedKeyMapGetKeyFromCmd    (pfnNedCmd_t pfnCmd);
 flyKey_t        NedKeyMapTranslateKey     (flyKey_t key);
-pfnNedCmd_t     NedKeyMapGetCommand       (flyKey_t key);
+pfnNedCmd_t     NedKeyMapGetCommand       (nedKey_t key);
+nedKey_t        NedKeyMapGetKey           (void);
+unsigned        NedKeyMapKeyToUtf8        (nedKey_t key, uint8_t *pUtf8);
 bool_t          NedKeyMapSetCommand       (const char *szKeyName, const char *szCmdName);
 pfnNedCmd_t     NedKeyMapGetMapped        (unsigned i, flyKey_t *pKey);
 
