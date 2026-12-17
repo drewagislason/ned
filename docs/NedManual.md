@@ -1,6 +1,6 @@
 # Ned Manual
 
-Last updated 2026/12/14
+Last updated 2026/12/17
 Copyright (c) 2026 Drew Gislason
 Version: 2.0.4
 License: MIT <https://mit-license.org>
@@ -851,32 +851,27 @@ quick insertion into text with `Ctrl-V`
 The Ned status bar provides a variety of information. Left to right, those fields are:
 
 ```txt
-path\to\file    [searchOpts][fileStatus]   line:col  Ned v2.0
+path\to\file    [searchOpts][fileStatus]   line:col  Tabs:2 Lf
 ```
+
+The path to file will be shortened if there is not enough room on the line. For example:
+`/Users/drewg/work/git/flylibc/test/test_key.c` might become: `/Users/drewg/...test_key.c`.
 
 The search options are only visible when searching or replacing. They are, in order: Case
-sensitive, wrAp, Whole Word, or `[CAW]`. File status will be `[*]` to indicate the file is
-modified, or `[R]` to indicate file is read-only.
+sensitive, wrAp, Whole Word, or `[CAW]`.
 
-The last field shows the tab size (`Tabs` for soft tabs, `HTab` for hard tabs), preceded by the
-file type and followed by the line endings:
+File status will be `[*]` to indicate the file is modified, or `[R]` to indicate file is read-only.
+Binary files are always listed as read-only.
 
-- `A-` ASCII: every byte is 0x01-0x7F (no byte has the high bit set, and there are no NUL bytes).
-  CR and LF are ASCII, so files with CRLF line endings are ASCII.
-- `8-` UTF-8: valid UTF-8 with at least one multibyte character.
-- `Bin-` Binary: contains a NUL (0x00) byte, or a bad UTF-8 sequence (for example a stray
-  continuation byte, an overlong form, a surrogate, or a truncated sequence).
+Line:col show the current line column of the cursor.
 
-The line endings are `Lf` or `CrLf`. For example, `Tabs 2 A-Lf`, `Tabs 4 8-CrLf` or `Tabs 2 Bin-Lf`.
-The file type is detected when the file is loaded, and again by `Revert`. UTF-8 and binary files
-are shown as a read-only hex dump.
+Tabs:2 shows tabsize, e.g. 2, 4, 8, etc... `Tabs` for soft tabs, `HTab` for hard tabs.
 
-For example:
+Next is the file type and line ending. Examples:
 
-```txt
-/~/Work/git/ned/src/hello.c      [CAW][*]  1234:123  Ned v2.0
-Find: a string
-```
+* `CrLf` - means file is ASCII (all bytes 0x01-0x7e) and line endings are CR/LF (Windows)
+* `Utf8-Lf` - means file is UTF8 (multi-byte characters) with LF line endings
+* `Bin` - means binary files. No such thing as line endings.
 
 ## 5 - Ned Command Reference
 
