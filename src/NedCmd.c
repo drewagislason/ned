@@ -75,7 +75,7 @@ static const sNedCmdList_t maNedCmdList[] =
 
   { "EditBackspace",        NedCmdEditBackspace,      NEDCMD_FLAG_EDIT | NEDCMD_FLAG_SELECT },
   { "EditCopy",             NedCmdEditCopy,           NEDCMD_FLAG_EDIT | NEDCMD_FLAG_SELECT },
-  { "EditCut",              NedCmdEditCut,            NEDCMD_FLAG_EDIT },
+  { "EditCut",              NedCmdEditCut,            NEDCMD_FLAG_EDIT | NEDCMD_FLAG_SELECT },
   { "EditCutEol",           NedCmdEditCutEol,         NEDCMD_FLAG_EDIT | NEDCMD_FLAG_CUT },
   { "EditCutLine",          NedCmdEditCutLine,        NEDCMD_FLAG_EDIT | NEDCMD_FLAG_CUT },
   { "EditCutWord",          NedCmdEditCutWord,        NEDCMD_FLAG_EDIT | NEDCMD_FLAG_CUT },

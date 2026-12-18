@@ -487,15 +487,20 @@ static unsigned NMsgCharPrev(const char *sz, unsigned pos)
 }
 
 /*-------------------------------------------------------------------------------------------------
-  Return screen columns used by bytes 0 to pos. Each UTF-8 character is 1 column.
+  Return screen columns used by bytes 0 to pos. Each UTF-8 character is 0, 1 or 2 columns.
 -------------------------------------------------------------------------------------------------*/
 static unsigned NMsgCols(const char *sz, unsigned pos)
 {
   unsigned  i;
+  unsigned  n;
   unsigned  cols = 0;
 
-  for(i = 0; i < pos; i += NMsgCharLen(&sz[i], pos - i))
-    ++cols;
+  for(i = 0; i < pos; )
+  {
+    cols += NedUtf8WidthAt((const uint8_t *)&sz[i], pos - i);
+    n = NMsgCharLen(&sz[i], pos - i);
+    i += n;
+  }
   return cols;
 }
 

@@ -1404,7 +1404,10 @@ int NedEditorSignal(int sig)
   string. Note: if passing NULL for pDst, caller must free the memory with free().
 
   @param      destination buffer, or NULL if this function should allocate
-  @param      pMaxLen
+  @param      pMaxLen     if pDst is not NULL: size of pDst in bytes on entry. The data is bounds
+                          checked to fit, kept NUL terminated, and not cut inside a UTF-8
+                          character. Returns bytes copied, or -(bytes copied) - 1 if truncated.
+                          if pDst is NULL: returns bytes copied.
   @return     pointer to buffer or NULL if no data (or failed to alloc)
 *///-----------------------------------------------------------------------------------------------
 nedChar_t * NedEditorPbPaste(nedChar_t *pDst, long *pInsertLen)
@@ -1412,6 +1415,10 @@ nedChar_t * NedEditorPbPaste(nedChar_t *pDst, long *pInsertLen)
   sNedFile_t   *pClip;
   nedChar_t    *pData         = NULL;
   long          insertLen     = 0;
+  long          copyLen       = 0;
+  long          fullLen;
+  bool_t        fTruncated    = FALSE;
+  sNedPoint_t   sNext;
   const char   m_szTmpFile[]  = "ned.tmp";
   const char   m_szSystem[]   = "pbpaste > ned.tmp";
 
@@ -1424,15 +1431,48 @@ nedChar_t * NedEditorPbPaste(nedChar_t *pDst, long *pInsertLen)
     if(pClip)
     {
       insertLen = NedPointFileSize(&pClip->sCursor);
-      *pInsertLen = insertLen;
-      if(insertLen > 0)
+      if(pDst)
       {
-        if(pDst)
-          pData = pDst;
-        else
+        // fixed buffer: bounds check, keep room for the NUL, don't cut a UTF-8 character in half
+        pData = pDst;
+        copyLen = insertLen;
+        if(*pInsertLen < 1)
+          copyLen = 0;
+        else if(copyLen > *pInsertLen - 1)
+        {
+          copyLen = *pInsertLen - 1;
+          fTruncated = TRUE;
+        }
+        if(copyLen > 0)
+          NedPointMemGet(pData, &pClip->sCursor, copyLen);
+        if(fTruncated && copyLen > 0)
+        {
+          // if the first byte not copied is a continuation byte, the cut is inside a UTF-8
+          // character: drop that partial character
+          sNext = pClip->sCursor;
+          NedPointCharAdvance(&sNext, copyLen);
+          if((NedPointCharGet(&sNext) & 0xc0) == 0x80)
+          {
+            fullLen = copyLen;
+            while(copyLen > 0 && (pData[copyLen - 1] & 0xc0) == 0x80 && fullLen - copyLen < 3)
+              --copyLen;
+            if(copyLen > 0)
+              --copyLen;    // drop the lead byte too
+          }
+        }
+        if(*pInsertLen >= 1)
+          pData[copyLen] = '\0';
+        *pInsertLen = fTruncated ? -copyLen - 1 : copyLen;
+      }
+      else
+      {
+        *pInsertLen = insertLen;
+        if(insertLen > 0)
+        {
           pData = malloc(insertLen);
-        if(pData)
-          NedPointMemGet(pData, &pClip->sCursor, insertLen);
+          if(pData)
+            NedPointMemGet(pData, &pClip->sCursor, insertLen);
+        }
       }
       NedFileFree(NULL, pClip);
       remove(m_szTmpFile);
