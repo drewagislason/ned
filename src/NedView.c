@@ -416,13 +416,13 @@ void NedViewFlushAll(hNedView_t hView)
 
   @return   none
 -------------------------------------------------------------------------------------------------*/
-#define NVDUMP_ADDR_LEN   9     // "00008050."
+#define NVDUMP_ADDR_LEN   9     // "00008050 "
 #define NVDUMP_BAR_COL    60    // column of the first | bar (0-n)
 
 /*-------------------------------------------------------------------------------------------------
   TRUE if the line at sPoint looks like a hex dump line, e.g.
 
-    00008050. 01 02 00 00 00 5f 70 72  69 6e 74 66 00 00 00 00  |....._printf....|
+    00008050  01 02 00 00 00 5f 70 72  69 6e 74 66 00 00 00 00  |....._printf....|
 
   A binary file is normally shown as a hex dump, but Revert loads the raw bytes back into it, so
   the lines of a binary file are not always dump lines.
@@ -446,7 +446,7 @@ static bool_t NvIsDumpLine(sNedPoint_t sPoint)
     if(!isxdigit(szLine[i]))
       return FALSE;
   }
-  return (szLine[NVDUMP_ADDR_LEN - 1] == '.' && szLine[NVDUMP_ADDR_LEN] == ' ' &&
+  return (szLine[NVDUMP_ADDR_LEN - 1] == ' ' && szLine[NVDUMP_ADDR_LEN] == ' ' &&
           szLine[NVDUMP_BAR_COL] == '|') ? TRUE : FALSE;
 }
 
@@ -627,9 +627,9 @@ static void NvPrintLine(hNedView_t hView, unsigned row, const sNedFile_t *pFile,
 /*-------------------------------------------------------------------------------------------------
   Draw one line of a binary file's hex dump, which looks like:
 
-    00008050. 01 02 00 00 00 5f 70 72  69 6e 74 66 00 00 00 00  |....._printf....|
+    00008050  01 02 00 00 00 5f 70 72  69 6e 74 66 00 00 00 00  |....._printf....|
 
-  The address (e.g. 00008050.) is in the constant (numeric) color, the hex bytes and the | bars are
+  The address (e.g. 00008050) is in the constant (numeric) color, the hex bytes and the | bars are
   in the normal text color, and the decoded text between the | bars is in the comment color. The
   normal syntax tokenizer is not used, as it would color the hex bytes as numbers or keywords.
 -------------------------------------------------------------------------------------------------*/

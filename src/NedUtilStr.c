@@ -1313,7 +1313,7 @@ unsigned NedCharDumpLine(char *szDst, long addr, uint8_t *pData, unsigned len)
   unsigned    i;
   int         offset;
 
-  offset = sprintf(szDst, "%08lx. ", addr);
+  offset = sprintf(szDst, "%08lx  ", addr);
   for(i=0; i < NED_CHAR_DUMP_COLS; ++i)
   {
     if(i < len)
