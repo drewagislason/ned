@@ -1,8 +1,8 @@
 # Ned Manual
 
-Last updated 2026/12/17
-Copyright (c) 2026 Drew Gislason
-Version: 2.1
+Last updated 2026/12/17  
+Copyright (c) 2026 Drew Gislason  
+Version: 2.1  
 License: MIT <https://mit-license.org>
 
 ## 1 - Ned Overview

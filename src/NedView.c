@@ -453,21 +453,105 @@ static bool_t NvIsDumpLine(sNedPoint_t sPoint)
 static void NvPrintDumpLine(hNedView_t hView, unsigned row, const sNedFile_t *pFile, sNedPoint_t sPoint);
 
 /*-------------------------------------------------------------------------------------------------
-  Return the byte offset of screen column cols (0-n) in a printable string, where each UTF-8
-  character takes 1 column.
+  Display width in columns of the character at sz[i] in a printable string. A width 1 character
+  followed by U+FE0F (which may be in the next syntax symbol) is 2 columns.
 -------------------------------------------------------------------------------------------------*/
-static long NvColToByte(const uint8_t *sz, long cols)
+static unsigned NvCharCols(const uint8_t *sz, long i, long len, const sNedSynLine_t *pSynLine)
+{
+  unsigned  cols = NedUtf8WidthAt(&sz[i], len - i);
+  unsigned  n    = NedUtf8CharLen(&sz[i], len - i);
+  long      symLen;
+  nedSynType_t symType;
+  uint8_t   aNext[4];
+
+  if(n == 0)
+    n = 1;
+  if(cols == 1 && i + n == len && pSynLine != NULL)
+  {
+    sNedSynLine_t sPeek = *pSynLine;
+    if(NedSyntaxLineNext(&sPeek, &symLen, &symType) && symLen > 0)
+    {
+      if(symLen > 3)
+        symLen = 3;
+      NedPointMemGet(aNext, &pSynLine->sPoint, symLen);
+      if(NedUtf8CharLen(aNext, symLen) == 3 && NedUtf8CharGet(aNext) == 0xfe0f)
+        cols = 2;
+    }
+  }
+  return cols;
+}
+
+/*-------------------------------------------------------------------------------------------------
+  Clip a printable symbol (tabs already expanded, invalid bytes already '.') to the display
+  columns [leftCol, rightCol). pDst gets the bytes to print. A wide character that is cut by
+  either edge is replaced by spaces for the part of it that is on screen, so columns stay
+  aligned. Zero-width characters are kept only if the character before them was printed.
+
+  @param    pDst      output, at least as large as sz
+  @param    sz        printable symbol, NUL terminated
+  @param    len       length of sz in bytes
+  @param    col       display column (0-n) where sz starts
+  @param    leftCol   first display column on screen
+  @param    rightCol  first display column past the right edge of the screen
+  @param    pSynLine  syntax line after this symbol, to peek at the next symbol, or NULL
+
+  @return   length of pDst in bytes
+-------------------------------------------------------------------------------------------------*/
+static long NvClipSymbol(uint8_t *pDst, const uint8_t *sz, long len, long col, long leftCol,
+                         long rightCol, const sNedSynLine_t *pSynLine)
 {
   long      i = 0;
+  long      out = 0;
+  long      visBeg;
+  long      visEnd;
   unsigned  n;
+  unsigned  cols;
+  bool_t    fPrevPrinted = FALSE;
 
-  while(cols > 0 && sz[i])
+  while(i < len && sz[i] && col < rightCol)
   {
-    n = NedUtf8CharLen(&sz[i], 4);
-    i += n ? n : 1;
-    --cols;
+    n = NedUtf8CharLen(&sz[i], len - i);
+    if(n == 0)
+      n = 1;
+    cols = NvCharCols(sz, i, len, pSynLine);
+
+    // zero-width character: print it only if its base character was printed
+    if(cols == 0)
+    {
+      if(fPrevPrinted)
+      {
+        memcpy(&pDst[out], &sz[i], n);
+        out += n;
+      }
+      i += n;
+      continue;
+    }
+
+    visBeg = (col < leftCol) ? leftCol : col;
+    visEnd = (col + (long)cols > rightCol) ? rightCol : col + (long)cols;
+    if(visEnd > visBeg)
+    {
+      if(visBeg == col && visEnd == col + (long)cols)
+      {
+        memcpy(&pDst[out], &sz[i], n);
+        out += n;
+        fPrevPrinted = TRUE;
+      }
+      else
+      {
+        // wide character cut by the left or right edge: show spaces instead
+        memset(&pDst[out], ' ', visEnd - visBeg);
+        out += visEnd - visBeg;
+        fPrevPrinted = FALSE;
+      }
+    }
+    else
+      fPrevPrinted = FALSE;
+    col += cols;
+    i   += n;
   }
-  return i;
+  pDst[out] = '\0';
+  return out;
 }
 
 static void NvPrintLine(hNedView_t hView, unsigned row, const sNedFile_t *pFile, sNedPoint_t sPoint,
@@ -475,6 +559,7 @@ static void NvPrintLine(hNedView_t hView, unsigned row, const sNedFile_t *pFile,
 {
   const sNedView_t   *pView = hView;
   uint8_t             szSymbol[(4 * NEDWIN_MAX_COLS) + NEDCFG_MAX_INDENT + 1];
+  uint8_t             szOut[sizeof(szSymbol) + 1];
   uint8_t            *pChar;
   sNedPoint_t         sLineEnd;
   long                lineLen;    // in file characters
@@ -485,7 +570,6 @@ static void NvPrintLine(hNedView_t hView, unsigned row, const sNedFile_t *pFile,
   long                thisCol;    // in screen chars
   long                leftCol;    // 0-n (unlike pFile->leftCol whiuch is 1-n)
   long                i;
-  long                symOffset;  // in bytes
   long                symCols;    // in screen chars
   unsigned            nBytes;
   nedSynType_t        symType;
@@ -538,7 +622,7 @@ static void NvPrintLine(hNedView_t hView, unsigned row, const sNedFile_t *pFile,
     // process print line (can be larger than file chars in that tabs are expanded)
     // 1. tabs get expanded into spaces
     // 2. unprintables (such as 0x07) and invalid UTF-8 will appear as dots
-    // 3. a UTF-8 character (2-4 bytes) is printed as is, and takes 1 column
+    // 3. a UTF-8 character (2-4 bytes) is printed as is, and takes 0, 1 or 2 columns
     // printLen is in bytes, thisCol is in screen columns
     pChar = szSymbol;
     thisCol = col;
@@ -567,12 +651,12 @@ static void NvPrintLine(hNedView_t hView, unsigned row, const sNedFile_t *pFile,
         i         += tabCols;
       }
 
-      // 3. UTF-8 character, 1 column
+      // 3. UTF-8 character, 0, 1 or 2 columns
       else if(*pChar >= 0x80 && (nBytes = NedUtf8CharLen(pChar, printLen - i)) > 1)
       {
+        thisCol += NvCharCols(pChar, 0, printLen - i, &sSynLine);
         pChar   += nBytes;
         i       += nBytes;
-        ++thisCol;
       }
 
       // single character (not tab), possibly replace unprintables
@@ -592,25 +676,16 @@ static void NvPrintLine(hNedView_t hView, unsigned row, const sNedFile_t *pFile,
     // ignore anything off screen
     if((col + symCols > leftCol) && (col < leftCol + pView->screenCols))
     {
-      symOffset = 0;
-      if(col < leftCol)
-      {
-        symOffset = NvColToByte(szSymbol, leftCol - col);
-        NedLogPrintfEx(NEDLOG_VIEW, "  symOffset %ld\n", symOffset);
-      }
-
-      // if line is long, last symbol may need to be shortened
-      if(col + symCols > leftCol + pView->screenCols)
-      {
-        NedLogPrintfEx(NEDLOG_VIEW, "  shortening printLen from %ld\n", printLen);
-        printLen = NvColToByte(szSymbol, leftCol + pView->screenCols - col);
-        szSymbol[printLen] = '\0';
-      }
+      // clip to the columns on screen, replacing wide characters cut by an edge with spaces
+      printLen = NvClipSymbol(szOut, szSymbol, printLen, col, leftCol, leftCol + pView->screenCols,
+                              &sSynLine);
 
       NedLogPrintfEx(NEDLOG_VIEW, "col %ld, leftCol %ld, lenSymbol %ld, printLen %ld, lineLen %ld, symType %u, '%s'\n",
-        col, leftCol, lenSymbol, printLen, lineLen, symType, (char *)szSymbol);
+        col, leftCol, lenSymbol, printLen, lineLen, symType, (char *)szOut);
       NedWinSetAttr(attr);
-      NedWinPuts((char *)(&szSymbol[symOffset]));
+      if(col > leftCol)
+        NedWinGoto(ROW_EDIT + row, col - leftCol);
+      NedWinPuts((char *)szOut);
     }
 
     // advance to next symbol
@@ -716,7 +791,7 @@ long NvColGet(const sNedPoint_t *pPoint, unsigned tabSize)
   NedPointLineBeg(&pt);
   nBytes = NedPointDifference(&pt, pPoint);
 
-  // each character (1-4 bytes if UTF-8) is 1 column
+  // each character is 0, 1 or 2 columns, depending on its UTF-8 display width
   while(nBytes > 0)
   {
     // tab expands to 1-n columns, depeding on start column
@@ -724,7 +799,12 @@ long NvColGet(const sNedPoint_t *pPoint, unsigned tabSize)
     if(c == '\t')
       col += tabSize - (col % tabSize);
     else
-      ++col;
+    {
+      uint8_t   aData[8];
+
+      NedPointMemGet(aData, &pt, sizeof(aData));
+      col += NedUtf8WidthAt(aData, sizeof(aData));
+    }
     len = NedPointCharLen(&pt);
     if(len == 0)
       break;

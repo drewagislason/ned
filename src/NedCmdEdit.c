@@ -382,7 +382,7 @@ void NedCmdEditBackspace(void)
       }
       else
       {
-        pFile->curCol = NedEditorColSet(&pFile->sCursor, pFile->curCol - 1);
+        pFile->curCol = NedEditorColGet(&pFile->sCursor);
         NedEditorInvalidateLine();
       }
     }
@@ -726,10 +726,7 @@ void NedCmdEditInsertSelf(void)
   if(NedUndoInsChar(NedEditorUndoList(), NedEditorCursor(), NedUtf8CharGet(aUtf8)))
   {
     pFile->fDirty = TRUE;
-    if(NedEditor()->c == '\t')
-      pFile->curCol = NedEditorColGet(NedEditorCursor());
-    else
-      ++pFile->curCol;
+    pFile->curCol = NedEditorColGet(NedEditorCursor());
     if(pFile->curCol >= (pFile->leftCol + NedEditorScreenCols() - 1))
       NedEditorAdjustCurFileFields();
     NedEditorInvalidateLine();

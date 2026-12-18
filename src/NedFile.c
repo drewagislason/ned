@@ -817,8 +817,23 @@ long NedFileSize(const sNedFile_t *pFile)
   return fileSize;
 }
 
+/*-------------------------------------------------------------------------------------------------
+  Display width in columns of the character at the point. A tab is not handled here, the caller
+  expands tabs. Invalid UTF-8 is 1 column.
+-------------------------------------------------------------------------------------------------*/
+static unsigned NfCharCols(const sNedPoint_t *pPoint)
+{
+  uint8_t   aData[8];
+  long      len;
+
+  len = NedPointMemGet(aData, pPoint, sizeof(aData));
+  if(len <= 0)
+    return 1;
+  return NedUtf8WidthAt(aData, len);
+}
+
 /*!------------------------------------------------------------------------------------------------
-  Get the column, accounting for tabSize (and perhaps in the future UTF-8).
+  Get the column, accounting for tabSize and UTF-8 character widths.
   Example: 
 
   @param    pFile       pointer to file
@@ -839,7 +854,7 @@ long NedFileColGet(const sNedFile_t *pFile, const sNedPoint_t *pPoint)
   NedPointLineBeg(&pt);
   nBytes = NedPointDifference(&pt, pPoint);
 
-  // each character (1-4 bytes if UTF-8) is 1 column
+  // each character is 0, 1 or 2 columns, depending on its UTF-8 display width
   while(nBytes > 0)
   {
     // tab expands to 1-n columns, depeding on start column
@@ -847,7 +862,7 @@ long NedFileColGet(const sNedFile_t *pFile, const sNedPoint_t *pPoint)
     if(c == '\t')
       col += pFile->tabSize - (col % pFile->tabSize);
     else
-      ++col;
+      col += NfCharCols(&pt);
     len = NedPointCharLen(&pt);
     if(len == 0)
       break;
@@ -917,7 +932,7 @@ long NedFileColSet(sNedFile_t *pFile, sNedPoint_t *pPoint, long prefCol)
   NedPointLineEnd(&sLineEnd);
   nBytes = NedPointDifference(pPoint, &sLineEnd);
 
-  // find prefCol or endOfLine, whichever comes first. Each character (1-4 bytes) is 1 column.
+  // find prefCol or endOfLine, whichever comes first. Each character is 0, 1 or 2 columns.
   col = 0;
   for(i = 0; col < prefCol && i < nBytes; i += len)
   {
@@ -932,7 +947,12 @@ long NedFileColSet(sNedFile_t *pFile, sNedPoint_t *pPoint, long prefCol)
     }
     else
     {
-      col += 1;
+      unsigned  charCols = NfCharCols(pPoint);
+
+      // preferred column is the 2nd column of a wide character: stop on that character
+      if(col + (long)charCols > prefCol)
+        break;
+      col += charCols;
     }
     len = NedPointCharLen(pPoint);
     if(len == 0)

@@ -254,6 +254,25 @@ void NedEditorRedraw(void)
   NedViewDraw(NedEditorView(), NedEditorFileCur());
 }
 
+/*-------------------------------------------------------------------------------------------------
+  Display columns (1 or 2) taken by the character under the cursor. 1 at end of line.
+-------------------------------------------------------------------------------------------------*/
+static long NeCursorCols(const sNedFile_t *pFile)
+{
+  uint8_t   aData[8];
+  long      len;
+  nedChar_t c = NedPointCharGet(&pFile->sCursor);
+  unsigned  cols;
+
+  if(c == '\n' || c == '\r' || c == NEDCHAR_EOF || c == '\t')
+    return 1;
+  len = NedPointMemGet(aData, &pFile->sCursor, sizeof(aData));
+  if(len <= 0)
+    return 1;
+  cols = NedUtf8WidthAt(aData, len);
+  return (cols == 2) ? 2 : 1;
+}
+
 /*!------------------------------------------------------------------------------------------------
   Adjust file fields based on cursor position. Only affects the sNedFile_t structure for the
   current file.
@@ -265,6 +284,7 @@ void NedEditorRedraw(void)
 bool_t NedEditorAdjustFileFields(sNedFile_t *pFile)
 {
   bool_t          fAdjusted = FALSE;
+  long            curCols;
 
   // adjust topLine, curLine, curCol if needed
   pFile->curLine = NedEditorLineGet(&pFile->sCursor, &pFile->curCol);
@@ -283,7 +303,15 @@ bool_t NedEditorAdjustFileFields(sNedFile_t *pFile)
     pFile->leftCol = pFile->curCol;
     fAdjusted = TRUE;
   }
-  if(pFile->curCol >= (pFile->leftCol + NedEditorScreenCols() - 1))
+  // a wide character under the cursor takes 2 columns, so both must be on screen
+  curCols = NeCursorCols(pFile);
+  if(pFile->curCol + curCols - 1 >= (pFile->leftCol + NedEditorScreenCols() - 1) &&
+     pFile->curCol + curCols - 1 > pFile->leftCol + NedEditorScreenCols() - 1)
+  {
+    pFile->leftCol = pFile->curCol + curCols - NedEditorScreenCols();
+    fAdjusted = TRUE;
+  }
+  else if(curCols == 1 && pFile->curCol >= (pFile->leftCol + NedEditorScreenCols() - 1))
   {
     pFile->leftCol = pFile->curCol - (NedEditorScreenCols() - 1);
     fAdjusted = TRUE;
@@ -350,7 +378,8 @@ void NedEditorUpdateSmart(void)
   // if cursor is off-screen, the need to redraw
   if((pFile->curLine < pFile->topLine) || (pFile->curLine >= pFile->topLine + NedEditorEditRows()))
     NedEditorBuildAroundCursor();
-  if((pFile->curCol < pFile->leftCol) || (pFile->curCol >= (pFile->leftCol + NedEditorScreenCols())))
+  if((pFile->curCol < pFile->leftCol) ||
+     (pFile->curCol + NeCursorCols(pFile) - 1 >= (pFile->leftCol + NedEditorScreenCols())))
     NedEditorBuildAroundCursor();
 
   // draw menu, editor text, status bar and message line
