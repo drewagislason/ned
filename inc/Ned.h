@@ -78,15 +78,29 @@ typedef uint32_t nedKey_t;
 #define NED_KEY_FLY_BASE      0xD0000U
 #define NED_KEY_FLY_MIN       (NED_KEY_FLY_BASE + 0x80U)
 #define NED_KEY_FLY_MAX       (NED_KEY_FLY_BASE + 0xffU)
-#define NED_KEY_FROM_FLY(key) ((nedKey_t)(key) >= 0x80U ? (NED_KEY_FLY_BASE + (nedKey_t)(key)) : (nedKey_t)(key))
-#define NED_KEY_IS_FLY(key)   ((key) < 0x80U || ((key) >= NED_KEY_FLY_MIN && (key) <= NED_KEY_FLY_MAX))
-#define NED_KEY_TO_FLY(key)   ((flyKey_t)(NED_KEY_IS_FLY(key) ? ((key) & 0xffU) : FLY_KEY_NONE))
+// These are inline functions, not macros, so an argument like NedKeyMapGetKey() is evaluated once
+static inline nedKey_t NedKeyFromFly(nedKey_t key)
+{
+  return (key >= 0x80U) ? (NED_KEY_FLY_BASE + key) : key;
+}
+static inline bool_t NedKeyIsFly(nedKey_t key)
+{
+  return (key < 0x80U) || ((key >= NED_KEY_FLY_MIN) && (key <= NED_KEY_FLY_MAX));
+}
+static inline flyKey_t NedKeyToFly(nedKey_t key)
+{
+  return NedKeyIsFly(key) ? (flyKey_t)(key & 0xffU) : FLY_KEY_NONE;
+}
+#define NED_KEY_FROM_FLY(key) NedKeyFromFly((nedKey_t)(key))
+#define NED_KEY_IS_FLY(key)   NedKeyIsFly((nedKey_t)(key))
+#define NED_KEY_TO_FLY(key)   NedKeyToFly((nedKey_t)(key))
 #define NED_KEY_NONE          NED_KEY_FROM_FLY(FLY_KEY_NONE)
 #include "NedErr.h"
 #include "FlyAssert.h"
 
-#define NEDVER        "Ned v2.0.4"
-#define NEDVER_NUM    200
+#define NEDVER        "Ned v2.1"
+#define NEDVER_NUM    200         // used only for ned.json config file
+
 
 void       NedExit(void);
 

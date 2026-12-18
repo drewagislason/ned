@@ -1,0 +1,49 @@
+UTF-8 Wide & Narrow Character Test File
+01234567890123456789012345678901234567890123456789012345678901234567890123456789
+Plain ASCII line for baseline cursor and column comparison.
+
+-- 1-column UTF-8 (Latin accents, Greek, Cyrillic, symbols, box drawing) --
+Accents:   café naïve résumé über piñata Ångström jalapeño
+Greek:     α β γ δ ε ζ η θ λ μ π σ ω  |  Δ Θ Λ Π Σ Ω
+Cyrillic:  Привет мир! Тест UTF-8 символов.
+Symbols:   © ® ™ ± ° µ § ¶ † ‡ • … — – ≠ ≤ ≥ ∞ √
+Box draw:  ┌──────────┬──────────┐  │ col A │ col B │  └──────────┴──────────┘
+
+-- 2-column CJK (Chinese, Japanese, Korean) with column ruler --
+01234567890123456789012345678901234567890123456789
+你好世界|end
+Hello 你好世界 World|end
+中文测试: 嵌入式软件开发 (Embedded C) 2026
+日本語: 東京タワーと新幹線カタカナひらがな漢字
+한국어: 안녕하세요 한글 테스트입니다 12345
+Mixed CJK: 漢字 + かな + カナ + 한글 + ASCII = OK
+
+-- 2-column Fullwidth ASCII vs Halfwidth ASCII --
+0123456789012345678901234567890123456789
+ABCDE12345!?  <- normal ASCII (12 cols)
+ＡＢＣＤＥ１２３４５！？  <- fullwidth (24 cols)
+
+-- 2-column Emoji (single codepoint) --
+0123456789012345678901234567890123456789
+🚀🌟🔥🎯🎉🧪  <- 6 emoji (12 display cols)
+Launch 🚀 Starship to Mars 🔴 and Moon 🌙!
+Food: 🍎 🍕 ☕ 🌮 🍩  |  Status: ✅ ❌ ⚠️ 🔧
+
+-- Interleaved ASCII and wide chars (great for cursor stepping) --
+a你b好c世d界e!  1🚀2🌟3🔥4🎯5
+[東][京][タ][ワ][ー]  (한)(글)  <Ａ><Ｂ><Ｃ>
+
+-- Tabs + wide characters --
+	Indented with tab: 你好世界 🚀
+col1	你好	col3	🚀	end
+short	東京	mid	한국어	end
+
+-- Long line (>80 display columns) for horizontal scrolling --
+START 0123456789 你好世界你好世界 Hello 🚀🌟🔥🎯 日本語テスト日本語テスト 한국어테스트 ＡＢＣＤＥ 0123456789 END
+
+-- Multi-line alignment check (pipe should line up if width-aware) --
+1234567890123456 | ASCII (16 cols)
+café naïve resum | 1-col UTF-8 (16 cols)
+你好世界你好世界 | 8 CJK chars (16 display cols, 8 codepoints)
+ＡＢＣＤＥＦＧＨ | 8 fullwidth (16 display cols, 8 codepoints)
+🚀🌟🔥🎯🎉🧪🍎🍕 | 8 emoji     (16 display cols, 8 codepoints)
