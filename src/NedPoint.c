@@ -389,7 +389,11 @@ bool_t NedPointCharPrev(sNedPoint_t *pPoint)
       break;
     fMoved = TRUE;
 
-    // on a UTF-8 continuation byte: back up to the start of the character, if valid UTF-8
+    // on a UTF-8 continuation byte: back up to the start of the character, if valid UTF-8.
+    // The point may be on any continuation byte of the character, not just the last one
+    // (e.g. reverse search after a failed match that ended at a buffer boundary), so the
+    // character only has to be long enough to include this byte: NedPointCharLen() >= n.
+    // If it isn't, the byte is a stray continuation byte and the point stays on it.
     if((NedPointCharGet(pPoint) & 0xc0) == 0x80)
     {
       sPoint = *pPoint;
@@ -397,7 +401,7 @@ bool_t NedPointCharPrev(sNedPoint_t *pPoint)
       {
         if((NedPointCharGet(&sPoint) & 0xc0) != 0x80)
         {
-          if(NedPointCharLen(&sPoint) == n)
+          if(NedPointCharLen(&sPoint) >= n)
             *pPoint = sPoint;
           break;
         }

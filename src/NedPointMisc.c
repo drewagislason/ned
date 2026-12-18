@@ -718,6 +718,12 @@ bool_t NedPointSearch(sNedPoint_t *pPoint, const char *sz, nedPtSearchOpts_t opt
         fFound = TRUE;
         break;
       }
+
+      // no match (or not a whole word): continue from the start of this candidate, not from
+      // where the compare stopped. The compare can stop in a later buffer, possibly in the
+      // middle of a UTF-8 character split across buffers. A reverse search would then move
+      // back to this same candidate and repeat forever.
+      sPoint = sPtStartSz;
     }
   }
 
