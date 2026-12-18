@@ -662,7 +662,10 @@ bool_t NedPointSearch(sNedPoint_t *pPoint, const char *sz, nedPtSearchOpts_t opt
     }
 
     // match 1st character
-    if(((opts & NEDPT_SEARCH_OPT_CASE_SENSITIVE) && (c == *sz)) || (toupper(c) == toupper(*sz)))
+    // compare as unsigned bytes: char is signed on macOS/x86, so *sz >= 0x80 would be negative
+    // and toupper() of a negative value (other than EOF) is undefined
+    if(((opts & NEDPT_SEARCH_OPT_CASE_SENSITIVE) && (c == (nedChar_t)*sz)) ||
+       (toupper(c) == toupper((nedChar_t)*sz)))
     {
       lenOffset = 0;
       sPtStartSz = sPoint;   // remember start of string case we found it
